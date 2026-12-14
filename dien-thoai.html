@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sổ hồ sơ">
+<meta name="theme-color" content="#2f4a4c">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Sổ hồ sơ</title>
+<style>
+:root{
+  --bg:#f3efe8; --side:#2f4a4c; --card:#fffdf9; --text:#33302b; --muted:#8a8378; --faint:#b3ab9f;
+  --line:#ebe5da; --line-2:#f2ede5; --pri:#2f6f6b; --pri-soft:#e2eeec; --gold:#e9c46a; --red:#b5483c; --red-soft:#f8e5e3;
+  --t-new:#3e66ad; --t-new-bg:#e6eefb; --t-doing:#a0701c; --t-doing-bg:#fbf0dc; --t-done:#3f7653; --t-done-bg:#e7f0ea;
+  --t-back:#a8463c; --t-back-bg:#f8e5e3; --t-other:#7a7368; --t-other-bg:#efebe4;
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* ---------- nền ---------- */
+#bgImg{position:fixed;inset:0;background-size:cover;background-position:center;z-index:-2}
+#bgVeil{position:fixed;inset:0;background:rgba(243,239,232,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:-1}
+
+/* ---------- màn hình chờ / khoá ---------- */
+#lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;color:#fff;background:linear-gradient(160deg,#2f4a4c,#1f3335 60%,#2f6f6b);background-size:cover;background-position:center;padding:calc(var(--st) + 50px) 24px calc(var(--sb) + 28px)}
+#lock::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.05) 40%,rgba(0,0,0,.45));pointer-events:none}
+#lock > *{position:relative}
+.lk-date{font-size:19px;font-weight:500;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.lk-time{font-size:88px;font-weight:600;letter-spacing:-2px;line-height:1;margin:2px 0 6px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.lk-app{font-size:15px;opacity:.85;display:flex;align-items:center;gap:8px}
+.lk-app i{width:26px;height:26px;border-radius:7px;background:var(--gold);color:var(--side);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:11px}
+.lk-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:320px}
+.dots{display:flex;gap:14px;height:16px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff}
+.dots i.on{background:#fff}
+.dots.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 22px}
+.pad button{width:76px;height:76px;border-radius:50%;border:none;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:30px;font-weight:400}
+.pad button:active{background:rgba(255,255,255,.4)}
+.pad .ghost{background:none;font-size:16px}
+.lk-btn{border:none;border-radius:999px;padding:12px 22px;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-weight:600;font-size:16px}
+.lk-hint{font-size:14px;opacity:.85;text-align:center;min-height:20px}
+
+/* ---------- thanh trên ---------- */
+.top{position:sticky;top:0;z-index:10;padding:calc(var(--st) + 10px) 16px 10px;background:rgba(47,74,76,.96);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.top-r{display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:21px;font-weight:700;flex:1}
+.top .sub{font-size:12.5px;color:#b9cbc9}
+.ibtn{width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:18px;display:grid;place-items:center}
+.search{margin-top:10px;position:relative}
+.search input{width:100%;height:40px;border:none;border-radius:12px;padding:0 12px 0 36px;background:rgba(255,255,255,.95);color:var(--text);font-size:16px}
+.search span{position:absolute;left:12px;top:9px;color:var(--faint)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip small{opacity:.75;font-size:12px}
+.meta{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 4px;font-size:13px;color:var(--muted)}
+
+/* ---------- thẻ hồ sơ ---------- */
+.list{padding:6px 12px calc(var(--sb) + 90px);display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;box-shadow:0 1px 2px rgba(40,40,30,.04)}
+.c-top{display:flex;gap:10px;align-items:flex-start}
+.c-name{flex:1;min-width:0}
+.c-name b{display:block;font-size:16.5px;font-weight:600;line-height:1.3}
+.code{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px;color:var(--muted)}
+.code span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code b{color:var(--pri)}
+.cp{flex:none;border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:26px;font-size:13px;color:var(--muted)}
+.c-date{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.c-date b{display:block;color:var(--text);font-size:15px}
+.c-info{margin-top:8px;font-size:14px;color:#4f4a42;display:flex;flex-direction:column;gap:2px}
+.c-info span{color:var(--muted)}
+.c-act{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.status{appearance:none;-webkit-appearance:none;border:none;border-radius:999px;padding:8px 30px 8px 14px;font-weight:600;font-size:14px;background-repeat:no-repeat;background-position:right 11px center;background-size:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.6'/%3E%3C/svg%3E")}
+.s-new{background-color:var(--t-new-bg);color:var(--t-new)}.s-doing{background-color:var(--t-doing-bg);color:var(--t-doing)}
+.s-done{background-color:var(--t-done-bg);color:var(--t-done)}.s-back{background-color:var(--t-back-bg);color:var(--t-back)}.s-other{background-color:var(--t-other-bg);color:var(--t-other)}
+.pay{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 8px;background:#fff;font-size:14px;color:var(--muted)}
+.pay.on{border-color:#a9cbc7;background:var(--pri-soft);color:var(--pri);font-weight:600}
+.sw{width:38px;height:22px;border-radius:999px;background:#d6cfc3;position:relative;transition:.15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:.15s}
+.pay.on .sw{background:var(--pri)}.pay.on .sw::after{left:18px}
+.tk{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff}
+.pdfs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pdf{border:none;border-radius:10px;padding:8px 12px;background:var(--red-soft);color:var(--red);font-weight:600;font-size:14px}
+.pdf.miss{background:var(--line-2);color:var(--faint);font-weight:500}
+.dirty{font-size:11.5px;color:var(--t-doing);margin-left:auto}
+.empty{text-align:center;color:var(--muted);padding:60px 24px}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+
+/* ---------- thanh dưới ---------- */
+.bar{position:fixed;left:12px;right:12px;bottom:calc(var(--sb) + 12px);z-index:9;background:var(--side);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(20,30,30,.3)}
+.bar span{flex:1;font-size:14px}
+.bar button{border:none;border-radius:10px;padding:9px 14px;background:var(--gold);color:var(--side);font-weight:700;font-size:14px}
+
+/* ---------- trang phủ (cài đặt, xem PDF) ---------- */
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s ease}
+.sheet.show{transform:none}
+.sh-h{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 12px) 16px 12px;background:var(--side);color:#fff}
+.sh-h h2{margin:0;font-size:18px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-h button{border:none;background:none;color:#fff;font-size:16px;font-weight:600;padding:6px 4px}
+.sh-b{flex:1;overflow:auto;padding:16px 16px calc(var(--sb) + 24px);-webkit-overflow-scrolling:touch}
+.grp{background:var(--card);border-radius:14px;margin-bottom:18px;overflow:hidden;border:1px solid var(--line)}
+.grp-t{font-size:13px;color:var(--muted);margin:0 4px 6px;text-transform:none}
+.it{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line-2);width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;font-size:16px}
+.it:last-child{border-bottom:none}
+.it .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;flex:none}
+.it .tx{flex:1;min-width:0}
+.it .tx small{display:block;color:var(--muted);font-size:13px}
+.it .go{color:var(--faint)}
+.it.red{color:var(--red)}
+.thumb{width:46px;height:46px;border-radius:9px;background:#ddd center/cover;flex:none;border:1px solid var(--line)}
+.tg{width:50px;height:30px;border-radius:999px;background:#d6cfc3;position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.15s}
+.tg.on{background:#34c759}.tg.on::after{left:22px}
+.note{font-size:13px;color:var(--muted);margin:-8px 4px 18px;line-height:1.45}
+#pdfFrame{flex:1;border:none;width:100%;background:#fff}
+select.inline{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);transform:translateX(-50%) translateY(14px);background:rgba(30,40,40,.94);color:#fff;padding:11px 18px;border-radius:14px;opacity:0;transition:.2s;z-index:80;font-size:14.5px;pointer-events:none;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){.sheet,.tg::after,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="bgImg"></div><div id="bgVeil"></div>
+
+<!-- ============ MÀN HÌNH CHỜ ============ -->
+<div id="lock">
+  <div class="lk-date" id="lkDate"></div>
+  <div class="lk-time" id="lkTime"></div>
+  <div class="lk-app"><i>HS</i>Sổ hồ sơ</div>
+  <div class="lk-bottom">
+    <div class="lk-hint" id="lkHint"></div>
+    <div class="dots" id="dots" hidden></div>
+    <div class="pad" id="pad" hidden></div>
+    <button class="lk-btn" id="lkFace" hidden>Mở bằng Face ID / Touch ID</button>
+    <button class="lk-btn" id="lkTap" hidden>Chạm để mở</button>
+  </div>
+</div>
+
+<!-- ============ DANH SÁCH ============ -->
+<div class="top">
+  <div class="top-r"><div style="flex:1"><h1>Sổ theo dõi hồ sơ</h1><div class="sub" id="topSub"></div></div>
+    <button class="ibtn" id="btnLock" aria-label="Khoá">🔒</button>
+    <button class="ibtn" id="btnSet" aria-label="Cài đặt">⚙️</button></div>
+  <label class="search"><span>🔍</span><input type="search" id="q" placeholder="Tìm mã, họ tên, địa chỉ…" autocomplete="off"></label>
+</div>
+<div class="chips" id="stChips"></div>
+<div class="chips" id="kvChips"></div>
+<div class="meta"><span id="count"></span><select class="inline" id="sort"><option value="new">Mới nhất</option><option value="old">Cũ nhất</option><option value="ten">Họ tên A→Z</option></select></div>
+<div class="list" id="list"></div>
+<div class="bar" id="pendBar" hidden><span id="pendTxt"></span><button id="pendBtn">Gửi về máy tính</button></div>
+
+<!-- ============ CÀI ĐẶT ============ -->
+<div class="sheet" id="setSheet">
+  <div class="sh-h"><h2>Cài đặt</h2><button id="setClose">Xong</button></div>
+  <div class="sh-b" id="setBody"></div>
+</div>
+
+<!-- ============ XEM PDF ============ -->
+<div class="sheet" id="pdfSheet">
+  <div class="sh-h"><button id="pdfClose">‹ Đóng</button><h2 id="pdfTitle"></h2><button id="pdfShare">Chia sẻ / In</button></div>
+  <iframe id="pdfFrame" title="PDF"></iframe>
+</div>
+
+<input type="file" id="fPkg" accept=".json,application/json" hidden>
+<input type="file" id="fImg" accept="image/*" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= tiện ích ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const fmtDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s||''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'D').toUpperCase().replace(/\s+/g,' ').trim();
+let toastT; function toast(m, ms = 2600){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), ms); }
+const b64ToBlob = (b64, type) => { const bin = atob(b64), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type}); };
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function sha(s){ return b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); }
+
+/* ================= lưu trữ trong iPhone (IndexedDB) ================= */
+let _db;
+function idb(){ return _db || (_db = new Promise((res, rej) => { const r = indexedDB.open('so-ho-so-iphone', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('pdf'); };
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); }
+async function tx(store, mode, fn){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction(store, mode), s = t.objectStore(store); const r = fn(s); t.oncomplete = () => res(r && 'result' in r ? r.result : undefined); t.onerror = () => rej(t.error); }); }
+const kvGet = k => tx('kv','readonly', s => s.get(k));
+const kvSet = (k, v) => tx('kv','readwrite', s => s.put(v, k));
+const kvDel = k => tx('kv','readwrite', s => s.delete(k));
+const pdfGet = n => tx('pdf','readonly', s => s.get(n));
+const pdfPut = (n, b) => tx('pdf','readwrite', s => s.put(b, n));
+const pdfDel = n => tx('pdf','readwrite', s => s.delete(n));
+const pdfKeys = () => tx('pdf','readonly', s => s.getAllKeys());
+
+const STATUSES_DEF = ['Mới đăng ký','Đang xử lý','Đã trả kết quả','Bị trả','Khác'];
+const ST_CLS = {'Mới đăng ký':'s-new','Đang xử lý':'s-doing','Đã trả kết quả':'s-done','Bị trả':'s-back'};
+const stCls = s => ST_CLS[s] || 's-other';
+let D = {records:[], statuses:STATUSES_DEF, pending:{}, importedAt:0, pdfNames:[]};
+let S = {pinHash:'', pinSalt:'', cred:'', lockMin:5};
+const saveD = () => kvSet('data', D);
+const saveS = () => kvSet('settings', S);
+
+/* ================= hình nền, hình chờ ================= */
+const urls = {};
+async function applyImages(){
+  for(const [k, el, veil] of [['imgBg', $('bgImg'), true], ['imgLock', $('lock'), false]]){
+    const b = await kvGet(k);
+    if(urls[k]) URL.revokeObjectURL(urls[k]);
+    urls[k] = b ? URL.createObjectURL(b) : '';
+    if(k === 'imgBg'){ el.style.backgroundImage = b ? `url(${urls[k]})` : ''; $('bgVeil').style.display = b ? '' : 'none'; }
+    else el.style.backgroundImage = b ? `url(${urls[k]})` : '';
+  }
+}
+async function shrink(file, max = 1600){
+  const img = await createImageBitmap(file).catch(() => null);
+  if(!img) return file;
+  const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .86));
+}
+
+/* ================= màn hình chờ & khoá ================= */
+let pinBuf = '', locked = true, hiddenAt = 0;
+function clock(){ const d = new Date(); $('lkTime').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $('lkDate').textContent = d.toLocaleDateString('vi-VN', {weekday:'long', day:'numeric', month:'long'}); }
+setInterval(clock, 10000); clock();
+function showLock(){
+  locked = true; pinBuf = ''; $('lock').hidden = false;
+  const hasPin = !!S.pinHash;
+  $('pad').hidden = !hasPin; $('dots').hidden = !hasPin; $('lkTap').hidden = hasPin;
+  $('lkFace').hidden = !(hasPin && S.cred);
+  $('lkHint').textContent = hasPin ? (S.cred ? 'Dùng Face ID / Touch ID hoặc nhập mã PIN' : 'Nhập mã PIN') : '';
+  drawDots();
+  if(hasPin && S.cred) setTimeout(faceUnlock, 350);
+}
+function unlock(){ locked = false; $('lock').hidden = true; render(); }
+function drawDots(){ $('dots').innerHTML = Array.from({length: S.pinLen || 4}, (_, i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join(''); }
+$('pad').innerHTML = ['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" class="${k==='⌫'?'ghost':''}">${k}</button>`).join('');
+$('pad').addEventListener('click', async e => {
+  const b = e.target.closest('[data-k]'); if(!b) return;
+  if(b.dataset.k === '⌫'){ pinBuf = pinBuf.slice(0, -1); return drawDots(); }
+  if(pinBuf.length >= (S.pinLen || 4)) return;
+  pinBuf += b.dataset.k; drawDots();
+  if(pinBuf.length === (S.pinLen || 4)){
+    if(await sha(S.pinSalt + pinBuf) === S.pinHash){ unlock(); }
+    else { $('dots').classList.add('shake'); setTimeout(() => { $('dots').classList.remove('shake'); pinBuf = ''; drawDots(); }, 380); $('lkHint').textContent = 'Sai mã PIN'; }
+  }
+});
+$('lkTap').onclick = unlock;
+$('lkFace').onclick = faceUnlock;
+async function faceUnlock(){
+  if(!S.cred || !window.PublicKeyCredential) return;
+  try{
+    await navigator.credentials.get({publicKey:{challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials:[{type:'public-key', id: unb64u(S.cred)}], userVerification:'required', timeout:60000}});
+    unlock();
+  }catch(e){ $('lkHint').textContent = 'Chưa mở được bằng Face ID / Touch ID – bấm nút để thử lại hoặc nhập mã PIN'; }
+}
+async function faceRegister(){
+  if(!window.PublicKeyCredential){ alert('Thiết bị hoặc trình duyệt này chưa hỗ trợ Face ID / Touch ID cho trang web.'); return false; }
+  try{
+    const ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    if(!ok){ alert('iPhone chưa bật Face ID / Touch ID, hoặc chưa đặt mật mã cho iPhone.'); return false; }
+    const c = await navigator.credentials.create({publicKey:{
+      challenge: crypto.getRandomValues(new Uint8Array(32)), rp:{name:'Sổ hồ sơ'},
+      user:{id: crypto.getRandomValues(new Uint8Array(16)), name:'so-ho-so', displayName:'Sổ hồ sơ'},
+      pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'preferred'}, timeout:60000}});
+    S.cred = b64u(c.rawId); await saveS(); return true;
+  }catch(e){ alert('Chưa bật được Face ID / Touch ID: ' + (e.message || e.name)); return false; }
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(!locked && S.pinHash && hiddenAt && Date.now() - hiddenAt > (S.lockMin || 5) * 60000) showLock();
+});
+$('btnLock').onclick = showLock;
+
+/* ================= danh sách ================= */
+const sel = {st:new Set(), kv:new Set()};
+const BLANK = '(Trống)';
+function filtered(){
+  const q = norm($('q').value), mode = $('sort').value;
+  const rows = D.records.filter(r => {
+    if(sel.st.size && !sel.st.has(r.tinhTrang || BLANK)) return false;
+    if(sel.kv.size && !sel.kv.has(r.khuVuc || BLANK)) return false;
+    if(q && !norm([r.ma, r.ten, r.diaChi, r.khuVuc, r.ghiChu].join(' ')).includes(q)) return false;
+    return true;
+  });
+  const seq = ma => { const m = /-(\d+)\s*$/.exec(ma || ''); return m ? +m[1] : -1; };
+  if(mode === 'ten') rows.sort((a,b) => String(a.ten).localeCompare(String(b.ten), 'vi'));
+  else { const d = mode === 'old' ? 1 : -1; rows.sort((a,b) => (!a.ngay !== !b.ngay) ? (a.ngay ? -1 : 1) : a.ngay !== b.ngay ? (a.ngay < b.ngay ? -1 : 1) * d : (seq(a.ma) - seq(b.ma)) * d); }
+  return rows;
+}
+let shown = 60;
+function render(){
+  if(locked) return;
+  const all = D.records;
+  $('topSub').textContent = D.importedAt ? `${all.length} hồ sơ · cập nhật từ máy tính ${new Date(D.importedAt).toLocaleString('vi-VN', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}` : 'Chưa nhận dữ liệu từ máy tính';
+  const cnt = {}; all.forEach(r => { const v = r.tinhTrang || BLANK; cnt[v] = (cnt[v]||0) + 1; });
+  const sts = [...(D.statuses || STATUSES_DEF), ...Object.keys(cnt).filter(k => !(D.statuses || STATUSES_DEF).includes(k))].filter(s => cnt[s]);
+  $('stChips').innerHTML = `<button class="chip ${sel.st.size?'':'on'}" data-st="*">Tất cả <small>${all.length}</small></button>` + sts.map(s => `<button class="chip ${sel.st.has(s)?'on':''}" data-st="${esc(s)}">${esc(s)} <small>${cnt[s]}</small></button>`).join('');
+  const kv = {}; all.forEach(r => { const v = r.khuVuc || BLANK; kv[v] = (kv[v]||0) + 1; });
+  const keys = Object.keys(kv).sort((a,b) => a === BLANK ? 1 : b === BLANK ? -1 : a.localeCompare(b, 'vi'));
+  $('kvChips').innerHTML = keys.length > 1 ? `<button class="chip ${sel.kv.size?'':'on'}" data-kv="*">Mọi khu vực</button>` + keys.map(k => `<button class="chip ${sel.kv.has(k)?'on':''}" data-kv="${esc(k)}">${esc(k)} <small>${kv[k]}</small></button>`).join('') : '';
+  const rows = filtered();
+  $('count').textContent = rows.length === all.length ? `${all.length} hồ sơ` : `${rows.length} / ${all.length} hồ sơ`;
+  $('list').innerHTML = rows.length ? rows.slice(0, shown).map(card).join('') + (rows.length > shown ? `<button class="chip" style="align-self:center" id="more">Xem thêm ${Math.min(60, rows.length - shown)} hồ sơ</button>` : '')
+    : `<div class="empty">${all.length ? '<b>Không có hồ sơ khớp</b>Bỏ bớt bộ lọc hoặc đổi từ khoá.' : '<b>Chưa có dữ liệu</b>Trên máy tính bấm “📱 iPhone → Xuất gói cho iPhone”, gửi file sang iPhone, rồi vào ⚙️ Cài đặt → Nhận gói từ máy tính.'}</div>`;
+  const n = Object.keys(D.pending).length;
+  $('pendBar').hidden = !n; $('pendTxt').textContent = `${n} hồ sơ đã sửa, chưa gửi về máy tính`;
+}
+function codeHTML(ma){
+  if(!String(ma||'').trim()) return '<span style="font-style:italic;color:var(--faint)">Chưa có mã</span>';
+  const m = String(ma).match(/^(.*?)-(\d{6})-(\d+)$/);
+  return m ? `<span>${esc(m[1])}-${m[2]}-<b>${m[3]}</b></span>` : `<span><b>${esc(ma)}</b></span>`;
+}
+function card(r){
+  const opts = !r.tinhTrang || (D.statuses || STATUSES_DEF).includes(r.tinhTrang) ? (D.statuses || STATUSES_DEF) : [r.tinhTrang, ...(D.statuses || STATUSES_DEF)];
+  const have = new Set(D.pdfNames || []);
+  return `<div class="card">
+    <div class="c-top"><div class="c-name"><b>${esc(r.ten)}</b><div class="code">${codeHTML(r.ma)}${String(r.ma||'').trim() ? `<button class="cp" data-copy="${esc(r.ma)}" aria-label="Chép mã">⧉</button>` : ''}</div></div>
+      <div class="c-date">Ngày ĐK<b>${fmtDate(r.ngay) || '—'}</b></div></div>
+    ${r.diaChi || r.khuVuc || r.ghiChu ? `<div class="c-info">${r.diaChi ? `<div>${esc(r.diaChi)}</div>` : ''}${r.khuVuc ? `<div><span>Khu vực:</span> ${esc(r.khuVuc)}</div>` : ''}${r.ghiChu ? `<div><span>Ghi chú:</span> ${esc(r.ghiChu)}</div>` : ''}</div>` : ''}
+    <div class="c-act">
+      <select class="status ${stCls(r.tinhTrang)}" data-id="${r.id}" aria-label="Tình trạng">${r.tinhTrang ? '' : '<option value="" selected>Chọn tình trạng…</option>'}${opts.map(s => `<option ${s===r.tinhTrang?'selected':''}>${esc(s)}</option>`).join('')}</select>
+      <button class="pay ${r.thanhToan?'on':''}" data-pay="${r.id}" aria-pressed="${!!r.thanhToan}"><span class="sw"></span>${r.thanhToan ? 'Đã thanh toán' : 'Chưa thanh toán'}</button>
+      ${r.tk ? `<span class="tk">TK ${esc(r.tk)}</span>` : ''}
+      ${D.pending[r.id] ? '<span class="dirty">● chưa gửi</span>' : ''}
+    </div>
+    ${(r.ketQua||[]).length ? `<div class="pdfs">${r.ketQua.map((f,i,a) => `<button class="pdf ${have.has(f)?'':'miss'}" data-pdf="${esc(f)}" data-title="${esc(r.ten)}">📄 Kết quả${a.length>1?' '+(i+1):''}${have.has(f)?'':' (chưa có trên iPhone)'}</button>`).join('')}</div>` : ''}
+  </div>`;
+}
+['q','sort'].forEach(id => $(id).addEventListener('input', () => { shown = 60; render(); }));
+document.addEventListener('click', e => {
+  const st = e.target.closest('[data-st]'), kv = e.target.closest('[data-kv]');
+  if(st){ const v = st.dataset.st; v === '*' ? sel.st.clear() : (sel.st.has(v) ? sel.st.delete(v) : sel.st.add(v)); shown = 60; return render(); }
+  if(kv){ const v = kv.dataset.kv; v === '*' ? sel.kv.clear() : (sel.kv.has(v) ? sel.kv.delete(v) : sel.kv.add(v)); shown = 60; return render(); }
+  if(e.target.id === 'more'){ shown += 60; return render(); }
+  const cp = e.target.closest('[data-copy]');
+  if(cp){ navigator.clipboard.writeText(cp.dataset.copy).then(() => toast('Đã chép mã: ' + cp.dataset.copy), () => toast('Không chép được')); return; }
+  const pay = e.target.closest('[data-pay]');
+  if(pay){ const r = D.records.find(x => x.id === pay.dataset.pay); r.thanhToan = !r.thanhToan; markChanged(r); return; }
+  const pdf = e.target.closest('[data-pdf]');
+  if(pdf) openPdf(pdf.dataset.pdf, pdf.dataset.title);
+});
+$('list').addEventListener('change', e => {
+  if(!e.target.classList.contains('status')) return;
+  const r = D.records.find(x => x.id === e.target.dataset.id); r.tinhTrang = e.target.value; markChanged(r);
+});
+function markChanged(r){
+  r.u = Date.now();
+  D.pending[r.id] = {id:r.id, tinhTrang:r.tinhTrang, thanhToan:!!r.thanhToan, t:r.u};
+  saveD(); const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+
+/* ================= xem PDF ================= */
+let pdfUrl = '', pdfBlob = null, pdfName = '';
+async function openPdf(name, title){
+  const b = await pdfGet(name);
+  if(!b){ toast('File này chưa có trên iPhone. Trên máy tính hãy xuất gói mới cho iPhone.', 3500); return; }
+  pdfBlob = b; pdfName = name;
+  if(pdfUrl) URL.revokeObjectURL(pdfUrl);
+  pdfUrl = URL.createObjectURL(new Blob([b], {type:'application/pdf'}));
+  $('pdfTitle').textContent = title || name;
+  $('pdfFrame').src = pdfUrl; $('pdfSheet').classList.add('show');
+}
+$('pdfClose').onclick = () => { $('pdfSheet').classList.remove('show'); setTimeout(() => { $('pdfFrame').src = 'about:blank'; }, 300); };
+$('pdfShare').onclick = async () => {
+  const f = new File([pdfBlob], pdfName, {type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f], title:pdfName}); }catch(e){} }
+  else window.open(pdfUrl, '_blank');
+};
+
+/* ================= nhận gói / gửi thay đổi ================= */
+$('fPkg').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  toast('Đang đọc gói…', 20000);
+  let pkg; try{ pkg = JSON.parse(await f.text()); }catch(err){ toast('File không đọc được'); return; }
+  if(pkg.type !== 'qlhs-iphone' || !Array.isArray(pkg.records)){ toast('Đây không phải gói từ máy tính (“Xuất gói cho iPhone”)', 4000); return; }
+  let kept = 0, synced = 0;
+  for(const r of pkg.records){
+    const p = D.pending[r.id];
+    if(p){
+      if(p.t > (r.u || 0)){ r.tinhTrang = p.tinhTrang; r.thanhToan = p.thanhToan; r.u = p.t; kept++; }
+      else { delete D.pending[r.id]; synced++; }
+    }
+  }
+  const ids = new Set(pkg.records.map(r => r.id));
+  for(const id of Object.keys(D.pending)) if(!ids.has(id)) delete D.pending[id];
+  let nPdf = 0;
+  for(const [name, b64] of Object.entries(pkg.pdfs || {})){ await pdfPut(name, b64ToBlob(b64, 'application/pdf')); nPdf++; }
+  // dọn PDF không còn dùng
+  const need = new Set(pkg.records.flatMap(r => r.ketQua || []));
+  for(const k of await pdfKeys()) if(!need.has(k)) await pdfDel(k);
+  D.records = pkg.records; D.statuses = pkg.statuses || STATUSES_DEF; D.importedAt = pkg.exportedAt || Date.now();
+  D.pdfNames = (await pdfKeys()).map(String);
+  await saveD(); render(); renderSettings();
+  toast(`Đã nhận ${pkg.records.length} hồ sơ, ${nPdf} PDF mới` + (kept ? ` · giữ ${kept} thay đổi chưa gửi` : ''), 4000);
+};
+async function sendChanges(){
+  const changes = Object.values(D.pending);
+  if(!changes.length){ toast('Không có thay đổi nào chưa gửi'); return; }
+  const d = new Date(), name = `thay-doi-iphone_${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  const f = new File([JSON.stringify({type:'qlhs-iphone-changes', version:1, exportedAt:Date.now(), changes})], name, {type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[f]})){
+    try{ await navigator.share({files:[f], title:'Thay đổi từ iPhone'}); toast('Đã tạo file thay đổi. Trên máy tính bấm “📱 iPhone → Nhận thay đổi từ iPhone”.', 4500); }catch(e){}
+  } else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); }
+}
+$('pendBtn').onclick = sendChanges;
+
+/* ================= cài đặt ================= */
+function renderSettings(){
+  const n = Object.keys(D.pending).length;
+  $('setBody').innerHTML = `
+    <div class="grp-t">Đồng bộ với máy tính</div>
+    <div class="grp">
+      <button class="it" data-a="pkg"><span class="ic" style="background:var(--pri-soft)">⬇️</span><span class="tx">Nhận gói từ máy tính<small>${D.importedAt ? 'Lần trước: ' + new Date(D.importedAt).toLocaleString('vi-VN') : 'Chưa nhận lần nào'}</small></span><span class="go">›</span></button>
+      <button class="it" data-a="send"><span class="ic" style="background:#fbf0dc">⬆️</span><span class="tx">Gửi thay đổi về máy tính<small>${n ? n + ' hồ sơ đã sửa (tình trạng, thanh toán)' : 'Không có thay đổi chưa gửi'}</small></span><span class="go">›</span></button>
+    </div>
+    <p class="note">Gói từ máy tính được gửi qua AirDrop, Zalo hoặc iCloud Drive: lưu vào ứng dụng Tệp, rồi bấm “Nhận gói từ máy tính” và chọn file. PDF kết quả chỉ lưu trong iPhone này.</p>
+
+    <div class="grp-t">Hình ảnh</div>
+    <div class="grp">
+      <button class="it" data-a="imgLock"><span class="thumb" style="${urls.imgLock ? `background-image:url(${urls.imgLock})` : 'background:linear-gradient(160deg,#2f4a4c,#2f6f6b)'}"></span><span class="tx">Hình chờ<small>Hiện mỗi lần mở ứng dụng</small></span><span class="go">›</span></button>
+      <button class="it" data-a="imgBg"><span class="thumb" style="${urls.imgBg ? `background-image:url(${urls.imgBg})` : 'background:#f3efe8'}"></span><span class="tx">Hình nền<small>Phía sau danh sách hồ sơ</small></span><span class="go">›</span></button>
+      ${urls.imgLock || urls.imgBg ? `<button class="it red" data-a="imgClear"><span class="ic">✕</span><span class="tx">Bỏ ảnh, dùng nền mặc định</span></button>` : ''}
+    </div>
+
+    <div class="grp-t">Bảo mật</div>
+    <div class="grp">
+      <button class="it" data-a="pin"><span class="ic" style="background:#efebe4">🔢</span><span class="tx">${S.pinHash ? 'Đổi mã PIN' : 'Đặt mã PIN'}<small>${S.pinHash ? `Mã ${S.pinLen || 4} số đang bật` : 'Chưa có – ai cầm máy cũng mở được'}</small></span><span class="go">›</span></button>
+      <div class="it"><span class="ic" style="background:#e6eefb">🙂</span><span class="tx">Mở khoá bằng Face ID / Touch ID<small>${S.pinHash ? 'Cần đặt PIN trước – PIN dùng khi Face ID không nhận' : 'Hãy đặt mã PIN trước'}</small></span><button class="tg ${S.cred?'on':''}" data-a="face" aria-label="Face ID" ${S.pinHash?'':'disabled'}></button></div>
+      <div class="it"><span class="ic" style="background:#fbf0dc">⏱</span><span class="tx">Tự khoá khi rời ứng dụng quá</span>
+        <select class="inline" id="lockMin">${[1,5,15,30,60].map(m => `<option value="${m}" ${(+S.lockMin||5)===m?'selected':''}>${m} phút</option>`).join('')}</select></div>
+      ${S.pinHash ? `<button class="it red" data-a="pinOff"><span class="ic">✕</span><span class="tx">Tắt mã PIN và Face ID</span></button>` : ''}
+    </div>
+
+    ${'showDirectoryPicker' in window ? `<div class="grp"><a class="it" href="may-tinh.html" onclick="try{localStorage.removeItem('qlhs-mode')}catch(e){}" style="text-decoration:none;color:inherit"><span class="ic" style="background:#e2eeec">🖥</span><span class="tx">Chuyển sang giao diện máy tính</span><span class="go">›</span></a></div>` : ''}
+    <div class="grp-t">Dữ liệu trên iPhone</div>
+    <div class="grp">
+      <div class="it"><span class="ic" style="background:#efebe4">💾</span><span class="tx">${D.records.length} hồ sơ · ${(D.pdfNames||[]).length} PDF<small id="quota"></small></span></div>
+      <button class="it red" data-a="wipe"><span class="ic">🗑</span><span class="tx">Xoá toàn bộ dữ liệu trên iPhone<small>Không ảnh hưởng dữ liệu trên máy tính</small></span></button>
+    </div>
+    <p class="note">Mở ứng dụng từ biểu tượng ngoài Màn hình chính để iPhone không tự xoá dữ liệu khi lâu không dùng.</p>`;
+  if(navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(q => { const el = $('quota'); if(el) el.textContent = `Đang dùng ${(q.usage/1048576).toFixed(1)} MB`; });
+  const lm = $('lockMin'); if(lm) lm.onchange = () => { S.lockMin = +lm.value; saveS(); };
+}
+let imgTarget = '';
+$('setBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  const a = b.dataset.a;
+  if(a === 'pkg') return $('fPkg').click();
+  if(a === 'send') return sendChanges();
+  if(a === 'imgLock' || a === 'imgBg'){ imgTarget = a; return $('fImg').click(); }
+  if(a === 'imgClear'){ if(!confirm('Bỏ hình chờ và hình nền?')) return; await kvDel('imgLock'); await kvDel('imgBg'); await applyImages(); return renderSettings(); }
+  if(a === 'pin') return setPin();
+  if(a === 'pinOff'){ if(!confirm('Tắt mã PIN và Face ID? Ai cầm máy cũng mở được ứng dụng.')) return; S.pinHash = S.pinSalt = S.cred = ''; await saveS(); return renderSettings(); }
+  if(a === 'face'){
+    if(S.cred){ S.cred = ''; await saveS(); toast('Đã tắt Face ID / Touch ID'); }
+    else if(await faceRegister()) toast('Đã bật mở khoá bằng Face ID / Touch ID');
+    return renderSettings();
+  }
+  if(a === 'wipe'){
+    if(!confirm('Xoá toàn bộ hồ sơ, PDF và ảnh trên iPhone? Dữ liệu trên máy tính vẫn giữ nguyên.')) return;
+    for(const k of await pdfKeys()) await pdfDel(k);
+    D = {records:[], statuses:STATUSES_DEF, pending:{}, importedAt:0, pdfNames:[]}; await saveD();
+    await kvDel('imgLock'); await kvDel('imgBg'); await applyImages(); render(); renderSettings(); toast('Đã xoá dữ liệu trên iPhone');
+  }
+});
+$('fImg').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  await kvSet(imgTarget, await shrink(f)); await applyImages(); renderSettings();
+  toast(imgTarget === 'imgLock' ? 'Đã đặt hình chờ' : 'Đã đặt hình nền');
+};
+async function setPin(){
+  const p1 = prompt('Nhập mã PIN mới (4 đến 6 chữ số):'); if(p1 === null) return;
+  if(!/^\d{4,6}$/.test(p1)){ alert('Mã PIN phải gồm 4 đến 6 chữ số.'); return; }
+  const p2 = prompt('Nhập lại mã PIN:'); if(p2 === null) return;
+  if(p1 !== p2){ alert('Hai lần nhập không khớp.'); return; }
+  S.pinSalt = b64u(crypto.getRandomValues(new Uint8Array(12))); S.pinHash = await sha(S.pinSalt + p1); S.pinLen = p1.length;
+  await saveS(); renderSettings(); toast('Đã đặt mã PIN');
+}
+$('btnSet').onclick = () => { renderSettings(); $('setSheet').classList.add('show'); };
+$('setClose').onclick = () => $('setSheet').classList.remove('show');
+
+/* ================= khởi động ================= */
+(async () => {
+  try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+  D = Object.assign(D, await kvGet('data') || {}); D.pending = D.pending || {};
+  S = Object.assign(S, await kvGet('settings') || {});
+  D.pdfNames = (await pdfKeys()).map(String);
+  await applyImages();
+  showLock();
+  if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

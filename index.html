@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sổ hồ sơ">
+<meta name="theme-color" content="#2f4a4c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>Sổ hồ sơ</title>
+<style>html,body{margin:0;height:100%;background:#2f4a4c;color:#e9c46a;font-family:-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center}
+div{width:64px;height:64px;border:3px solid #e9c46a;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;transform:rotate(-8deg)}</style>
+</head><body><div>HS</div>
+<script>
+// Tự chọn giao diện: máy tính (Chrome/Edge có quyền ghi thư mục) hoặc điện thoại
+let forced = null; try{ forced = localStorage.getItem('qlhs-mode'); }catch(e){}
+const ua = navigator.userAgent;
+const mobile = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+const phone = forced ? forced === 'phone' : (mobile || !('showDirectoryPicker' in window));
+location.replace((phone ? 'dien-thoai.html' : 'may-tinh.html') + location.hash);
+</script></body></html>
