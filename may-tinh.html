@@ -664,7 +664,7 @@ const DEFAULT_SET = {
   folders:{kq:{name:'KetQua'}, in:{name:'HoSoIn'}, bak:{name:'SaoLuu'}, share:{name:'ChiaSe'}, mau:{name:'MauWord'}, vbout:{name:'VanBan'}, trash:{name:'DaXoa'}},
   autoSync:{on:false, times:['11:30','16:30']}
 };
-const FOLDER_INFO = {kq:'PDF kết quả (Sổ theo dõi)', in:'Hợp đồng, CT01 đã điền', bak:'Bản sao lưu dữ liệu', share:'File chia sẻ (tự xoá sau 72 giờ)', mau:'File Word mẫu (Văn bản, biểu mẫu)', vbout:'Văn bản đã xuất', trash:'File đã xoá (giữ 30 ngày để hoàn tác)'};
+const FOLDER_INFO = {kq:'PDF kết quả (Sổ theo dõi)', in:'Hợp đồng, CT01 đã điền', bak:'Bản sao lưu dữ liệu', share:'File chia sẻ (tự xoá sau 72 giờ)', mau:'File Word mẫu (mỗi bộ một thư mục con)', vbout:'Văn bản đã xuất', trash:'File đã xoá (giữ 30 ngày để hoàn tác)'};
 const FOLDER_DEF = {kq:'KetQua', in:'HoSoIn', bak:'SaoLuu', share:'ChiaSe', mau:'MauWord', vbout:'VanBan', trash:'DaXoa'};
 const customH = {}, needPerm = {};
 let dir = null, dirs = {}, db = {version:3, records:[], dvc:[]}, cfg = structuredClone(DEFAULT_SET);
@@ -770,6 +770,7 @@ async function openDir(h){
   showPage(localStorageGet('qlhs-page') || 'dvc');
   cleanShare().then(n => { if(n) toast(`Đã tự xoá ${n} thư mục chia sẻ quá 72 giờ`); });
   cleanTrash();
+  await migrateTemplates();
   undoReset();
 }
 function localStorageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -2530,21 +2531,21 @@ document.addEventListener('keydown', e => {
 // file bị xoá được chuyển vào DaXoa để hoàn tác lấy lại; tự dọn sau 30 ngày
 const TRASH_LOG = '.da-xoa.json', TRASH_TTL = 30*86400000;
 async function trashLog(t){ try{ return JSON.parse(await (await (await t.getFileHandle(TRASH_LOG)).getFile()).text()) || {}; }catch(e){ return {}; } }
-async function trashFile(dirH, name, kind){
+async function trashFile(dirH, name, kind, keyName){
   try{
     const f = await (await dirH.getFileHandle(name)).getFile();
-    const t = await getDir('trash'), key = `${kind}__${name}`;
+    const t = await getDir('trash'), key = `${kind}__${keyName || name}`;
     await writeFile(t, key, f);
     const log = await trashLog(t); log[key] = Date.now(); await writeFile(t, TRASH_LOG, JSON.stringify(log));
     await dirH.removeEntry(name);
     return true;
   }catch(e){ try{ await dirH.removeEntry(name); }catch(_){} return false; }
 }
-async function untrash(kind, name, destDir){
+async function untrash(kind, name, destDir, destName){
   try{
     const t = await getDir('trash'), key = `${kind}__${name}`;
     const f = await (await t.getFileHandle(key)).getFile();
-    await writeFile(destDir, name, f); await t.removeEntry(key);
+    await writeFile(destDir, destName || name, f); await t.removeEntry(key);
     const log = await trashLog(t); delete log[key]; await writeFile(t, TRASH_LOG, JSON.stringify(log));
     return true;
   }catch(e){ return false; }
@@ -2559,11 +2560,13 @@ async function restoreTrash(){
     }
   }catch(e){}
   try{
-    const md = await getDir('mau');
-    for(const s of db.vbSets || []) for(const m of s.mau || []){
-      if(!m.file) continue;
-      try{ await md.getFileHandle(m.file); continue; }catch(e){}
-      if(await untrash('mau', m.file, md)) n++;
+    for(const st of db.vbSets || []){
+      const sd = await setDir(st, true);
+      for(const m of st.mau || []){
+        if(!m.file) continue;
+        try{ await sd.getFileHandle(m.file); continue; }catch(e){}
+        if(await rescueTemplate(st, m.file) || await untrash('mau', `${setDirName(st)}__${m.file}`, sd, m.file) || await untrash('mau', m.file, sd)) n++;
+      }
     }
   }catch(e){}
   return n;
@@ -2623,6 +2626,44 @@ const findF = (s, re, t) => setFields(s).find(f => re.test(fKey(f)) && (!t || fT
 const vbName = r => { const s = setById(r.bo); return String(((r.v || {})[nameField(s)]) || '').trim(); };
 const dxFromGt = g => /^n[ữu]/i.test(g || '') && !/^nam/i.test(g || '') ? 'Bà' : (/^nam/i.test(g || '') ? 'Ông' : '');
 const decodeXml = s => String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+
+// ---- thư mục riêng cho từng bộ trong MauWord ----
+const setDirName = st => st.dir || cleanDirName(st.ten) || 'Bo mau';
+async function setDir(st, create){ return (await getDir('mau')).getDirectoryHandle(setDirName(st), {create:!!create}); }
+async function moveFile(from, to, name, toName){
+  try{ const f = await (await from.getFileHandle(name)).getFile(); await writeFile(to, toName || name, f); await from.removeEntry(name); return true; }catch(e){ return false; }
+}
+// tìm file mẫu bị lạc ở thư mục không thuộc bộ nào (VD: hoàn tác sau khi đổi tên bộ) và đưa về đúng chỗ
+async function rescueTemplate(st, file){
+  try{
+    const md = await getDir('mau'), sd = await setDir(st, true);
+    const mine = new Set((db.vbSets || []).map(x => norm(setDirName(x))));
+    if(await moveFile(md, sd, file)) return true;
+    for await (const [n, h] of md.entries()){
+      if(h.kind !== 'directory' || mine.has(norm(n))) continue;
+      if(await moveFile(h, sd, file)){
+        let left = 0; for await (const k of h.keys()) left++;
+        if(!left) try{ await md.removeEntry(n); }catch(e){}
+        return true;
+      }
+    }
+  }catch(e){}
+  return false;
+}
+// bản cũ lưu mẫu thẳng trong MauWord → chuyển vào thư mục tên bộ
+async function migrateTemplates(){
+  let ch = false;
+  try{
+    const md = await getDir('mau');
+    for(const st of db.vbSets || []){
+      if(st.dir) continue;
+      st.dir = setDirName(st); ch = true;
+      const sd = await md.getDirectoryHandle(st.dir, {create:true});
+      for(const m of st.mau || []) if(m.file){ try{ await sd.getFileHandle(m.file); }catch(e){ await moveFile(md, sd, m.file); } }
+    }
+  }catch(e){}
+  if(ch) await writeData();
+}
 
 // ---- đọc / ghi docx đầy đủ (giữ nguyên ảnh, header, footer) ----
 async function unzipAll(buf){
@@ -2724,9 +2765,12 @@ async function parseTemplate(file){
   return {buf, fields:[...order.filter(n => names.includes(n)), ...names.filter(n => !order.includes(n))]};
 }
 async function vbBuild(s, m, r){
-  const md = await getDir('mau'); let fh;
-  try{ fh = await md.getFileHandle(m.file); }
-  catch(e){ if(!(await untrash('mau', m.file, md))) throw e; fh = await md.getFileHandle(m.file); }
+  const sd = await setDir(s, true); let fh;
+  try{ fh = await sd.getFileHandle(m.file); }
+  catch(e){
+    if(!(await rescueTemplate(s, m.file) || await untrash('mau', `${setDirName(s)}__${m.file}`, sd, m.file) || await untrash('mau', m.file, sd))) throw e;
+    fh = await sd.getFileHandle(m.file);
+  }
   const buf = await (await fh.getFile()).arrayBuffer();
   const ents = await unzipAll(buf), enc = new TextEncoder(), dec = new TextDecoder(), fn = vbValueFn(s, r);
   for(const e of ents){
@@ -2830,7 +2874,7 @@ function renderSetEditor(){
       : '<div class="errbox">Bộ cần ít nhất 1 file Word mẫu. Mẫu dùng các trường trộn thư (Insert Merge Field) như «Họ_và_tên», «CCCD»…</div>'}
     ${fs.length ? `<label class="lbl" style="margin-top:14px">Trường dùng làm họ tên (đặt tên thư mục và file khi xuất)</label>
       <select class="inp" id="sdName">${fs.map(f => `<option value="${esc(f)}" ${f===nf?'selected':''}>${esc(fLabel(f))}</option>`).join('')}</select>` : ''}
-    <p class="note" style="margin-top:12px">File mẫu được lưu trong thư mục ${esc(folderName('mau'))}. Tải lên file trùng tên với mẫu đang có để thay mẫu mới.</p>`;
+    <p class="note" style="margin-top:12px">File mẫu được lưu trong thư mục ${esc(folderName('mau'))}\\${esc(SD.ten ? cleanDirName(SD.ten) : '(tên bộ)')}. Tải lên file trùng tên với mẫu đang có để thay mẫu mới.</p>`;
   $('impFoot').innerHTML = `${SD.isNew ? '' : '<button class="btn" style="margin-right:auto;color:var(--red)" onclick="deleteSet()">Xoá bộ</button>'}<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn pri" onclick="saveSet()">Lưu bộ</button>`;
 }
 function syncSD(){ const t = $('sdTen'); if(t) SD.ten = t.value.trim(); document.querySelectorAll('[data-mten]').forEach(el => SD.mau[+el.dataset.mten].ten = el.value.trim()); const n = $('sdName'); if(n) SD.nameField = n.value; }
@@ -2861,25 +2905,34 @@ async function saveSet(){
   if(!SD.ten) return alert('Hãy đặt tên bộ.');
   if(!SD.mau.length) return alert('Bộ cần ít nhất 1 file Word mẫu.');
   if(vbSets().some(s => s.id !== SD.id && norm(s.ten) === norm(SD.ten))) return alert(`Đã có bộ tên “${SD.ten}”.`);
+  const old = setById(SD.id), newDir = cleanDirName(SD.ten) || 'Bo mau';
+  if(vbSets().some(s => s.id !== SD.id && norm(setDirName(s)) === norm(newDir))) return alert(`Tên bộ trùng thư mục của bộ khác. Hãy đặt tên khác.`);
   try{
     const md = await getDir('mau');
-    for(const f of SD.removed) if(!SD.mau.some(m => m.file === f && !SD.bufs[m.id])) await trashFile(md, f, 'mau');
+    const oldDir = old ? setDirName(old) : newDir;
+    let od = null; try{ od = await md.getDirectoryHandle(oldDir); }catch(e){}
+    if(od) for(const f of SD.removed) if(!SD.mau.some(m => m.file === f && !SD.bufs[m.id])) await trashFile(od, f, 'mau', `${oldDir}__${f}`);
     SD.removed = [];
-    const used = new Set(vbSets().flatMap(s => s.id === SD.id ? [] : s.mau.map(m => norm(m.file))));
+    const sd = await md.getDirectoryHandle(newDir, {create:true});
+    if(od && oldDir !== newDir){ // đổi tên bộ → chuyển các file sang thư mục tên mới
+      for await (const [n, h] of od.entries()) if(h.kind === 'file') await moveFile(od, sd, n);
+      try{ await md.removeEntry(oldDir, {recursive:true}); }catch(e){}
+    }
+    const used = new Set();
     SD.mau.forEach(m => { if(m.file && !SD.bufs[m.id]) used.add(norm(m.file)); });
     for(const m of SD.mau){
       if(!SD.bufs[m.id]) continue;
-      if(m.file) await trashFile(md, m.file, 'mau');
+      if(m.file) await trashFile(sd, m.file, 'mau', `${newDir}__${m.file}`);
       if(!m.file || used.has(norm(m.file))){
         const base = safeName(m.src.replace(/\.docx$/i, '')); let name = base + '.docx', i = 2;
         while(used.has(norm(name))){ name = `${base} (${i++}).docx`; }
         m.file = name;
       }
       used.add(norm(m.file));
-      await writeFile(md, m.file, new Blob([SD.bufs[m.id]]));
+      await writeFile(sd, m.file, new Blob([SD.bufs[m.id]]));
     }
   }catch(err){ return alert('Không lưu được file mẫu: ' + err.message); }
-  const rec = {id:SD.id, ten:SD.ten, color:SD.color, nameField:SD.nameField, mau:SD.mau.map(({id, ten, src, file, fields}) => ({id, ten: ten || src.replace(/\.docx$/i,''), src, file, fields}))};
+  const rec = {id:SD.id, ten:SD.ten, dir:newDir, color:SD.color, nameField:SD.nameField, mau:SD.mau.map(({id, ten, src, file, fields}) => ({id, ten: ten || src.replace(/\.docx$/i,''), src, file, fields}))};
   const i = vbSets().findIndex(s => s.id === SD.id);
   if(i >= 0) db.vbSets[i] = rec; else vbSets().push(rec);
   const wasNew = SD.isNew; SD = null; closeModal(); saveData(); renderVb();
@@ -2889,7 +2942,12 @@ async function deleteSet(){
   const n = vbRecs().filter(r => r.bo === SD.id).length;
   if(n) return alert(`Bộ “${SD.ten}” còn ${n} hồ sơ. Hãy xoá hết hồ sơ của bộ trước khi xoá bộ.`);
   if(!confirm(`Xoá bộ “${SD.ten}”? Các file mẫu được chuyển vào thư mục ${folderName('trash')}.\nNếu xoá nhầm, bấm ↶ Hoàn tác (Ctrl + Z).`)) return;
-  try{ const md = await getDir('mau'); for(const m of setById(SD.id).mau) if(m.file) await trashFile(md, m.file, 'mau'); }catch(e){}
+  try{
+    const st = setById(SD.id), dn = setDirName(st), md = await getDir('mau'), sd = await md.getDirectoryHandle(dn);
+    for(const m of st.mau) if(m.file) await trashFile(sd, m.file, 'mau', `${dn}__${m.file}`);
+    let left = 0; for await (const x of sd.keys()) left++;
+    if(!left) await md.removeEntry(dn);
+  }catch(e){}
   const ten = SD.ten; db.vbSets = vbSets().filter(s => s.id !== SD.id); if(vbFilt === SD.id) vbFilt = '';
   SD = null; closeModal(); saveData(); renderVb(); toast(`Đã xoá bộ “${ten}”`);
 }
