@@ -414,11 +414,11 @@ $('fPkg').onchange = async e => {
 };
 async function sendChanges(){
   const changes = Object.values(D.pending);
-  if(!changes.length){ toast('Không có thay đổi nào chưa gửi'); return; }
+  D.pdfNames = (await pdfKeys()).map(String);
   const d = new Date(), name = `thay-doi-iphone_${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
-  const f = new File([JSON.stringify({type:'qlhs-iphone-changes', version:1, exportedAt:Date.now(), changes})], name, {type:'application/json'});
+  const f = new File([JSON.stringify({type:'qlhs-iphone-changes', version:2, exportedAt:Date.now(), changes, hasPdfs: D.pdfNames})], name, {type:'application/json'});
   if(navigator.canShare && navigator.canShare({files:[f]})){
-    try{ await navigator.share({files:[f], title:'Thay đổi từ iPhone'}); toast('Đã tạo file thay đổi. Trên máy tính bấm “📱 iPhone → Nhận thay đổi từ iPhone”.', 4500); }catch(e){}
+    try{ await navigator.share({files:[f], title:'Thay đổi từ iPhone'}); toast((changes.length ? 'Đã tạo file thay đổi.' : 'Đã tạo file báo danh sách PDF trên iPhone.') + ' Trên máy tính bấm “📱 iPhone → Nhận thay đổi từ iPhone”.', 4500); }catch(e){}
   } else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); }
 }
 $('pendBtn').onclick = sendChanges;
@@ -430,7 +430,7 @@ function renderSettings(){
     <div class="grp-t">Đồng bộ với máy tính</div>
     <div class="grp">
       <button class="it" data-a="pkg"><span class="ic" style="background:var(--pri-soft)">⬇️</span><span class="tx">Nhận gói từ máy tính<small>${D.importedAt ? 'Lần trước: ' + new Date(D.importedAt).toLocaleString('vi-VN') : 'Chưa nhận lần nào'}</small></span><span class="go">›</span></button>
-      <button class="it" data-a="send"><span class="ic" style="background:#fbf0dc">⬆️</span><span class="tx">Gửi thay đổi về máy tính<small>${n ? n + ' hồ sơ đã sửa (tình trạng, thanh toán)' : 'Không có thay đổi chưa gửi'}</small></span><span class="go">›</span></button>
+      <button class="it" data-a="send"><span class="ic" style="background:#fbf0dc">⬆️</span><span class="tx">Gửi thay đổi về máy tính<small>${n ? n + ' hồ sơ đã sửa (tình trạng, thanh toán) · ' : ''}kèm danh sách ${(D.pdfNames||[]).length} PDF đang có để máy tính gửi bù PDF còn thiếu</small></span><span class="go">›</span></button>
     </div>
     <p class="note">Gói từ máy tính được gửi qua AirDrop, Zalo hoặc iCloud Drive: lưu vào ứng dụng Tệp, rồi bấm “Nhận gói từ máy tính” và chọn file. PDF kết quả chỉ lưu trong iPhone này.</p>
 

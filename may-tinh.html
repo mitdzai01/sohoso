@@ -190,6 +190,12 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:90vh;overflow:auto;background:var(--card);border-radius:16px;z-index:41;box-shadow:0 30px 70px rgba(30,40,40,.25);display:none}
 .modal.show{display:block}
+.pdfm{width:min(1100px,96vw);height:92vh;max-height:92vh;display:none;flex-direction:column;overflow:hidden}
+.pdfm.show{display:flex}
+.pdfm .md-h{gap:8px;flex-wrap:wrap}
+.pdfm .md-h h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdfm .pv-acts{display:flex;gap:6px;flex-wrap:wrap}
+.pdfm iframe{flex:1;width:100%;border:0;background:#525659}
 #mov{z-index:40}
 .md-h{padding:22px 26px 6px;display:flex;justify-content:space-between;align-items:center}
 .md-h h3{margin:0;font-size:19px;font-weight:600}
@@ -344,6 +350,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
         <button class="btn sm" data-bulk="pay1">Đã thanh toán</button>
         <button class="btn sm" data-bulk="pay0">Chưa thanh toán</button>
         <select class="btn sm" id="soBulkTK" title="Đặt TK"><option value="">Đặt TK…</option><option value="1">TK 1</option><option value="2">TK 2</option><option value="-">Bỏ TK</option></select>
+        <button class="btn sm pri" data-bulk="share">📤 Chia sẻ PDF</button>
         <button class="btn sm pri" data-bulk="xls">Xuất Excel</button>
         <button class="btn sm" data-bulk="del">Xoá</button>
         <button class="btn sm" data-bulk="clear">Bỏ chọn</button>
@@ -476,6 +483,18 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
   <div class="md-h"><h3 id="impTitle">Nhập từ Excel</h3><button class="ib" onclick="closeModal()" aria-label="Đóng">✕</button></div>
   <div class="md-b" id="impBody"></div>
   <div class="md-f" id="impFoot"></div>
+</div>
+
+<div class="modal pdfm" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+  <div class="md-h"><h3 id="pvTitle">Kết quả</h3>
+    <div class="pv-acts">
+      <button class="btn pri" id="pvShare" onclick="pvShare()">📤 Chia sẻ</button>
+      <button class="btn" onclick="pvDownload()">⬇ Tải về</button>
+      <button class="btn" onclick="pvPrint()">🖨 In</button>
+      <button class="btn" onclick="pvTab()">↗ Mở tab mới</button>
+      <button class="ib" onclick="closePdf()" aria-label="Đóng">✕</button>
+    </div></div>
+  <iframe id="pvFrame" title="Xem file PDF"></iframe>
 </div>
 
 <input type="file" id="impFile" accept=".xlsx,.xlsm,.csv" hidden>
@@ -892,6 +911,7 @@ $('soSelbar').addEventListener('click', async e => {
   const act = b.dataset.bulk, rs = pickedSo();
   if(act === 'clear'){ soPick.clear(); return renderSoStatsOnly(); }
   if(act === 'xls') return exportSo();
+  if(act === 'share') return shareSoPdfs(rs);
   if(act === 'pay1' || act === 'pay0'){ rs.forEach(r => r.thanhToan = act === 'pay1'); saveData(); renderSoStatsOnly(); return toast(`Đã cập nhật thanh toán ${rs.length} hồ sơ`); }
   if(act === 'del'){
     const nPdf = rs.reduce((a,r) => a + (r.ketQua||[]).length, 0);
@@ -1001,15 +1021,64 @@ $('pdfIn').onchange = async e => {
   }
   if(n){ saveData(); renderSoStatsOnly(); toast(`Đã đính kèm ${n} file PDF`); }
 };
+let pv = null;
 async function openPDF(name){
-  const win = window.open('', '_blank');
   try{
     const d = await findPdf(name, true); if(!d) throw new Error('missing');
     const file = await (await d.getFileHandle(name)).getFile();
-    const url = URL.createObjectURL(new Blob([file], {type:'application/pdf'}));
-    if(win) win.location.href = url; else window.open(url, '_blank');
-  }catch(e){ if(win) win.close(); alert(`Không tìm thấy ${name} trong thư mục ${folderName('kq')} hoặc các vị trí lưu trước đây. File có thể đã bị đổi tên, xoá, hoặc thư mục chưa được cho phép truy cập.`); }
+    const f = new File([file], name, {type:'application/pdf'});
+    if(pv) URL.revokeObjectURL(pv.url);
+    pv = {name, file:f, url:URL.createObjectURL(f)};
+    $('pvTitle').textContent = name; $('pvTitle').title = name;
+    $('pvFrame').src = pv.url;
+    $('mov').classList.add('show'); $('pdfModal').classList.add('show');
+  }catch(e){ alert(`Không tìm thấy ${name} trong thư mục ${folderName('kq')} hoặc các vị trí lưu trước đây. File có thể đã bị đổi tên, xoá, hoặc thư mục chưa được cho phép truy cập.`); }
 }
+function closePdf(){
+  $('pdfModal').classList.remove('show'); $('mov').classList.remove('show');
+  $('pvFrame').src = 'about:blank';
+  if(pv){ URL.revokeObjectURL(pv.url); pv = null; }
+}
+async function shareFiles(files, title){
+  const data = {files, title};
+  if(navigator.share && navigator.canShare && navigator.canShare(data)){
+    try{ await navigator.share(data); return true; }
+    catch(e){ if(e.name === 'AbortError') return true; toast('Không chia sẻ được: ' + e.message); }
+  }
+  for(const f of files){
+    const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 30000);
+    await new Promise(r => setTimeout(r, 250));
+  }
+  toast(`Trình duyệt không mở được bảng chia sẻ — đã tải ${files.length} file về thư mục Tải xuống để bạn gửi qua Zalo/email.`);
+  return false;
+}
+async function pvShare(){ if(pv) await shareFiles([pv.file], pv.name); }
+async function shareSoPdfs(rs){
+  const names = [...new Set(rs.flatMap(r => r.ketQua || []))];
+  if(!names.length) return toast('Các hồ sơ đã chọn chưa có file PDF kết quả.');
+  const files = [], miss = [];
+  for(const n of names){
+    try{ const d = await findPdf(n, true); if(!d) throw 0; const f = await (await d.getFileHandle(n)).getFile(); files.push(new File([f], n, {type:'application/pdf'})); }
+    catch(e){ miss.push(n); }
+  }
+  if(!files.length) return alert('Không tìm thấy file PDF nào của các hồ sơ đã chọn trong thư mục ' + folderName('kq') + '.');
+  if(miss.length) toast(`Bỏ qua ${miss.length} file không tìm thấy: ${miss.slice(0,3).join(', ')}${miss.length>3?'…':''}`);
+  const noPdf = rs.filter(r => !(r.ketQua||[]).length).length;
+  if(noPdf) toast(`${noPdf} hồ sơ chưa có PDF nên không kèm.`);
+  await shareFiles(files, `Kết quả ${files.length} hồ sơ`);
+}
+function pvDownload(){
+  if(!pv) return;
+  const a = document.createElement('a'); a.href = pv.url; a.download = pv.name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function pvPrint(){
+  try{ $('pvFrame').contentWindow.focus(); $('pvFrame').contentWindow.print(); }
+  catch(e){ pvTab(); toast('Bấm Ctrl + P trong tab mới để in.'); }
+}
+function pvTab(){ if(pv) window.open(pv.url, '_blank'); }
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('pdfModal').classList.contains('show')) closePdf(); });
 async function removePDF(id, name){
   if(!confirm(`Gỡ ${name} khỏi hồ sơ và xoá file khỏi thư mục lưu PDF?`)) return;
   const r = db.records.find(x=>x.id===id); r.ketQua = (r.ketQua||[]).filter(f=>f!==name);
@@ -1177,7 +1246,7 @@ function openPhone(){
       <button class="btn pri" onclick="exportPhone()">Xuất gói cho iPhone</button>
       ${db.phoneAt ? `<span class="note" style="margin-left:10px">Lần gửi trước: ${new Date(db.phoneAt).toLocaleString('vi-VN')}</span>` : ''}</div>
     <div class="box"><h3>② iPhone → Máy tính</h3>
-      <p class="d">Trên iPhone bấm <b>Gửi thay đổi về máy tính</b> (file nhỏ, chỉ gồm tình trạng và thanh toán đã sửa), chuyển file về máy tính rồi chọn ở đây.</p>
+      <p class="d">Trên iPhone bấm <b>Gửi thay đổi về máy tính</b> (file nhỏ: tình trạng, thanh toán đã sửa và danh sách PDF iPhone đang có), chuyển file về máy tính rồi chọn ở đây. Máy tính sẽ tự gửi bù những PDF iPhone còn thiếu ở lần xuất gói sau.</p>
       <button class="btn" onclick="$('phoneIn').value='';$('phoneIn').click()">Nhận thay đổi từ iPhone</button></div>`;
   $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Đóng</button>`;
   openModal();
@@ -1218,15 +1287,22 @@ $('phoneIn').onchange = async e => {
     if(!diff) continue;
     if((r.u || 0) > c.t) skip.push({c, r}); else plan.push({c, r});
   }
+  // iPhone báo những PDF nó đang có → lần xuất gói sau tự gửi bù PDF còn thiếu
+  const allPdf = [...new Set(db.records.flatMap(r => r.ketQua || []))];
+  const inv = Array.isArray(pkg.hasPdfs) ? new Set(pkg.hasPdfs) : null;
+  const thieu = inv ? allPdf.filter(n => !inv.has(n)).length : 0;
   $('impTitle').textContent = 'Nhận thay đổi từ iPhone';
   const row = (x, note) => `<tr><td><b>${esc(x.r.ten)}</b><div class="sub">${esc(x.r.ma || 'Chưa có mã')}</div></td><td>${esc(x.r.tinhTrang || '—')} · ${x.r.thanhToan ? 'Đã TT' : 'Chưa TT'}</td><td>${esc(x.c.tinhTrang ?? x.r.tinhTrang)} · ${(x.c.thanhToan ?? x.r.thanhToan) ? 'Đã TT' : 'Chưa TT'}</td><td class="note">${note}</td></tr>`;
   $('impBody').innerHTML = `<div class="imp-sum"><div><b>${plan.length}</b><span>hồ sơ sẽ cập nhật</span></div><div><b>${skip.length}</b><span>bỏ qua · máy tính sửa sau iPhone</span></div><div><b>${gone.length}</b><span>hồ sơ đã bị xoá trên máy tính</span></div></div>
+    ${inv ? `<p class="note" style="margin:0 0 10px">iPhone đang có <b>${inv.size}</b> PDF kết quả${thieu ? ` · còn thiếu <b>${thieu}</b> PDF – sẽ <b>tự gửi bù</b> ở lần “Xuất gói cho iPhone” tiếp theo` : ' · đã đủ PDF'}.</p>` : ''}
     ${plan.length + skip.length ? `<div class="bp-wrap"><table class="bp-tbl"><tr><th>Hồ sơ</th><th>Trên máy tính</th><th>Trên iPhone</th><th></th></tr>${plan.map(x => row(x, 'cập nhật')).join('')}${skip.map(x => row(x, 'giữ bản máy tính')).join('')}</table></div>` : '<p class="note">Không có thay đổi nào mới.</p>'}`;
-  $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Huỷ</button>` + (plan.length ? `<button class="btn pri" id="phApply">Cập nhật ${plan.length} hồ sơ</button>` : '');
+  $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Huỷ</button>` + (plan.length || inv ? `<button class="btn pri" id="phApply">${plan.length ? `Cập nhật ${plan.length} hồ sơ` : 'Xong'}</button>` : '');
   openModal();
-  if(plan.length) $('phApply').onclick = () => {
+  if(plan.length || inv) $('phApply').onclick = () => {
     plan.forEach(({c, r}) => { if(c.tinhTrang !== undefined) r.tinhTrang = c.tinhTrang; if(c.thanhToan !== undefined) r.thanhToan = !!c.thanhToan; });
-    saveData(); closeModal(); renderSo(); toast(`Đã cập nhật ${plan.length} hồ sơ từ iPhone · nhớ xuất gói mới cho iPhone để hai bên khớp nhau`);
+    if(inv) db.phoneSent = allPdf.filter(n => inv.has(n));
+    saveData(); closeModal(); renderSo();
+    toast((plan.length ? `Đã cập nhật ${plan.length} hồ sơ từ iPhone` : 'Đã ghi nhận danh sách PDF trên iPhone') + (thieu ? ` · ${thieu} PDF còn thiếu sẽ được gửi bù` : '') + ' · nhớ xuất gói mới cho iPhone để hai bên khớp nhau');
   };
 };
 
@@ -2004,7 +2080,7 @@ let impKind = 'so', impData = null;
 function pickImport(kind){ impKind = kind; $('impFile').value = ''; $('impFile').click(); }
 function openModal(){ $('mov').classList.add('show'); $('impModal').classList.add('show'); }
 function closeModal(){ $('mov').classList.remove('show'); $('impModal').classList.remove('show'); impData = null; bp = null; }
-$('mov').onclick = closeModal;
+$('mov').onclick = () => { if($('pdfModal').classList.contains('show')) closePdf(); else closeModal(); };
 $('impFile').onchange = async e => {
   const file = e.target.files[0]; if(!file) return;
   $('impTitle').textContent = impKind === 'so' ? 'Nhập Sổ theo dõi từ Excel' : 'Nhập Hồ sơ dịch vụ công từ Excel';
