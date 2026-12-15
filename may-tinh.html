@@ -195,6 +195,10 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 .pdfm .md-h{gap:8px;flex-wrap:wrap}
 .pdfm .md-h h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pdfm .pv-acts{display:flex;gap:6px;flex-wrap:wrap}
+.dragchip{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:1.5px dashed var(--pri);border-radius:10px;color:var(--pri);font-weight:600;font-size:13px;cursor:grab;background:#f4faf8;user-select:none}
+.dragchip:active{cursor:grabbing}
+.sh-files{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sh-path{background:#f1efe9;border-radius:10px;padding:10px 12px;font-weight:600;word-break:break-all}
 .pdfm iframe{flex:1;width:100%;border:0;background:#525659}
 #mov{z-index:40}
 .md-h{padding:22px 26px 6px;display:flex;justify-content:space-between;align-items:center}
@@ -285,7 +289,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 <!-- ===================== MÀN HÌNH CHỌN THƯ MỤC ===================== -->
 <div id="start">
   <div class="start-card">
-    <div class="logo"><i>HS</i>Sổ hồ sơ</div>
+    <div class="logo"><i>A5</i>Sổ hồ sơ</div>
     <h2>Chọn thư mục lưu dữ liệu</h2>
     <p>Mọi hồ sơ, cài đặt, file PDF kết quả và giấy tờ in ra đều được lưu thẳng vào thư mục này trên máy tính.</p>
     <div class="tree">
@@ -294,7 +298,8 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
       ├─ cai-dat.json <span>· cài đặt mặc định</span><br>
       ├─ 📁 KetQua <span>· PDF kết quả của Sổ theo dõi</span><br>
       ├─ 📁 HoSoIn <span>· Hợp đồng, CT01 – chia thư mục theo ngày</span><br>
-      └─ 📁 SaoLuu <span>· bản dự phòng mỗi ngày</span><br>
+      ├─ 📁 SaoLuu <span>· bản dự phòng mỗi ngày</span><br>
+      └─ 📁 ChiaSe <span>· file gửi Zalo, tự xoá sau 72 giờ</span><br>
       <span>Tên và vị trí các thư mục con đổi được trong Cài đặt.</span>
     </div>
     <div id="startBtns">
@@ -307,7 +312,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 
 <div class="app">
   <aside class="side">
-    <div class="logo"><i>HS</i>Sổ hồ sơ</div>
+    <div class="logo"><i>A5</i>Sổ hồ sơ</div>
     <button class="nav" data-page="so">📒 Sổ theo dõi hồ sơ</button>
     <button class="nav" data-page="dvc">🏠 Hồ sơ dịch vụ công</button>
     <button class="nav" data-page="set">⚙️ Cài đặt mặc định</button>
@@ -488,6 +493,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 <div class="modal pdfm" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
   <div class="md-h"><h3 id="pvTitle">Kết quả</h3>
     <div class="pv-acts">
+      <span class="dragchip" id="pvDrag" draggable="true" title="Giữ chuột, kéo thả vào khung chat Zalo">📄 Kéo vào Zalo</span>
       <button class="btn pri" id="pvShare" onclick="pvShare()">📤 Chia sẻ</button>
       <button class="btn" onclick="pvDownload()">⬇ Tải về</button>
       <button class="btn" onclick="pvPrint()">🖨 In</button>
@@ -593,11 +599,11 @@ const DEFAULT_SET = {
   coQuan:'Phường Gò Vấp, Thành phố Hồ Chí Minh', noiTamTru:'', loai:'Đăng ký tạm trú', noiCap:'Cục CS QLHC về TTXH', gio:'10 giờ 00', thoiHan:'30',
   khuVuc:[],
   chuNha:[],
-  folders:{kq:{name:'KetQua'}, in:{name:'HoSoIn'}, bak:{name:'SaoLuu'}},
+  folders:{kq:{name:'KetQua'}, in:{name:'HoSoIn'}, bak:{name:'SaoLuu'}, share:{name:'ChiaSe'}},
   autoSync:{on:false, times:['11:30','16:30']}
 };
-const FOLDER_INFO = {kq:'PDF kết quả (Sổ theo dõi)', in:'Hợp đồng, CT01 đã điền', bak:'Bản sao lưu dữ liệu'};
-const FOLDER_DEF = {kq:'KetQua', in:'HoSoIn', bak:'SaoLuu'};
+const FOLDER_INFO = {kq:'PDF kết quả (Sổ theo dõi)', in:'Hợp đồng, CT01 đã điền', bak:'Bản sao lưu dữ liệu', share:'File chia sẻ (tự xoá sau 72 giờ)'};
+const FOLDER_DEF = {kq:'KetQua', in:'HoSoIn', bak:'SaoLuu', share:'ChiaSe'};
 const customH = {}, needPerm = {};
 let dir = null, dirs = {}, db = {version:3, records:[], dvc:[]}, cfg = structuredClone(DEFAULT_SET);
 
@@ -698,6 +704,7 @@ async function openDir(h){
   $('dirName').textContent = dir.name;
   setSave('ok', 'Đã mở thư mục');
   showPage(localStorageGet('qlhs-page') || 'dvc');
+  cleanShare().then(n => { if(n) toast(`Đã tự xoá ${n} thư mục chia sẻ quá 72 giờ`); });
 }
 function localStorageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function localStorageSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -1039,35 +1046,87 @@ function closePdf(){
   $('pvFrame').src = 'about:blank';
   if(pv){ URL.revokeObjectURL(pv.url); pv = null; }
 }
-async function shareFiles(files, title){
-  const data = {files, title};
-  if(navigator.share && navigator.canShare && navigator.canShare(data)){
-    try{ await navigator.share(data); return true; }
-    catch(e){ if(e.name === 'AbortError') return true; toast('Không chia sẻ được: ' + e.message); }
-  }
-  for(const f of files){
-    const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 30000);
-    await new Promise(r => setTimeout(r, 250));
-  }
-  toast(`Trình duyệt không mở được bảng chia sẻ — đã tải ${files.length} file về thư mục Tải xuống để bạn gửi qua Zalo/email.`);
-  return false;
+const ymd = d => `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`;
+const cleanDirName = t => String(t||'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'');
+const SHARE_LOG = '.chia-se.json', SHARE_TTL = 72*3600*1000;
+async function shareLog(root){
+  try{ const t = await (await (await root.getFileHandle(SHARE_LOG)).getFile()).text(); const j = JSON.parse(t); return Array.isArray(j.dirs) ? j : {dirs:[]}; }
+  catch(e){ return {dirs:[]}; }
 }
-async function pvShare(){ if(pv) await shareFiles([pv.file], pv.name); }
-async function shareSoPdfs(rs){
-  const names = [...new Set(rs.flatMap(r => r.ketQua || []))];
-  if(!names.length) return toast('Các hồ sơ đã chọn chưa có file PDF kết quả.');
+// tạo thư mục chia sẻ "Khu vực + ngày" (cùng 1 khu vực) hoặc "ngày" (nhiều khu vực), chép PDF vào
+async function makeShareDir(recs, names){
+  const root = await getDir('share');
+  const kvs = [...new Set(recs.map(r => (r.khuVuc||'').trim()))];
+  const day = ymd(new Date());
+  const base = cleanDirName(kvs.length === 1 && kvs[0] ? `${kvs[0]} ${day}` : day) || day;
+  let name = base, i = 2;
+  while(true){ try{ await root.getDirectoryHandle(name); name = `${base} (${i++})`; }catch(e){ break; } }
+  const out = await root.getDirectoryHandle(name, {create:true});
   const files = [], miss = [];
   for(const n of names){
-    try{ const d = await findPdf(n, true); if(!d) throw 0; const f = await (await d.getFileHandle(n)).getFile(); files.push(new File([f], n, {type:'application/pdf'})); }
+    try{ const d = await findPdf(n, true); if(!d) throw 0; const f = await (await d.getFileHandle(n)).getFile();
+      await writeFile(out, n, f); files.push(new File([f], n, {type:'application/pdf'})); }
     catch(e){ miss.push(n); }
   }
-  if(!files.length) return alert('Không tìm thấy file PDF nào của các hồ sơ đã chọn trong thư mục ' + folderName('kq') + '.');
-  if(miss.length) toast(`Bỏ qua ${miss.length} file không tìm thấy: ${miss.slice(0,3).join(', ')}${miss.length>3?'…':''}`);
-  const noPdf = rs.filter(r => !(r.ketQua||[]).length).length;
-  if(noPdf) toast(`${noPdf} hồ sơ chưa có PDF nên không kèm.`);
-  await shareFiles(files, `Kết quả ${files.length} hồ sơ`);
+  const log = await shareLog(root); log.dirs.push({name, at:Date.now()});
+  await writeFile(root, SHARE_LOG, JSON.stringify(log, null, 1));
+  return {name, files, miss, path:`${cfg.folders.share?.custom ? cfg.folders.share.label : (dir.name + '\\' + folderName('share'))}\\${name}`};
 }
+async function cleanShare(){
+  if(!dir) return;
+  try{
+    const root = await getDir('share'), log = await shareLog(root), now = Date.now(), keep = [];
+    let n = 0;
+    for(const e of log.dirs){
+      if(now - e.at < SHARE_TTL){ keep.push(e); continue; }
+      try{ await root.removeEntry(e.name, {recursive:true}); n++; }catch(err){ if(err.name !== 'NotFoundError') keep.push(e); }
+    }
+    if(keep.length !== log.dirs.length) await writeFile(root, SHARE_LOG, JSON.stringify({dirs:keep}, null, 1));
+    return n;
+  }catch(e){}
+}
+let shareUrls = [], shareFilesNow = [];
+async function shareRecords(recs, names){
+  names = [...new Set(names)];
+  if(!names.length) return toast('Các hồ sơ đã chọn chưa có file PDF kết quả.');
+  let res; try{ res = await makeShareDir(recs, names); }catch(e){ return alert('Không tạo được thư mục chia sẻ: ' + e.message); }
+  if(!res.files.length) return alert('Không tìm thấy file PDF nào của các hồ sơ đã chọn trong thư mục ' + folderName('kq') + '.');
+  shareUrls.forEach(u => URL.revokeObjectURL(u));
+  shareFilesNow = res.files; shareUrls = res.files.map(f => URL.createObjectURL(f));
+  const noPdf = recs.filter(r => !(r.ketQua||[]).length).length;
+  const canWin = !!(navigator.share && navigator.canShare && navigator.canShare({files:res.files}));
+  $('impTitle').textContent = `Chia sẻ ${res.files.length} file`;
+  $('impBody').innerHTML = `
+    <p>Đã chép <b>${res.files.length} file</b> vào thư mục:</p>
+    <div class="sh-path">📁 ${esc(res.path)}</div>
+    <p class="note" style="margin-top:12px"><b>Gửi qua Zalo:</b> trong khung chat bấm 📎 đính kèm file → mở thư mục trên → <b>Ctrl + A</b> → Open.<br>Hoặc giữ chuột vào từng file dưới đây, kéo thả vào khung chat Zalo:</p>
+    <div class="sh-files">${res.files.map((f,i) => `<span class="dragchip" draggable="true" data-drag="${i}" title="Kéo thả vào Zalo">📄 ${esc(f.name)}</span>`).join('')}</div>
+    ${res.miss.length ? `<div class="errbox">Không tìm thấy ${res.miss.length} file: ${esc(res.miss.join(', '))}</div>` : ''}
+    ${noPdf ? `<p class="note">${noPdf} hồ sơ chưa có PDF nên không kèm.</p>` : ''}
+    <p class="note">Thư mục này tự xoá sau 72 giờ. File gốc vẫn nằm trong ${esc(folderName('kq'))}.</p>`;
+  $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Đóng</button>${canWin ? '<button class="btn pri" onclick="winShare()">📤 Mở bảng chia sẻ Windows</button>' : ''}`;
+  openModal();
+}
+async function winShare(){
+  try{ await navigator.share({files:shareFilesNow, title:`Kết quả ${shareFilesNow.length} hồ sơ`}); }
+  catch(e){ if(e.name !== 'AbortError') toast('Bảng chia sẻ Windows không mở được: ' + e.message); }
+}
+async function pvShare(){
+  if(!pv) return;
+  const rec = db.records.find(r => (r.ketQua||[]).includes(pv.name));
+  const name = pv.name; closePdf();
+  await shareRecords(rec ? [rec] : [], [name]);
+}
+async function shareSoPdfs(rs){ await shareRecords(rs, rs.flatMap(r => r.ketQua || [])); }
+document.addEventListener('dragstart', e => {
+  const t = e.target.closest && e.target.closest('.dragchip'); if(!t) return;
+  let f, u;
+  if(t.id === 'pvDrag'){ if(!pv) return e.preventDefault(); f = pv.file; u = pv.url; }
+  else { const i = +t.dataset.drag; f = shareFilesNow[i]; u = shareUrls[i]; if(!f) return e.preventDefault(); }
+  e.dataTransfer.effectAllowed = 'copy';
+  e.dataTransfer.setData('DownloadURL', `application/pdf:${f.name}:${u}`);
+});
+setInterval(cleanShare, 3600*1000);
 function pvDownload(){
   if(!pv) return;
   const a = document.createElement('a'); a.href = pv.url; a.download = pv.name;
@@ -2171,7 +2230,7 @@ function renderFolders(){
   $('fdRows').innerHTML = Object.keys(FOLDER_DEF).map(k => {
     const f = cfg.folders[k], custom = !!f.custom, nm = folderName(k);
     return `<div class="fd-row">
-      <div class="fd-t"><b>${FOLDER_INFO[k]}</b><span class="sub">${esc(folderLabel(k))}${k==='in' ? ' · bên trong tự tạo thư mục theo ngày, VD 14-12-2026' : ''}${custom && needPerm[k] ? ' · <span style="color:var(--red)">chưa được cho phép truy cập</span>' : ''}</span></div>
+      <div class="fd-t"><b>${FOLDER_INFO[k]}</b><span class="sub">${esc(folderLabel(k))}${k==='in' ? ' · bên trong tự tạo thư mục theo ngày, VD 14-12-2026' : ''}${k==='share' ? ' · mỗi lần chia sẻ tạo thư mục “Khu vực + ngày”, tự xoá sau 72 giờ' : ''}${custom && needPerm[k] ? ' · <span style="color:var(--red)">chưa được cho phép truy cập</span>' : ''}</span></div>
       <div><input class="inp" data-fdname="${k}" value="${esc(custom ? '' : nm)}" placeholder="${custom ? 'Đang dùng thư mục riêng' : FOLDER_DEF[k]}" ${custom ? 'disabled' : ''} title="Tên thư mục con trong thư mục chính"></div>
       <button class="btn sm" data-fdpick="${k}">Chọn thư mục khác</button>
       <button class="btn sm" data-fddef="${k}" ${!custom && nm === FOLDER_DEF[k] ? 'disabled' : ''}>Về mặc định</button></div>`;
