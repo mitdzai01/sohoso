@@ -2724,7 +2724,10 @@ async function parseTemplate(file){
   return {buf, fields:[...order.filter(n => names.includes(n)), ...names.filter(n => !order.includes(n))]};
 }
 async function vbBuild(s, m, r){
-  const buf = await (await (await (await getDir('mau')).getFileHandle(m.file)).getFile()).arrayBuffer();
+  const md = await getDir('mau'); let fh;
+  try{ fh = await md.getFileHandle(m.file); }
+  catch(e){ if(!(await untrash('mau', m.file, md))) throw e; fh = await md.getFileHandle(m.file); }
+  const buf = await (await fh.getFile()).arrayBuffer();
   const ents = await unzipAll(buf), enc = new TextEncoder(), dec = new TextDecoder(), fn = vbValueFn(s, r);
   for(const e of ents){
     if(isDocPart(e.name)) e.data = enc.encode(fillFields(dec.decode(e.data), fn));
@@ -2860,6 +2863,8 @@ async function saveSet(){
   if(vbSets().some(s => s.id !== SD.id && norm(s.ten) === norm(SD.ten))) return alert(`Đã có bộ tên “${SD.ten}”.`);
   try{
     const md = await getDir('mau');
+    for(const f of SD.removed) if(!SD.mau.some(m => m.file === f && !SD.bufs[m.id])) await trashFile(md, f, 'mau');
+    SD.removed = [];
     const used = new Set(vbSets().flatMap(s => s.id === SD.id ? [] : s.mau.map(m => norm(m.file))));
     SD.mau.forEach(m => { if(m.file && !SD.bufs[m.id]) used.add(norm(m.file)); });
     for(const m of SD.mau){
@@ -2873,7 +2878,6 @@ async function saveSet(){
       used.add(norm(m.file));
       await writeFile(md, m.file, new Blob([SD.bufs[m.id]]));
     }
-    for(const f of SD.removed) await trashFile(md, f, 'mau');
   }catch(err){ return alert('Không lưu được file mẫu: ' + err.message); }
   const rec = {id:SD.id, ten:SD.ten, color:SD.color, nameField:SD.nameField, mau:SD.mau.map(({id, ten, src, file, fields}) => ({id, ten: ten || src.replace(/\.docx$/i,''), src, file, fields}))};
   const i = vbSets().findIndex(s => s.id === SD.id);
