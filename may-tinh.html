@@ -3131,7 +3131,8 @@ function vbReadInputs(){
 function vbPairs(){ const s = setById(VF.bo); return formFields(s).filter(x => x.pair).map(x => x.pair); }
 function pairVal(p){ const h = String(VF.v[p.h] ?? '').trim(), m = String(VF.v[p.m] ?? '').trim(); return /^\d{1,2}$/.test(h) ? `${h.padStart(2,'0')}:${/^\d{1,2}$/.test(m) ? m.padStart(2,'0') : '00'}` : ''; }
 function setPair(p, t){ const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); if(m){ VF.v[p.h] = m[1].padStart(2,'0'); VF.v[p.m] = m[2]; } else { VF.v[p.h] = ''; VF.v[p.m] = ''; } }
-function vbInitAutoTime(){ const ps = vbPairs(); VF._tAuto = new Set(ps.map((p, i) => i).filter(i => i > 0 && !pairVal(ps[i]))); }
+// mọi ô giờ sau ô đầu đều tự tính lại khi sửa ô trước nó (kể cả hồ sơ cũ đã có giờ); ô nào bạn tự sửa thì giữ nguyên
+function vbInitAutoTime(){ const ps = vbPairs(); VF._tAuto = new Set(ps.map((p, i) => i).filter(i => i > 0)); }
 function vbCascade(from){
   const ps = vbPairs();
   for(let j = from + 1; j < ps.length; j++){
@@ -3153,6 +3154,11 @@ function vbWarnings(){
   for(const f of setFields(s)) if(fType(f) === 'date' && /LAP/.test(fKey(f))){ const w = dateWarn(VF.v[f]); if(w) out.push(`${fLabel(f)} ${fmtDate(VF.v[f])}: ${w}`); }
   return out;
 }
+$('vbBody').addEventListener('input', e => {
+  const t = e.target; if(t.dataset.vt === undefined || !/^\d{2}:\d{2}$/.test(t.value)) return;
+  const i = +t.dataset.vt; if(pairVal(vbPairs()[i]) === t.value) return;
+  setPair(vbPairs()[i], t.value); VF._tAuto.delete(i); vbCascade(i);
+});
 $('vbBody').addEventListener('change', e => {
   const t = e.target;
   if(t.dataset.vt !== undefined){ const i = +t.dataset.vt; setPair(vbPairs()[i], t.value); VF._tAuto.delete(i); if(!t.value && i > 0) VF._tAuto.add(i); vbCascade(i); }
