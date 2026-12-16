@@ -59,6 +59,11 @@ select.inp{cursor:pointer}
 .tpl{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
 .tpl .sub{grid-column:1/-1;margin-top:-2px}
 .tpl.new{border-color:#a9cbc7;background:var(--pri-soft)}
+.prevregs{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.prevreg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.prevreg:hover{border-color:var(--pri);background:var(--pri-soft)}
+.prevreg.own{border-left:3px solid var(--pri)}
+.prevreg span{font-size:13px}
 .fwarn{color:var(--red,#c0392b);font-size:12.5px;margin-top:4px;min-height:0}
 .fwarn:empty{display:none}
 .nkbox{background:#f6f3ee;border-radius:12px;padding:12px;margin-top:-4px}
@@ -1691,6 +1696,27 @@ function cnChipsHTML(q){
   return list.length ? list.map(([c,i])=>`<button class="chip" data-chunha="${i}" title="${esc(c.benA)}${c.benA_cccd?' · '+esc(c.benA_cccd):''}">${esc(c.nhan || c.benA)}</button>`).join('')
     : '<span class="note">Không tìm thấy chủ nhà nào.</span>';
 }
+// nơi đăng ký trước đây – chọn nhanh ở bước Đăng ký
+function prevRegs(){
+  const map = new Map(), myId = digits12(F.benA_cccd || ''), myA = norm(F.benA || '');
+  for(const r of [...db.dvc].sort((a, b) => String(b.ngay || '').localeCompare(String(a.ngay || '')))){
+    if(r.id === fEditing || !String(r.noiTamTru || '').trim()) continue;
+    const key = norm(r.noiTamTru) + '|' + norm(r.khuVuc || '');
+    const own = (myId && digits12(r.benA_cccd || '') === myId) || (myA && norm(r.benA || '') === myA);
+    const chOk = r.chuHo && norm(r.chuHo) !== norm(r.ten);   // chủ hộ không phải chính người thuê → dùng lại được
+    if(!map.has(key)) map.set(key, {r, n:0, own:false, ch: chOk ? r : null});
+    const x = map.get(key); x.n++; x.own = x.own || own; if(!x.ch && chOk) x.ch = r;
+  }
+  return [...map.values()].sort((a, b) => (b.own - a.own) || (b.n - a.n));
+}
+let PREV = [];
+function prevRegHTML(q){
+  const nq = norm(q || ''), list = PREV.map((x, i) => [x, i]).filter(([x]) => !nq || norm([x.r.noiTamTru, x.r.khuVuc, x.r.khuPho, x.ch && x.ch.chuHo, x.r.benA].join(' ')).includes(nq)).slice(0, nq ? 30 : 8);
+  return list.length ? list.map(([x, i]) => `<button type="button" class="prevreg ${x.own ? 'own' : ''}" data-prevreg="${i}">
+      <b>📍 ${esc(x.r.noiTamTru)}</b><span>${[x.r.khuVuc, x.r.khuPho ? 'KP ' + x.r.khuPho : '', x.ch ? 'Chủ hộ: ' + upper(x.ch.chuHo) : ''].filter(Boolean).map(esc).join(' · ')}</span>
+      <span class="note">${x.own ? 'Của chủ nhà này · ' : ''}dùng ${x.n} lần · gần nhất ${fmtDate(x.r.ngay) || '—'}</span></button>`).join('')
+    : '<span class="note">Không có nơi đăng ký nào khớp.</span>';
+}
 function memberCard(i){
   const m = F.nguoiCungO[i] || {}, st = F['_drop_m'+i] || {};
   const inp = (f, ph, extra='') => `<input class="inp" data-m="${i}" data-mf="${f}" value="${esc(m[f]||'')}" placeholder="${ph}" autocomplete="off" name="x${Math.random().toString(36).slice(2,8)}" ${extra}>`;
@@ -1740,7 +1766,11 @@ function renderStep(){
     </div>`;
   } else if(fStep === 2){
     const n = Math.max(1, +F.soNK || 1);
-    h = `<div class="grid">
+    PREV = prevRegs();
+    h = `${PREV.length ? `<div style="margin-bottom:16px"><label class="lbl">Chọn nhanh nơi đăng ký trước đây</label>
+      <label class="search" style="max-width:none;margin-bottom:8px"><span>🔍</span><input type="search" id="regQ" placeholder="Tìm theo địa chỉ, khu vực, chủ hộ… (Enter để chọn)" autocomplete="off"></label>
+      <div class="prevregs" id="regList">${prevRegHTML('')}</div></div>` : ''}
+    <div class="grid">
       ${fld('ngay','Ngày đăng ký',{type:'date'})}
       ${fld('loai','Nội dung',{type:'select',options:LOAI})}
       ${fld('coQuan','Cơ quan',{full:true,list:'dlCQ',ph:'Phường Gò Vấp, Thành phố Hồ Chí Minh'})}
@@ -1796,6 +1826,7 @@ $('dvcFoot').addEventListener('click', e => { const b = e.target.closest('[data-
 $('dvcBody').addEventListener('input', e => {
   const el = e.target;
   if(el.id === 'cnQ'){ $('cnChips').innerHTML = cnChipsHTML(el.value); return; }
+  if(el.id === 'regQ'){ $('regList').innerHTML = prevRegHTML(el.value); return; }
   if(el.dataset.m !== undefined){ const i = +el.dataset.m; F.nguoiCungO[i] = F.nguoiCungO[i] || {}; F.nguoiCungO[i][el.dataset.mf] = el.value; return; }
   const k = el.dataset.k; if(!k) return;
   F[k] = el.value;
@@ -1836,6 +1867,12 @@ $('dvcBody').addEventListener('click', e => {
   if(d){ activeDrop = d.dataset.drop; $('imgIn').value = ''; $('imgIn').click(); return; }
   const c = e.target.closest('[data-chunha]');
   if(c){ const {nhan, ...o} = cfg.chuNha[+c.dataset.chunha]; Object.assign(F, o); renderStep(); toast('Đã điền thông tin ' + o.benA); return; }
+  const pr = e.target.closest('[data-prevreg]');
+  if(pr){ const x = PREV[+pr.dataset.prevreg]; if(!x) return;
+    F.noiTamTru = x.r.noiTamTru || ''; F.khuVuc = x.r.khuVuc || ''; F.khuPho = x.r.khuPho || KHU_PHO(F.khuVuc) || '';
+    if(x.r.coQuan) F.coQuan = x.r.coQuan;
+    if(x.ch){ F.chuHo = x.ch.chuHo || ''; F.mqh = x.ch.mqh || ''; F.cccdChuHo = x.ch.cccdChuHo || ''; F._chuHoAuto = false; }
+    renderStep(); toast('Đã điền nơi đăng ký ' + F.noiTamTru); return; }
   if(e.target.id === 'saveChuNha'){
     if(!F.benA){ toast('Chưa có tên Bên A'); return; }
     const i = cfg.chuNha.findIndex(x => x.benA_cccd && x.benA_cccd === digits12(F.benA_cccd));
@@ -1847,6 +1884,7 @@ $('dvcBody').addEventListener('click', e => {
   }
 });
 $('dvcBody').addEventListener('keydown', e => {
+  if(e.target.id === 'regQ' && e.key === 'Enter'){ e.preventDefault(); const b = $('regList').querySelector('[data-prevreg]'); if(b) b.click(); return; }
   if(e.target.id === 'cnQ' && e.key === 'Enter'){ e.preventDefault(); const b = $('cnChips').querySelector('[data-chunha]'); if(b) b.click(); }
 });
 $('dvcBody').addEventListener('mouseover', e => { const d = e.target.closest('[data-drop]'); if(d) activeDrop = d.dataset.drop; });
@@ -1857,8 +1895,15 @@ $('dvcBody').addEventListener('drop', e => {
   const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if(f) readCard(d.dataset.drop, f);
 });
 $('imgIn').onchange = e => { const f = e.target.files[0]; if(f) readCard(activeDrop, f); };
+function pasteIsText(e){
+  const cd = e.clipboardData; if(!cd) return false;
+  const t = (cd.getData('text/plain') || '').trim();
+  const tg = e.target, editable = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable) && !/^(date|time|number|checkbox|radio|file)$/.test(tg.type || '');
+  return !!t || (editable && [...cd.types].includes('text/plain'));
+}
 document.addEventListener('paste', e => {
   if(!$('dvcDrawer').classList.contains('show') || fStep > 1) return;
+  if(pasteIsText(e)) return; // dán chữ (kể cả chép từ Excel/Word) → để ô nhập nhận bình thường
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if(!item) return;
   e.preventDefault(); readCard(fStep === 1 ? 'chu' : activeDrop, item.getAsFile());
 });
@@ -3132,6 +3177,7 @@ $('vbBody').addEventListener('drop', e => { const d = e.target.closest('#vbDrop'
 $('vbImg').onchange = e => { const f = e.target.files[0]; if(f) vbReadCCCD(f); };
 document.addEventListener('paste', e => {
   if(!$('vbDrawer').classList.contains('show') || !$('vbDrop')) return;
+  if(pasteIsText(e)) return; // dán chữ (kể cả chép từ Excel/Word) → để ô nhập nhận bình thường
   const it = [...(e.clipboardData || {}).items || []].find(x => x.type.startsWith('image/')); if(!it) return;
   e.preventDefault(); vbReadCCCD(it.getAsFile());
 });
