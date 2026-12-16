@@ -59,6 +59,12 @@ select.inp{cursor:pointer}
 .tpl{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
 .tpl .sub{grid-column:1/-1;margin-top:-2px}
 .tpl.new{border-color:#a9cbc7;background:var(--pri-soft)}
+.cn-houses{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;margin:6px 0 2px 14px;padding-left:10px;border-left:2px solid var(--line)}
+.cn-row .cn-house{display:grid;grid-template-columns:20px 1fr 30px;gap:2px 8px;align-items:center}
+.cn-row .cn-house .sub{grid-column:2/3;grid-row:2;white-space:normal;padding:0 2px 4px}
+.cn-row .cn-house .del{grid-column:3;grid-row:1}
+.cn-house .inp{height:32px;font-size:13px}
+.nha-pick{margin-top:10px;padding:10px;border-radius:12px;background:var(--pri-soft)}
 .prevregs{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
 .prevreg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
 .prevreg:hover{border-color:var(--pri);background:var(--pri-soft)}
@@ -782,6 +788,7 @@ async function openDir(h){
   cleanShare().then(n => { if(n) toast(`Đã tự xoá ${n} thư mục chia sẻ quá 72 giờ`); });
   cleanTrash();
   await migrateTemplates();
+  if(seedHouses()) await writeSettingsRaw();
   undoReset();
 }
 function localStorageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -1690,7 +1697,35 @@ function dropZone(who){
     ${st.img ? `<img src="${st.img}" alt="">` : `<div class="ic">🪪</div>`}
     <b>${title}</b><span>${st.msg ? esc(st.msg) : 'Kéo ảnh mặt trước vào đây, bấm để chọn ảnh, hoặc Ctrl+V'}</span></div>`;
 }
-const cnHay = c => norm([c.nhan, c.benA, c.benA_cccd, c.benA_hktt].join(' '));
+const cnHay = c => norm([c.nhan, c.benA, c.benA_cccd, c.benA_hktt, ...(c.nha || []).map(h => [h.nhan, h.noiTamTru, h.khuVuc].join(' '))].join(' '));
+// ---- một chủ nhà quen có nhiều nhà ----
+const houseKey = h => norm(h.noiTamTru || '') + '|' + norm(h.khuVuc || '');
+function cnFind(o){ const id = digits12(o.benA_cccd || ''), a = norm(o.benA || '');
+  return cfg.chuNha.findIndex(c => (id && digits12(c.benA_cccd || '') === id) || (!id && a && norm(c.benA || '') === a)); }
+function houseFrom(r){
+  if(!String(r.noiTamTru || '').trim()) return null;
+  const chOk = r.chuHo && norm(r.chuHo) !== norm(r.ten || '');
+  return {id:uid(), nhan:'', noiTamTru:String(r.noiTamTru).trim(), khuVuc:r.khuVuc || '', khuPho:r.khuPho || '', coQuan:r.coQuan || '',
+    chuHo: chOk ? upper(r.chuHo) : '', mqh: chOk ? (r.mqh || '') : '', cccdChuHo: chOk ? digits12(r.cccdChuHo || '') : ''};
+}
+function addHouse(ci, r){
+  const c = cfg.chuNha[ci]; if(!c) return false; const h = houseFrom(r); if(!h) return false;
+  c.nha = c.nha || []; const old = c.nha.find(x => houseKey(x) === houseKey(h));
+  if(old){ if(!old.chuHo && h.chuHo) Object.assign(old, {chuHo:h.chuHo, mqh:h.mqh, cccdChuHo:h.cccdChuHo}); return false; }
+  c.nha.push(h); return true;
+}
+const houseLabel = h => h.nhan || h.noiTamTru;
+function fillHouse(h){
+  F.noiTamTru = h.noiTamTru || ''; F.khuVuc = h.khuVuc || ''; F.khuPho = h.khuPho || KHU_PHO(F.khuVuc) || '';
+  if(h.coQuan) F.coQuan = h.coQuan;
+  if(h.chuHo){ F.chuHo = h.chuHo; F.mqh = h.mqh || ''; F.cccdChuHo = h.cccdChuHo || ''; F._chuHoAuto = false; }
+}
+// lần đầu: tạo danh sách nhà cho chủ nhà quen từ các hồ sơ cũ
+function seedHouses(){
+  if(cfg._nhaSeeded) return false;
+  for(const r of [...db.dvc].sort((a, b) => String(a.ngay || '').localeCompare(String(b.ngay || '')))){ const i = cnFind(r); if(i >= 0) addHouse(i, r); }
+  cfg._nhaSeeded = true; return true;
+}
 function cnChipsHTML(q){
   const nq = norm(q), list = cfg.chuNha.map((c,i)=>[c,i]).filter(([c]) => !nq || cnHay(c).includes(nq));
   return list.length ? list.map(([c,i])=>`<button class="chip" data-chunha="${i}" title="${esc(c.benA)}${c.benA_cccd?' · '+esc(c.benA_cccd):''}">${esc(c.nhan || c.benA)}</button>`).join('')
@@ -1707,14 +1742,20 @@ function prevRegs(){
     if(!map.has(key)) map.set(key, {r, n:0, own:false, ch: chOk ? r : null});
     const x = map.get(key); x.n++; x.own = x.own || own; if(!x.ch && chOk) x.ch = r;
   }
+  const ci = cnFind(F);
+  if(ci >= 0) for(const h of cfg.chuNha[ci].nha || []){
+    const key = houseKey(h);
+    if(map.has(key)){ const x = map.get(key); x.own = true; x.nhan = h.nhan; if(!x.ch && h.chuHo) x.ch = h; continue; }
+    map.set(key, {r:h, n:0, own:true, nhan:h.nhan, ch: h.chuHo ? h : null});
+  }
   return [...map.values()].sort((a, b) => (b.own - a.own) || (b.n - a.n));
 }
 let PREV = [];
 function prevRegHTML(q){
   const nq = norm(q || ''), list = PREV.map((x, i) => [x, i]).filter(([x]) => !nq || norm([x.r.noiTamTru, x.r.khuVuc, x.r.khuPho, x.ch && x.ch.chuHo, x.r.benA].join(' ')).includes(nq)).slice(0, nq ? 30 : 8);
   return list.length ? list.map(([x, i]) => `<button type="button" class="prevreg ${x.own ? 'own' : ''}" data-prevreg="${i}">
-      <b>📍 ${esc(x.r.noiTamTru)}</b><span>${[x.r.khuVuc, x.r.khuPho ? 'KP ' + x.r.khuPho : '', x.ch ? 'Chủ hộ: ' + upper(x.ch.chuHo) : ''].filter(Boolean).map(esc).join(' · ')}</span>
-      <span class="note">${x.own ? 'Của chủ nhà này · ' : ''}dùng ${x.n} lần · gần nhất ${fmtDate(x.r.ngay) || '—'}</span></button>`).join('')
+      <b>${x.nhan ? '🏠 ' + esc(x.nhan) + ' – ' : '📍 '}${esc(x.r.noiTamTru)}</b><span>${[x.r.khuVuc, x.r.khuPho ? 'KP ' + x.r.khuPho : '', x.ch ? 'Chủ hộ: ' + upper(x.ch.chuHo) : ''].filter(Boolean).map(esc).join(' · ')}</span>
+      <span class="note">${x.own ? 'Của chủ nhà này · ' : ''}${x.n ? `dùng ${x.n} lần · gần nhất ${fmtDate(x.r.ngay) || '—'}` : 'nhà đã lưu, chưa có hồ sơ'}</span></button>`).join('')
     : '<span class="note">Không có nơi đăng ký nào khớp.</span>';
 }
 function memberCard(i){
@@ -1753,7 +1794,10 @@ function renderStep(){
   } else if(fStep === 1){
     h = `${cfg.chuNha.length ? `<div style="margin-bottom:16px"><label class="lbl">Chọn nhanh chủ nhà quen</label>
       <label class="search" style="max-width:none;margin-bottom:8px"><span>🔍</span><input type="search" id="cnQ" placeholder="Tìm theo tên gợi nhớ, họ tên hoặc số CCCD… (Enter để chọn)" autocomplete="off"></label>
-      <div class="chips" id="cnChips">${cnChipsHTML('')}</div></div>` : ''}
+      <div class="chips" id="cnChips">${cnChipsHTML('')}</div>
+      ${F._pickNha != null && cfg.chuNha[F._pickNha] ? `<div class="nha-pick"><div class="lbl">${esc(cfg.chuNha[F._pickNha].nhan || cfg.chuNha[F._pickNha].benA)} có ${cfg.chuNha[F._pickNha].nha.length} nhà – chọn nhà đăng ký lần này:</div>
+        <div class="prevregs">${cfg.chuNha[F._pickNha].nha.map((h, j) => `<button type="button" class="prevreg own" data-cnnha="${F._pickNha}|${j}"><b>🏠 ${esc(houseLabel(h))}</b><span>${esc([h.nhan ? h.noiTamTru : '', h.khuVuc, h.khuPho ? 'KP ' + h.khuPho : '', h.chuHo ? 'Chủ hộ: ' + h.chuHo : ''].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>
+        <button type="button" class="chip dash" id="skipNha" style="margin-top:6px">Chỉ điền Bên A, chọn nhà sau</button></div>` : ''}</div>` : ''}
     <div class="drops" style="grid-template-columns:1fr">${dropZone('chu')}</div>
     <div class="grid">
       ${fld('benA','Họ và tên Bên A',{full:true})}
@@ -1777,6 +1821,7 @@ function renderStep(){
       ${fld('khuVuc','Khu vực',{list:'dlKV'})}
       ${fld('khuPho','Khu phố',{ph:'Tự điền theo khu vực'})}
       ${fld('noiTamTru','Nơi đăng ký tạm trú (số nhà, tên đường)',{full:true,list:'dlNTT'})}
+      ${cnFind(F) >= 0 ? '<div class="full" style="margin-top:-6px"><button class="chip dash" id="saveNha" type="button">＋ Lưu nhà này cho chủ nhà quen</button></div>' : ''}
       <div class="sec-t">Chủ hộ</div>
       ${fld('chuHo','Họ và tên chủ hộ',{ph:'Mặc định là người thuê',list:'dlTen'})}
       ${fld('mqh','Quan hệ với chủ hộ',{list:'dlMQH'})}
@@ -1866,7 +1911,21 @@ $('dvcBody').addEventListener('click', e => {
   const d = e.target.closest('[data-drop]');
   if(d){ activeDrop = d.dataset.drop; $('imgIn').value = ''; $('imgIn').click(); return; }
   const c = e.target.closest('[data-chunha]');
-  if(c){ const {nhan, ...o} = cfg.chuNha[+c.dataset.chunha]; Object.assign(F, o); renderStep(); toast('Đã điền thông tin ' + o.benA); return; }
+  if(c){ const ci = +c.dataset.chunha, {nhan, nha, ...o} = cfg.chuNha[ci]; Object.assign(F, o);
+    const hs = nha || [];
+    if(hs.length === 1){ fillHouse(hs[0]); renderStep(); toast(`Đã điền ${o.benA} · ${houseLabel(hs[0])}`); return; }
+    F._pickNha = hs.length > 1 ? ci : null; renderStep(); toast('Đã điền thông tin ' + o.benA + (hs.length > 1 ? ' – chọn nhà bên dưới' : '')); return; }
+  const hn = e.target.closest('[data-cnnha]');
+  if(hn){ const [ci, j] = hn.dataset.cnnha.split('|').map(Number), h = (cfg.chuNha[ci].nha || [])[j];
+    if(h){ fillHouse(h); F._pickNha = null; renderStep(); toast('Đã chọn nhà ' + houseLabel(h)); } return; }
+  if(e.target.id === 'skipNha'){ F._pickNha = null; renderStep(); return; }
+  if(e.target.id === 'saveNha'){
+    const ci = cnFind(F); if(ci < 0) return toast('Bên A chưa có trong chủ nhà quen');
+    const h = houseFrom(F); if(!h) return toast('Chưa có nơi đăng ký tạm trú');
+    const c = cfg.chuNha[ci]; c.nha = c.nha || [];
+    if(c.nha.some(x => houseKey(x) === houseKey(h))) return toast('Nhà này đã có trong danh sách của ' + (c.nhan || c.benA));
+    const nm = prompt('Tên gợi nhớ cho nhà này (để trống = dùng địa chỉ):', ''); if(nm === null) return;
+    h.nhan = nm.trim(); c.nha.push(h); writeSettings(); renderStep(); toast(`Đã lưu nhà cho ${c.nhan || c.benA}`); return; }
   const pr = e.target.closest('[data-prevreg]');
   if(pr){ const x = PREV[+pr.dataset.prevreg]; if(!x) return;
     F.noiTamTru = x.r.noiTamTru || ''; F.khuVuc = x.r.khuVuc || ''; F.khuPho = x.r.khuPho || KHU_PHO(F.khuVuc) || '';
@@ -1878,7 +1937,8 @@ $('dvcBody').addEventListener('click', e => {
     const i = cfg.chuNha.findIndex(x => x.benA_cccd && x.benA_cccd === digits12(F.benA_cccd));
     const nhan = prompt('Đặt tên gợi nhớ cho chủ nhà này (VD: Chị Lan – nhà trọ đường số 3):', i >= 0 ? (cfg.chuNha[i].nhan || cfg.chuNha[i].benA) : upper(F.benA));
     if(nhan === null) return;
-    const o = {nhan: nhan.trim() || upper(F.benA), benA:upper(F.benA), benA_namSinh:F.benA_namSinh, benA_cccd:digits12(F.benA_cccd), benA_capNgay:F.benA_capNgay, benA_noiCap:F.benA_noiCap, benA_hktt:F.benA_hktt};
+    const o = {nhan: nhan.trim() || upper(F.benA), benA:upper(F.benA), benA_namSinh:F.benA_namSinh, benA_cccd:digits12(F.benA_cccd), benA_capNgay:F.benA_capNgay, benA_noiCap:F.benA_noiCap, benA_hktt:F.benA_hktt, nha: i >= 0 ? (cfg.chuNha[i].nha || []) : []};
+    if(i < 0) db.dvc.filter(r => digits12(r.benA_cccd || '') === o.benA_cccd).forEach(r => { const h = houseFrom(r); if(h && !o.nha.some(x => houseKey(x) === houseKey(h))) o.nha.push(h); });
     if(i >= 0) cfg.chuNha[i] = o; else cfg.chuNha.push(o);
     writeSettings(); renderStep(); toast('Đã lưu vào chủ nhà quen');
   }
@@ -1961,6 +2021,7 @@ function saveDvc(andPrint){
   saveData(); closeDrawers(); renderDvc();
   toast(fEditing ? 'Đã lưu thay đổi' : 'Đã thêm hồ sơ');
   maybeAddArea(r.khuVuc, r.khuPho);
+  { const ci = cnFind(r); if(ci >= 0 && addHouse(ci, r)) writeSettings(); }
   if(andPrint) printDocs([saved], ['hd','ct'], true);
 }
 
@@ -2454,7 +2515,8 @@ function renderSettings(){
   $('chuNhaChips').innerHTML = cfg.chuNha.length ? cfg.chuNha.map((c,i)=>`<div class="cn-row" data-hay="${esc(cnHay(c))}">
       <input class="inp cn-name" data-nhan="${i}" value="${esc(c.nhan || c.benA)}" title="Bấm để đổi tên gợi nhớ">
       <button class="ib del" data-delchu="${i}" title="Xoá">✕</button>
-      <span class="sub">${esc(c.benA)}${c.benA_cccd?` · ${esc(c.benA_cccd)}`:''}</span></div>`).join('') : '<span class="note">Chưa có chủ nhà nào.</span>';
+      <span class="sub">${esc(c.benA)}${c.benA_cccd?` · ${esc(c.benA_cccd)}`:''} · ${(c.nha || []).length} nhà</span>
+      ${(c.nha || []).length ? `<div class="cn-houses">${c.nha.map((h, j) => `<div class="cn-house"><span>🏠</span><input class="inp" data-hnhan="${i}|${j}" value="${esc(h.nhan || '')}" placeholder="Tên gợi nhớ nhà (tuỳ chọn)"><span class="sub">${esc([h.noiTamTru, h.khuVuc, h.khuPho ? 'KP ' + h.khuPho : ''].filter(Boolean).join(' · '))}</span><button class="ib del" data-delnha="${i}|${j}" title="Xoá nhà này">✕</button></div>`).join('')}</div>` : ''}</div>`).join('') : '<span class="note">Chưa có chủ nhà nào.</span>';
 }
 const kvRow = (k, i) => `<tr><td><input class="inp" data-kvt="${i}" value="${esc(k.ten)}" placeholder="Tên người phụ trách"></td><td><input class="inp" data-kvp="${i}" value="${esc(k.khuPho)}" placeholder="—"></td>
   <td style="text-align:center"><input type="checkbox" class="chk" data-kvch="${i}" ${k.kyChuHo?'checked':''} aria-label="Chủ hộ ký"></td>
@@ -2476,11 +2538,16 @@ $('setCnQ').addEventListener('input', e => {
   em.hidden = n > 0;
 });
 $('chuNhaChips').addEventListener('change', e => {
+  const hn = e.target.dataset.hnhan;
+  if(hn){ const [i, j] = hn.split('|').map(Number); cfg.chuNha[i].nha[j].nhan = e.target.value.trim(); writeSettings(); toast('Đã đổi tên gợi nhớ của nhà'); return; }
   const i = e.target.dataset.nhan; if(i === undefined) return;
   cfg.chuNha[+i].nhan = e.target.value.trim() || cfg.chuNha[+i].benA; writeSettings(); toast('Đã đổi tên gợi nhớ');
 });
-$('chuNhaChips').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.dataset.nhan !== undefined) e.target.blur(); });
+$('chuNhaChips').addEventListener('keydown', e => { if(e.key === 'Enter' && (e.target.dataset.nhan !== undefined || e.target.dataset.hnhan)) e.target.blur(); });
 $('chuNhaChips').addEventListener('click', e => {
+  const dh = e.target.closest('[data-delnha]');
+  if(dh){ const [i, j] = dh.dataset.delnha.split('|').map(Number), h = cfg.chuNha[i].nha[j];
+    if(confirm(`Xoá nhà “${houseLabel(h)}” khỏi danh sách của ${cfg.chuNha[i].nhan || cfg.chuNha[i].benA}?`)){ cfg.chuNha[i].nha.splice(j, 1); writeSettings(); renderSettings(); } return; }
   const b = e.target.closest('[data-delchu]'); if(!b) return;
   const c = cfg.chuNha[+b.dataset.delchu];
   if(confirm(`Bỏ ${c.nhan || c.benA} khỏi danh sách chủ nhà quen?`)){ cfg.chuNha.splice(+b.dataset.delchu, 1); writeSettings(); renderSettings(); }
