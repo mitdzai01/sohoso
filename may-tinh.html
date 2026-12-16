@@ -59,6 +59,10 @@ select.inp{cursor:pointer}
 .tpl{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
 .tpl .sub{grid-column:1/-1;margin-top:-2px}
 .tpl.new{border-color:#a9cbc7;background:var(--pri-soft)}
+.fwarn{color:var(--red,#c0392b);font-size:12.5px;margin-top:4px;min-height:0}
+.fwarn:empty{display:none}
+.nkbox{background:#f6f3ee;border-radius:12px;padding:12px;margin-top:-4px}
+.nkrow{display:grid;grid-template-columns:1fr 90px 150px;gap:8px;margin-top:8px}
 .vb-drop{min-height:96px;margin-bottom:16px}
 .ckl{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}
 .ckl label{display:flex;gap:10px;align-items:center;cursor:pointer}
@@ -441,6 +445,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
       <div class="selbar" id="vbSelbar" hidden>
         <b id="vbSelN"></b>
         <button class="btn sm pri" onclick="vbExportDialog([...vbSel])">📝 Xuất Word</button>
+        <button class="btn sm" onclick="vbToSoDialog([...vbSel])">📒 Chuyển vào Sổ</button>
         <button class="btn sm" onclick="vbExportXlsx()">Xuất Excel</button>
         <button class="btn sm" onclick="vbBulkDel()">Xoá</button>
         <button class="btn sm" onclick="vbSel.clear();renderVb()">Bỏ chọn</button>
@@ -519,6 +524,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 <input type="file" id="vbImg" accept="image/*" hidden>
 <input type="file" id="vbTplIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
 <input type="file" id="vbXls" accept=".xlsx,.xlsm,.csv" hidden>
+<input type="file" id="vbOrdIn" accept=".xlsx,.xlsm,.csv" hidden>
 
 <!-- ===================== DRAWER: SỔ THEO DÕI ===================== -->
 <div class="drawer" id="soDrawer" role="dialog" aria-modal="true" aria-labelledby="soTitle">
@@ -2593,6 +2599,8 @@ const setById = id => vbSets().find(s => s.id === id);
 function setFields(s){ const out = []; for(const m of (s && s.mau) || []) for(const f of m.fields) if(!out.includes(f)) out.push(f); return out; }
 function fType(f){
   const n = fKey(f);
+  if(/^SO NHAN KHAU/.test(n)) return 'nk';
+  if(/^DANH SACH NHAN KHAU/.test(n)) return 'dsnk';
   if(/^DANH XUNG/.test(n)) return 'dx';
   if(/GIOI TINH/.test(n)) return 'gt';
   if(/^NGAY\b/.test(n)) return 'date';
@@ -2600,11 +2608,37 @@ function fType(f){
   if(/\b(CCCD|CMND|DINH DANH)\b/.test(n)) return 'id';
   return 'text';
 }
+// làm sạch ký tự ẩn (gõ bằng bộ gõ / chép dán) và chuẩn hoá dấu tiếng Việt về dạng dựng sẵn
+const cleanTxt = v => String(v ?? '').normalize('NFC').replace(/[\u00AD\u034F\u180E\u200B-\u200F\u2028-\u202E\u2060-\u2064\uFEFF]/g, '').replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ');
+// cặp Giờ … / Phút … cùng tên → 1 ô giờ:phút
+function timePairs(s){
+  const fs = setFields(s), out = [];
+  for(const f of fs){ const k = fKey(f); if(!/^GIO /.test(k)) continue;
+    const m = fs.find(x => fKey(x) === 'PHUT ' + k.slice(4)); if(m) out.push({h:f, m, rest:k.slice(4)}); }
+  return out;
+}
+const toMin = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const fromMin = n => `${pad(Math.floor(n / 60) % 24)}:${pad(n % 60)}`;
+function timeWarn(t){
+  const m = toMin(t); if(m == null) return '';
+  if(m < 450) return 'Trước giờ làm việc (07:30)';
+  if(m > 690 && m < 810) return 'Quá 11:30 – trùng giờ nghỉ trưa';
+  if(m > 990) return 'Quá 16:30 – ngoài giờ làm việc';
+  return '';
+}
+function dateWarn(iso){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
+  const d = new Date(iso + 'T00:00:00').getDay();
+  return d === 6 ? 'Ngày lập rơi vào Thứ 7' : d === 0 ? 'Ngày lập rơi vào Chủ nhật' : '';
+}
+// thứ tự cột của file Danh sách.xlsx (bộ Xử phạt tạm trú) – dùng sắp xếp ô nhập
+const DS_ORDER = ['CAN BO','SO BBLV','SO BBVP','SO QD','SO BCDX','GIO LAP BBLV','PHUT LAP BBLV','GIO KET THUC BBLV','PHUT KET THUC BBLV','GIO LAP BBVPHC','PHUT LAP BBVPHC','GIO KET THUC BBVPHC','PHUT KET THUC BBVPHC','NGAY LAP BIEN BAN','HO VA TEN','DANH XUNG','TEN','GIOI TINH','NGAY SINH','NGHE NGHIEP','NOI DKTT','NOI O HIEN NAY','CCCD','NGAY CAP','NOI CAP','GIO XAY RA VU VIEC','NGAY XAY RA VU VIEC','DIA DIEM XAY RA','DAN TOC','TON GIAO','TRINH DO VAN HOA','CONG AN DIA PHUONG'];
 const isSoField = f => /^SO\b/.test(fKey(f)) && fType(f) === 'text';
 const isLong = f => /^(NOI|DIA)|DIA CHI|DIA DIEM|NOI O|DKTT|THUONG TRU|NOI DUNG|HANH VI/.test(fKey(f));
 const PERSON_ORDER = ['HO VA TEN','HO TEN','GIOI TINH','DANH XUNG','NGAY SINH','NAM SINH','CCCD','CMND','DINH DANH','NGAY CAP','NOI CAP','DAN TOC','TON GIAO','QUOC TICH','NGHE NGHIEP','NOI DKTT','THUONG TRU','HKTT','NOI O'];
 function fGroup(f){
   const n = fKey(f);
+  if(/^SO NHAN KHAU/.test(n)) return [0, 0.5];
   const pi = PERSON_ORDER.findIndex(k => n.includes(k));
   if(pi >= 0 && !/XAY RA|VU VIEC/.test(n)) return [0, pi];
   if(isSoField(f)) return [1, 0];
@@ -2614,8 +2648,15 @@ function fGroup(f){
 }
 const F_GROUPS = ['Người liên quan','Số văn bản','Thời gian lập, cán bộ','Vụ việc','Thông tin khác'];
 function formFields(s){
-  const fs = setFields(s);
-  return fs.map((f, i) => ({f, g:fGroup(f), i})).sort((a, b) => a.g[0] - b.g[0] || a.g[1] - b.g[1] || a.i - b.i);
+  const pairs = timePairs(s), mins = new Set(pairs.map(p => p.m));
+  const fs = setFields(s).filter(f => !mins.has(f) && fType(f) !== 'dsnk');
+  const items = fs.map((f, i) => { const p = pairs.find(x => x.h === f); return {f, pair:p || null, g:fGroup(f), i}; });
+  if(s && Array.isArray(s.order) && s.order.length){
+    const idx = k => s.order.indexOf(k), nameI = idx(fKey(nameField(s)));
+    items.forEach(x => { const k = idx(fKey(x.f)); x.pos = k >= 0 ? k : fType(x.f) === 'nk' && nameI >= 0 ? nameI + 0.5 : 1000 + x.i; });
+    return items.sort((a, b) => a.pos - b.pos).map(x => Object.assign(x, {g:null}));
+  }
+  return items.sort((a, b) => a.g[0] - b.g[0] || a.g[1] - b.g[1] || a.i - b.i);
 }
 function nameField(s){
   const fs = setFields(s);
@@ -2662,6 +2703,11 @@ async function migrateTemplates(){
       for(const m of st.mau || []) if(m.file){ try{ await sd.getFileHandle(m.file); }catch(e){ await moveFile(md, sd, m.file); } }
     }
   }catch(e){}
+  for(const st of db.vbSets || []){
+    if(Array.isArray(st.order) && st.order.length) continue;
+    const ks = setFields(st).map(fKey), hit = ks.filter(k => DS_ORDER.includes(k)).length;
+    if(ks.length && hit / ks.length >= 0.6){ st.order = DS_ORDER.slice(); ch = true; }
+  }
   if(ch) await writeData();
 }
 
@@ -2740,13 +2786,22 @@ function fmtField(val, sw){
 }
 function vbValueFn(s, r){
   const vals = r.v || {}, gtF = findF(s, /GIOI TINH/);
+  const isStart = p => { p = p.replace(/\s+$/, ''); return !p.trim() || /[.!?]$/.test(p) || /^\s*(\(?[a-zA-ZđĐ0-9]{1,3}[).]|[-–•+*])$/.test(p); };
+  const low = t => String(t || '').toLocaleLowerCase('vi');
+  const members = (r.nk || []).filter(x => cleanTxt(x.ten).trim());
   return (name, sw, prefix) => {
-    let v = vals[name];
-    if(fType(name) === 'dx'){
+    let v = vals[name] == null ? vals[name] : cleanTxt(vals[name]);
+    const ft = fType(name);
+    if(ft === 'nk') return String(Math.max(+v || 0, 1 + members.length)).padStart(2, '0');
+    if(ft === 'dsnk'){
+      const dxF = findF(s, /^DANH XUNG/);
+      const main = [low(vals[dxF] || dxFromGt(vals[gtF])), cleanTxt(vals[nameField(s)] || '').trim()].filter(Boolean).join(' ');
+      let t = [main, ...members.map(x => [low(dxFromGt(x.gt)), cleanTxt(x.ten).trim()].filter(Boolean).join(' '))].filter(Boolean).join(', ');
+      return isStart(prefix()) ? t.replace(/^\S/, c => upper(c)) : t;
+    }
+    if(ft === 'dx'){
       let d = String(v || dxFromGt(vals[gtF]) || '').trim(); if(!d) return '';
-      const p = prefix().replace(/\s+$/, '');
-      const start = !p.trim() || /[.!?]$/.test(p) || /^\s*(\(?[a-zA-ZđĐ0-9]{1,3}[).]|[-–•+*])$/.test(p);
-      d = d.toLocaleLowerCase('vi'); return start ? d.replace(/^\S/, c => upper(c)) : d;
+      d = low(d); return isStart(prefix()) ? d.replace(/^\S/, c => upper(c)) : d;
     }
     if(v == null || String(v).trim() === '') return isSoField(name) ? '\u00a0'.repeat(14) : '';
     return fmtField(v, sw);
@@ -2821,8 +2876,8 @@ function vbItem(r){
       ${nsF ? `<div class="cprow"><span>Sinh ${fmtDate(v[nsF]) || esc(v[nsF] || '—')}</span></div>` : ''}</div>
     <div class="c-hide"><div class="k">${placeF ? esc(fLabel(placeF)) : 'Số văn bản'}</div><div class="v">${placeF ? esc(v[placeF] || '—') : esc(soFs.map(f => `${fLabel(f)}: ${v[f]}`).join(' · ') || '—')}</div></div>
     <div class="c-hide"><div class="k">${lapF ? esc(fLabel(lapF)) : 'Ngày tạo'}</div><div class="v">${fmtDate(lapF ? v[lapF] : r.ngay) || '—'}</div>${soFs.length && placeF ? `<div class="sub">${esc(soFs.map(f => `${fLabel(f).replace(/^Số\s*/,'')} ${v[f]}`).join(' · '))}</div>` : ''}</div>
-    <div><span class="tag" style="background:${col}22;color:${col}">${esc(s ? s.ten : 'Bộ đã xoá')}</span>${r.xuat ? `<div class="sub" style="margin-top:4px;color:var(--pri)">✓ Đã xuất ${fmtDate(r.xuat.slice(0,10)).slice(0,5)}</div>` : ''}</div>
-    <div class="acts"><button class="ib" data-vact="out" data-id="${r.id}" title="Xuất Word">📝</button><button class="ib" data-vact="edit" data-id="${r.id}" title="Sửa">✎</button><button class="ib del" data-vact="del" data-id="${r.id}" title="Xoá">🗑</button></div>
+    <div><span class="tag" style="background:${col}22;color:${col}">${esc(s ? s.ten : 'Bộ đã xoá')}</span>${r.xuat ? `<div class="sub" style="margin-top:4px;color:var(--pri)">✓ Đã xuất ${fmtDate(r.xuat.slice(0,10)).slice(0,5)}</div>` : ''}${vbInSo(r) ? '<div class="sub" style="color:var(--pri)">✓ Đã chuyển vào Sổ</div>' : ''}</div>
+    <div class="acts"><button class="ib" data-vact="out" data-id="${r.id}" title="Xuất Word">📝</button><button class="ib" data-vact="so" data-id="${r.id}" title="Chuyển vào Sổ theo dõi">📒</button><button class="ib" data-vact="edit" data-id="${r.id}" title="Sửa">✎</button><button class="ib del" data-vact="del" data-id="${r.id}" title="Xoá">🗑</button></div>
   </div>`;
 }
 $('vbQ').addEventListener('input', () => { vbPage = 1; renderVb(); });
@@ -2836,6 +2891,7 @@ $('pg-vb').addEventListener('click', e => {
   if(t.dataset.vpg){ vbPage += +t.dataset.vpg; renderVb(); return window.scrollTo(0,0); }
   const id = t.dataset.id;
   if(t.dataset.vact === 'out') return vbExportDialog([id]);
+  if(t.dataset.vact === 'so') return vbToSoDialog([id]);
   if(t.dataset.vact === 'edit') return openVbForm(id);
   if(t.dataset.vact === 'del'){ const r = vbRecs().find(x => x.id === id); if(!confirm(`Xoá hồ sơ ${vbName(r) || ''}?\nNếu xoá nhầm, bấm ↶ Hoàn tác (Ctrl + Z).`)) return;
     db.vb = vbRecs().filter(x => x.id !== id); vbSel.delete(id); saveData(); renderVb(); toast('Đã xoá hồ sơ văn bản'); }
@@ -2856,7 +2912,7 @@ function vbBulkDel(){
 // ---- quản lý bộ văn bản ----
 function openSetEditor(id){
   const s = id ? setById(id) : null;
-  SD = {id: s ? s.id : uid(), isNew: !s, ten: s ? s.ten : '', color: s ? s.color : VB_COLORS[vbSets().length % VB_COLORS.length],
+  SD = {id: s ? s.id : uid(), isNew: !s, ten: s ? s.ten : '', order: s && s.order ? s.order.slice() : null, color: s ? s.color : VB_COLORS[vbSets().length % VB_COLORS.length],
     nameField: s ? s.nameField || '' : '', mau: s ? s.mau.map(m => Object.assign({}, m, {fields:[...m.fields]})) : [], bufs:{}, removed:[]};
   renderSetEditor(); openModal();
 }
@@ -2874,6 +2930,8 @@ function renderSetEditor(){
       : '<div class="errbox">Bộ cần ít nhất 1 file Word mẫu. Mẫu dùng các trường trộn thư (Insert Merge Field) như «Họ_và_tên», «CCCD»…</div>'}
     ${fs.length ? `<label class="lbl" style="margin-top:14px">Trường dùng làm họ tên (đặt tên thư mục và file khi xuất)</label>
       <select class="inp" id="sdName">${fs.map(f => `<option value="${esc(f)}" ${f===nf?'selected':''}>${esc(fLabel(f))}</option>`).join('')}</select>` : ''}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap"><span class="note">${SD.order && SD.order.length ? `Ô nhập đang xếp theo thứ tự cột Excel (${SD.order.length} cột).` : 'Ô nhập đang xếp theo nhóm thông tin.'}</span>
+      <span class="row"><button class="btn sm" type="button" onclick="$('vbOrdIn').value='';$('vbOrdIn').click()">↕ Sắp xếp ô nhập theo file Excel</button>${SD.order && SD.order.length ? '<button class="btn sm" type="button" onclick="syncSD();SD.order=null;renderSetEditor()">Bỏ</button>' : ''}</span></div>
     <p class="note" style="margin-top:12px">File mẫu được lưu trong thư mục ${esc(folderName('mau'))}\\${esc(SD.ten ? cleanDirName(SD.ten) : '(tên bộ)')}. Tải lên file trùng tên với mẫu đang có để thay mẫu mới.</p>`;
   $('impFoot').innerHTML = `${SD.isNew ? '' : '<button class="btn" style="margin-right:auto;color:var(--red)" onclick="deleteSet()">Xoá bộ</button>'}<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn pri" onclick="saveSet()">Lưu bộ</button>`;
 }
@@ -2899,6 +2957,20 @@ $('vbTplIn').onchange = async e => {
   }
   renderSetEditor();
   if(bad.length) alert('Lưu ý:\n• ' + bad.join('\n• '));
+};
+$('vbOrdIn').onchange = async e => {
+  const file = e.target.files[0]; if(!file || !SD) return; syncSD();
+  try{
+    const buf = await file.arrayBuffer(), h = new Uint8Array(buf.slice(0, 2));
+    const sheets = h[0] === 0x50 && h[1] === 0x4b ? await readXlsx(buf) : readCsv(buf);
+    const keys = new Set(setFields(SD).map(fKey)); let best = null;
+    for(const sh of sheets) for(let ri = 0; ri < Math.min(15, sh.rows.length); ri++){
+      const row = (sh.rows[ri] || []).map(c => norm(String(c ?? '').replace(/_/g,' '))).filter(Boolean);
+      const n = row.filter(k => keys.has(k)).length; if(n >= 2 && (!best || n > best.n)) best = {row, n};
+    }
+    if(!best) return alert('Không tìm thấy dòng tiêu đề có tên cột trùng với các trường của bộ này.');
+    SD.order = best.row; renderSetEditor(); toast(`Đã lấy thứ tự ${best.n} cột từ ${file.name}`);
+  }catch(err){ alert('Không đọc được file: ' + err.message); }
 };
 async function saveSet(){
   syncSD();
@@ -2932,7 +3004,8 @@ async function saveSet(){
       await writeFile(sd, m.file, new Blob([SD.bufs[m.id]]));
     }
   }catch(err){ return alert('Không lưu được file mẫu: ' + err.message); }
-  const rec = {id:SD.id, ten:SD.ten, dir:newDir, color:SD.color, nameField:SD.nameField, mau:SD.mau.map(({id, ten, src, file, fields}) => ({id, ten: ten || src.replace(/\.docx$/i,''), src, file, fields}))};
+  if(!(SD.order && SD.order.length)){ const ks = setFields(SD).map(fKey); if(ks.length && ks.filter(k => DS_ORDER.includes(k)).length / ks.length >= 0.6) SD.order = DS_ORDER.slice(); }
+  const rec = {id:SD.id, ten:SD.ten, dir:newDir, order:SD.order && SD.order.length ? SD.order : undefined, color:SD.color, nameField:SD.nameField, mau:SD.mau.map(({id, ten, src, file, fields}) => ({id, ten: ten || src.replace(/\.docx$/i,''), src, file, fields}))};
   const i = vbSets().findIndex(s => s.id === SD.id);
   if(i >= 0) db.vbSets[i] = rec; else vbSets().push(rec);
   const wasNew = SD.isNew; SD = null; closeModal(); saveData(); renderVb();
@@ -2957,14 +3030,15 @@ function openVbForm(id){
   const sets = vbSets();
   if(!sets.length){ toast('Hãy tạo bộ văn bản trước'); return openSetEditor(); }
   vbEditing = id || null;
-  if(id){ const r = vbRecs().find(x => x.id === id); VF = {bo:r.bo, ngay:r.ngay, v:Object.assign({}, r.v), xuat:r.xuat, t:r.t}; }
+  if(id){ const r = vbRecs().find(x => x.id === id); VF = {bo:r.bo, ngay:r.ngay, v:Object.assign({}, r.v), nk:(r.nk || []).map(x => Object.assign({}, x)), xuat:r.xuat, t:r.t}; }
   else {
     const bo = vbFilt && setById(vbFilt) ? vbFilt : sets[0].id;
-    VF = {bo, ngay:todayISO(), v:{}};
+    VF = {bo, ngay:todayISO(), v:{}, nk:[]};
     setFields(setById(bo)).forEach(f => { if(fType(f) === 'date' && /LAP/.test(fKey(f))) VF.v[f] = todayISO(); });
   }
   VF._dxAuto = !VF.v[findF(setById(VF.bo), /^DANH XUNG/)];
   VF._drop = {};
+  vbInitAutoTime();
   renderVbForm();
   $('dov').classList.add('show'); $('vbDrawer').classList.add('show');
 }
@@ -2979,9 +3053,17 @@ function renderVbForm(){
   $('vbSetK').textContent = s ? `${s.ten} · ${s.mau.length} mẫu: ${s.mau.map(m => m.ten).join(', ')}` : '';
   const st = VF._drop || {};
   const hasQR = fs.some(f => fType(f) === 'id');
-  const inp = f => {
+  const pairs = vbPairs();
+  const inp = (f, pair) => {
     const v = VF.v[f] ?? '', t = fType(f), lab = `<label class="lbl">${esc(fLabel(f))}${f === nf ? ' *' : ''}</label>`;
+    if(pair){ const i = pairs.findIndex(q => q.h === pair.h), val = pairVal(pair), w = timeWarn(val);
+      return `<div>${lab}<input class="inp" type="time" data-vt="${i}" value="${esc(val)}"><div class="fwarn" data-tw="${i}">${w ? '⚠ ' + esc(w) : ''}</div></div>`; }
+    if(t === 'nk'){ const n = Math.max(1, +v || 1 + VF.nk.length);
+      return `<div>${lab}<input class="inp" type="number" min="1" max="30" data-vnk="1" value="${n}"></div><div></div>${n > 1 ? `<div class="full nkbox"><div class="lbl">Người cùng cư trú (${n - 1})</div>${
+        Array.from({length:n - 1}, (_, j) => { const m = VF.nk[j] || {}; return `<div class="nkrow"><input class="inp" data-nkf="ten" data-nki="${j}" placeholder="Họ và tên người thứ ${j + 2}" value="${esc(m.ten || '')}" autocomplete="off"><select class="inp" data-nkf="gt" data-nki="${j}">${['','Nam','Nữ'].map(o => `<option ${o===(m.gt||'')?'selected':''}>${o}</option>`).join('')}</select><input class="inp" type="date" data-nkf="ns" data-nki="${j}" value="${esc(m.ns || '')}" title="Ngày sinh"></div>`; }).join('')}</div>` : ''}`; }
     const cls = isLong(f) || (t === 'date' && /LAP/.test(fKey(f))) ? 'full' : '';
+    if(t === 'date' && /LAP/.test(fKey(f))){ const w = dateWarn(v);
+      return `<div class="${cls}">${lab}<input class="inp" type="date" data-vf="${esc(f)}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '')}"><div class="fwarn" data-dw="${esc(f)}">${w ? '⚠ ' + esc(w) : ''}</div></div>`; }
     if(t === 'gt') return `<div class="${cls}">${lab}<select class="inp" data-vf="${esc(f)}">${['','Nam','Nữ'].map(o => `<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`;
     if(t === 'dx') return `<div class="${cls}">${lab}<select class="inp" data-vf="${esc(f)}">${['','Ông','Bà'].map(o => `<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`;
     if(t === 'date') return `<div class="${cls}">${lab}<input class="inp" type="date" data-vf="${esc(f)}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '')}"></div>`;
@@ -2992,11 +3074,47 @@ function renderVbForm(){
   $('vbBody').innerHTML = `
     ${!vbEditing && sets.length > 1 ? `<label class="lbl">Bộ văn bản</label><select class="inp" id="vbBo" style="margin-bottom:16px">${sets.map(x => `<option value="${x.id}" ${x.id===VF.bo?'selected':''}>${esc(x.ten)}</option>`).join('')}</select>` : ''}
     ${hasQR ? `<div class="drop vb-drop ${st.cls||''}" id="vbDrop" tabindex="0" role="button"><div class="ic">🪪</div><b>Đọc QR trên CCCD</b><span>${esc(st.msg || 'Kéo ảnh mặt trước vào đây, bấm để chọn ảnh, hoặc Ctrl+V')}</span></div>` : ''}
-    <div class="grid">${formFields(s).map((x, k, arr) => (k === 0 || arr[k-1].g[0] !== x.g[0] ? `<div class="sec-t">${F_GROUPS[x.g[0]]}</div>` : '') + inp(x.f)).join('')}</div>
+    <div class="grid">${formFields(s).map((x, k, arr) => (x.g && (k === 0 || !arr[k-1].g || arr[k-1].g[0] !== x.g[0]) ? `<div class="sec-t">${F_GROUPS[x.g[0]]}</div>` : '') + inp(x.f, x.pair)).join('')}</div>
     ${fs.filter(f => fType(f) === 'text' && !isSoField(f)).map(f => `<datalist id="dlv_${fs.indexOf(f)}">${vbSuggest(f).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`).join('')}
     <button type="submit" hidden></button>`;
 }
-function vbReadInputs(){ document.querySelectorAll('#vbBody [data-vf]').forEach(el => { VF.v[el.dataset.vf] = el.value.trim ? el.value.trim() : el.value; }); }
+function vbReadInputs(){
+  document.querySelectorAll('#vbBody [data-vf]').forEach(el => { VF.v[el.dataset.vf] = cleanTxt(el.value).trim(); });
+  document.querySelectorAll('#vbBody [data-nkf]').forEach(el => { const j = +el.dataset.nki; (VF.nk[j] = VF.nk[j] || {})[el.dataset.nkf] = cleanTxt(el.value).trim(); });
+}
+// ---- giờ:phút gộp + tự tính giờ ----
+function vbPairs(){ const s = setById(VF.bo); return formFields(s).filter(x => x.pair).map(x => x.pair); }
+function pairVal(p){ const h = String(VF.v[p.h] ?? '').trim(), m = String(VF.v[p.m] ?? '').trim(); return /^\d{1,2}$/.test(h) ? `${h.padStart(2,'0')}:${/^\d{1,2}$/.test(m) ? m.padStart(2,'0') : '00'}` : ''; }
+function setPair(p, t){ const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); if(m){ VF.v[p.h] = m[1].padStart(2,'0'); VF.v[p.m] = m[2]; } else { VF.v[p.h] = ''; VF.v[p.m] = ''; } }
+function vbInitAutoTime(){ const ps = vbPairs(); VF._tAuto = new Set(ps.map((p, i) => i).filter(i => i > 0 && !pairVal(ps[i]))); }
+function vbCascade(from){
+  const ps = vbPairs();
+  for(let j = from + 1; j < ps.length; j++){
+    if(!VF._tAuto.has(j)) break;
+    const prev = toMin(pairVal(ps[j-1])); if(prev == null) break;
+    setPair(ps[j], fromMin(prev + (/KET THUC/.test(ps[j].rest) ? 15 : 5)));
+    const el = document.querySelector(`#vbBody [data-vt="${j}"]`); if(el) el.value = pairVal(ps[j]);
+  }
+  vbShowWarns();
+}
+function vbShowWarns(){
+  const ps = vbPairs();
+  document.querySelectorAll('#vbBody [data-tw]').forEach(el => { const w = timeWarn(pairVal(ps[+el.dataset.tw])); el.textContent = w ? '⚠ ' + w : ''; });
+  document.querySelectorAll('#vbBody [data-dw]').forEach(el => { const w = dateWarn(VF.v[el.dataset.dw]); el.textContent = w ? '⚠ ' + w : ''; });
+}
+function vbWarnings(){
+  const s = setById(VF.bo), out = [];
+  for(const p of vbPairs()){ const w = timeWarn(pairVal(p)); if(w) out.push(`${fLabel(p.h)} ${pairVal(p)}: ${w}`); }
+  for(const f of setFields(s)) if(fType(f) === 'date' && /LAP/.test(fKey(f))){ const w = dateWarn(VF.v[f]); if(w) out.push(`${fLabel(f)} ${fmtDate(VF.v[f])}: ${w}`); }
+  return out;
+}
+$('vbBody').addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.vt !== undefined){ const i = +t.dataset.vt; setPair(vbPairs()[i], t.value); VF._tAuto.delete(i); if(!t.value && i > 0) VF._tAuto.add(i); vbCascade(i); }
+  else if(t.dataset.vnk){ vbReadInputs(); const n = Math.max(1, Math.min(30, +t.value || 1)); VF.v[findF(setById(VF.bo), /^SO NHAN KHAU/)] = String(n); VF.nk.length = Math.min(VF.nk.length, n - 1); renderVbForm();
+    const first = document.querySelector('#vbBody [data-nkf="ten"][data-nki="' + Math.max(0, VF.nk.filter(x => x && x.ten).length) + '"]'); if(first) first.focus(); }
+  else if(t.dataset.dw !== undefined || (t.dataset.vf && fType(t.dataset.vf) === 'date')) setTimeout(vbShowWarns);
+});
 $('vbBody').addEventListener('change', e => {
   if(e.target.id === 'vbBo'){ vbReadInputs(); VF.bo = e.target.value; const s = setById(VF.bo);
     setFields(s).forEach(f => { if(fType(f) === 'date' && /LAP/.test(fKey(f)) && !VF.v[f]) VF.v[f] = todayISO(); }); return renderVbForm(); }
@@ -3036,13 +3154,60 @@ function saveVbForm(andExport){
   vbReadInputs();
   const s = setById(VF.bo), nf = nameField(s);
   if(!String(VF.v[nf] || '').trim()){ alert(`Hãy nhập ${fLabel(nf)}.`); return; }
-  const keep = new Set(setFields(s)), v = {}; for(const [k, x] of Object.entries(VF.v)) if(keep.has(k) && String(x ?? '').trim() !== '') v[k] = String(x).trim();
+  const warns = vbWarnings();
+  if(warns.length && !confirm(`Lưu ý:\n• ${warns.join('\n• ')}\n\nVẫn lưu hồ sơ?`)) return;
+  const keep = new Set(setFields(s)), v = {}; for(const [k, x] of Object.entries(VF.v)) if(keep.has(k) && cleanTxt(x).trim() !== '') v[k] = cleanTxt(x).trim();
+  const nkF = findF(s, /^SO NHAN KHAU/), nk = nkF ? (VF.nk || []).slice(0, Math.max(0, (+v[nkF] || 1) - 1)).filter(x => x && x.ten) : [];
   let r;
-  if(vbEditing){ r = vbRecs().find(x => x.id === vbEditing); Object.assign(r, {bo:VF.bo, v}); }
-  else { r = {id:uid(), bo:VF.bo, ngay:todayISO(), t:new Date().toISOString(), v}; vbRecs().unshift(r); }
+  if(vbEditing){ r = vbRecs().find(x => x.id === vbEditing); Object.assign(r, {bo:VF.bo, v, nk}); }
+  else { r = {id:uid(), bo:VF.bo, ngay:todayISO(), t:new Date().toISOString(), v, nk}; vbRecs().unshift(r); }
   saveData(); closeDrawers(); renderVb();
   toast(vbEditing ? 'Đã lưu thay đổi' : `Đã thêm hồ sơ ${v[nf]}`);
   if(andExport) vbExportDialog([r.id]);
+}
+
+// ---- chuyển vào Sổ theo dõi ----
+const vbInSo = r => !!(r.vaoSo && db.records.some(x => x.id === r.vaoSo));
+let vbSoIds = [];
+function vbToSoDialog(ids){
+  const rs = ids.map(id => vbRecs().find(r => r.id === id)).filter(Boolean); if(!rs.length) return;
+  vbSoIds = rs.map(r => r.id);
+  const addrOf = (r, re) => { const f = findF(setById(r.bo), re); return f ? cleanTxt((r.v || {})[f] || '') : ''; };
+  const last = localStorageGet('qlhs-vb-addr') || 'o';
+  const kvs = [...new Set([...cfg.khuVuc.map(k => k.ten), ...db.records.map(r => r.khuVuc)].filter(Boolean))];
+  const ex = rs[0], done = rs.filter(vbInSo).length;
+  $('impTitle').textContent = rs.length === 1 ? `Chuyển vào Sổ: ${vbName(ex)}` : `Chuyển ${rs.length} hồ sơ vào Sổ theo dõi`;
+  $('impBody').innerHTML = `
+    <label class="lbl">Khu vực</label>
+    <input class="inp" id="vsKv" list="vsKvL" placeholder="Chọn hoặc gõ khu vực" autocomplete="off"><datalist id="vsKvL">${kvs.map(k => `<option value="${esc(k)}">`).join('')}</datalist>
+    <label class="lbl" style="margin-top:14px">Địa chỉ ghi vào Sổ</label>
+    <div class="ckl">
+      <label><input type="radio" name="vsAddr" value="o" ${last==='o'?'checked':''}> <span><b>Nơi ở hiện nay</b>${rs.length === 1 ? `<br><span class="note">${esc(addrOf(ex, /NOI O/) || '(trống)')}</span>` : ''}</span></label>
+      <label><input type="radio" name="vsAddr" value="d" ${last==='d'?'checked':''}> <span><b>Địa điểm xảy ra</b>${rs.length === 1 ? `<br><span class="note">${esc(addrOf(ex, /DIA DIEM/) || '(trống)')}</span>` : ''}</span></label>
+    </div>
+    <p class="note">Mã số hồ sơ ghi tên bộ, Ngày ĐK lấy Ngày lập biên bản, tình trạng “Mới đăng ký”.</p>
+    ${done ? `<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" class="chk" id="vsAgain"> ${done} hồ sơ đã có trong Sổ – vẫn chuyển lại (tạo thêm bản mới)</label>` : ''}`;
+  $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn pri" onclick="vbDoToSo()">Chuyển vào Sổ</button>`;
+  openModal(); setTimeout(() => $('vsKv').focus(), 50);
+}
+function vbDoToSo(){
+  const kv = cleanTxt($('vsKv').value).trim(), mode = (document.querySelector('[name=vsAddr]:checked') || {}).value || 'o';
+  const again = $('vsAgain') ? $('vsAgain').checked : false;
+  localStorageSet('qlhs-vb-addr', mode);
+  let n = 0, skip = 0;
+  for(const id of vbSoIds){
+    const r = vbRecs().find(x => x.id === id); if(!r) continue;
+    if(vbInSo(r) && !again){ skip++; continue; }
+    const st = setById(r.bo), v = r.v || {};
+    const addrF = findF(st, mode === 'd' ? /DIA DIEM/ : /NOI O/), lapF = findF(st, /LAP/, 'date');
+    const so = {id:uid(), ketQua:[], ma:(st && st.ten) || '', ngay:(lapF && v[lapF]) || r.ngay || '', ten:upper(cleanTxt(vbName(r))), tinhTrang:'Mới đăng ký',
+      diaChi:addrF ? cleanTxt(v[addrF] || '') : '', coQuan:cfg.coQuan || '', khuVuc:kv, tk:'', thanhToan:false, ghiChu:'', tuVb:r.id};
+    db.records.unshift(so); r.vaoSo = so.id; n++;
+  }
+  closeModal();
+  if(!n) return toast(skip ? 'Các hồ sơ đã có trong Sổ – không chuyển' : 'Không có hồ sơ nào được chuyển');
+  saveData(); fillLists(); renderVb();
+  toast(`Đã chuyển ${n} hồ sơ vào Sổ theo dõi${skip ? ` · bỏ qua ${skip} hồ sơ đã có` : ''}`);
 }
 
 // ---- xuất Word ----
@@ -3090,7 +3255,7 @@ function vbExportXlsx(){
   const rows = rs.map((r, i) => [i+1, (setById(r.bo) || {}).ten || '', ...fs.map(f => (r.v || {})[f] || '')]);
   download(buildXlsx('Van ban', cols, rows), `van-ban-bieu-mau-${todayISO()}.xlsx`);
 }
-let vbImpSet = '', vbImpRows = null;
+let vbImpSet = '', vbImpRows = null, vbImpOrder = null;
 function vbPickExcel(){
   const sets = vbSets(); if(!sets.length){ toast('Hãy tạo bộ văn bản trước'); return openSetEditor(); }
   if(vbFilt || sets.length === 1){ vbImpSet = vbFilt || sets[0].id; $('vbXls').value = ''; return $('vbXls').click(); }
@@ -3118,7 +3283,7 @@ $('vbXls').onchange = async e => {
     for(const row of best.sh.rows.slice(best.ri + 1)){
       const v = {};
       for(const [ci, f] of Object.entries(best.map)){
-        let x = String(row[ci] ?? '').trim(); if(!x) continue;
+        let x = cleanTxt(row[ci]).trim(); if(!x) continue;
         const t = fType(f);
         if(t === 'date') x = toISO(x) || x;
         else if(t === 'id' && /^\d{9,11}$/.test(x)) x = x.padStart(12, '0');
@@ -3134,6 +3299,7 @@ $('vbXls').onchange = async e => {
     const have = new Set(vbRecs().filter(r => r.bo === s.id).map(r => key(r.v || {})));
     const fresh = [], seen = new Set(); let dup = 0;
     for(const v of recs){ const k = key(v); if(have.has(k) || seen.has(k)){ dup++; continue; } seen.add(k); fresh.push(v); }
+    vbImpOrder = (best.sh.rows[best.ri] || []).map(c => norm(String(c ?? '').replace(/_/g,' '))).filter(Boolean);
     vbImpRows = fresh.map(v => ({v, ngay: (lapF && /^\d{4}-\d{2}-\d{2}$/.test(v[lapF] || '')) ? v[lapF] : todayISO()}));
     const miss = fs.filter(f => !Object.values(best.map).includes(f));
     $('impBody').innerHTML = `<p>Trang <b>${esc(best.sh.name)}</b> · khớp <b>${best.n}/${fs.length}</b> trường.</p>
@@ -3149,6 +3315,7 @@ function vbDoImport(){
   if(!vbImpRows) return;
   const now = new Date().toISOString();
   const rs = vbImpRows.map(x => ({id:uid(), bo:vbImpSet, ngay:x.ngay, t:now, v:x.v}));
+  const st = setById(vbImpSet); if(st && !(st.order && st.order.length) && vbImpOrder) st.order = vbImpOrder;
   db.vb = [...rs, ...vbRecs()]; vbImpRows = null; closeModal(); vbFilt = vbImpSet; saveData(); renderVb();
   toast(`Đã nhập ${rs.length} hồ sơ từ Excel`);
 }
