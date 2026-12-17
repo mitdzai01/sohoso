@@ -1,0 +1,36 @@
+# Nhật ký cập nhật – Sổ hồ sơ A5
+
+## Phiên bản 2.0 · 17/12/2026
+- Hiện số phiên bản ở góc dưới thanh bên trái (máy tính) và cuối trang Cài đặt (iPhone). Nút ⚡ Điền nhanh: bản 2.
+- Sổ theo dõi: ô lọc “Chưa có mã hồ sơ”, dải vàng nhắc nhở, số đỏ ở mục Sổ trên thanh bên trái.
+- Bấm chữ “Chưa có mã” trên thẻ → ô dán mã ngay tại chỗ (tự điền nếu bộ nhớ chép đang có mã) → Enter lưu.
+- Nút “✏️ Nhập mã nhanh”: bảng dán mã hàng loạt, Enter lưu và nhảy dòng; báo trùng mã; có sẵn PDF trùng mã trong KQ thì tự gắn.
+
+## 15/12/2026
+- Xem PDF ngay trong ứng dụng: nút Chia sẻ, Tải về, In, Mở tab mới; kéo thả file vào Zalo.
+- Chia sẻ nhiều hồ sơ: chép PDF vào thư mục ChiaSe\"Khu vực + ngày" (hoặc "ngày"), tự xoá sau 72 giờ.
+- Biểu tượng đổi từ HS thành A5 (máy tính, iPhone, icon).
+- In gộp: chọn nhiều hồ sơ dịch vụ công → 1 file CT01 + 1 file Hợp đồng, mỗi hồ sơ 1 trang; cảnh báo CT01 > 7 người đi cùng.
+- Mục mới "Văn bản, biểu mẫu": bộ mẫu Word trộn thư (MERGEFIELD), form nhập, đọc QR CCCD, danh xưng Ông/ông – Bà/bà theo vị trí, số biên bản để trống thì chừa khoảng, xuất thư mục "Họ tên + ngày", nhập/xuất Excel.
+- Hoàn tác / Làm lại toàn ứng dụng (30 bước, Ctrl+Z / Ctrl+Y); file xoá chuyển vào DaXoa (giữ 30 ngày).
+- Mẫu Word chia thư mục theo tên bộ trong MauWord.
+
+## 16/12/2026
+- Văn bản, biểu mẫu: gộp Giờ:Phút 1 ô; tự tính giờ (lập BBLV → +15 kết thúc → +5 lập BBVPHC → +15 kết thúc); cảnh báo ngoài giờ 07:30–11:30, 13:30–16:30 và thứ 7, chủ nhật.
+- Form sắp theo thứ tự cột Excel (nút "Sắp xếp ô nhập theo file Excel").
+- Số nhân khẩu + bảng người cùng cư trú; trường «Số_nhân_khẩu», «Danh_sách_nhân_khẩu» trong mẫu Word.
+- Chuyển hồ sơ Văn bản → Sổ theo dõi (mã = tên bộ, chọn khu vực và địa chỉ).
+- Tự làm sạch ký tự ẩn / chuẩn hoá dấu (sửa lỗi "Thành p hố").
+- Dán chữ chép từ Excel/Word không còn bị nhảy vào ô quét QR.
+- Hồ sơ dịch vụ công: chọn nhanh nơi đăng ký trước đây; một chủ nhà quen có nhiều nhà.
+- Nút ⚡ Điền nhanh lên Cổng dịch vụ công (dấu trang Chrome): Đăng ký tạm trú, Gia hạn tạm trú, Xóa đăng ký tạm trú (Cả hộ – không còn chỗ ở hợp pháp), Xác nhận thông tin cư trú, Đăng ký thường trú. Chỉ điền, không nộp. Không điền ô Nội dung đề nghị (cổng tự sinh).
+- Thêm "Gia hạn tạm trú" vào ô Nội dung.
+
+## 17/12/2026
+- Đồng bộ kết quả: đọc mã hồ sơ trong PDF thông báo (CT08), tự đổi tên file thành mã rồi gắn vào hồ sơ; file không có mã được liệt kê kèm đường dẫn và nút Xem.
+- Nút ✏️ Đổi tên (Sổ theo dõi): nhận dạng chữ ảnh JPG scan – CT01 → "Họ tên.jpg", Hợp đồng → "HĐ Họ tên.jpg"; bảng xem trước để sửa; ảnh không đọc được liệt kê kèm đường dẫn.
+
+## Ghi chú kỹ thuật
+- Dữ liệu chỉ nằm trong thư mục "My Web app" trên máy (du-lieu-ho-so.json, cai-dat.json, KetQua, HoSoIn, SaoLuu, ChiaSe, MauWord, VanBan, DaXoa). Không đưa các file/thư mục này lên GitHub.
+- GitHub (mitdzai01/sohoso) chỉ chứa: index.html, may-tinh.html, dien-thoai.html, sw.js, manifest.webmanifest, icon-180/192/512.png, HUONG-DAN.md, NHAT-KY-CAP-NHAT.md.
+- Mỗi lần cập nhật: tải file mới lên GitHub → Commit → Ctrl + F5. Khi nút ⚡ thay đổi: xoá nút cũ trên thanh dấu trang, kéo nút mới từ Cài đặt.

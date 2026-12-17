@@ -65,6 +65,11 @@ select.inp{cursor:pointer}
 .cn-row .cn-house .del{grid-column:3;grid-row:1}
 .cn-house .inp{height:32px;font-size:13px}
 .nha-pick{margin-top:10px;padding:10px;border-radius:12px;background:var(--pri-soft)}
+.noma{border:1px dashed #e8913a;background:#fff4e6;color:#c8741a;border-radius:8px;padding:2px 8px;font-size:12.5px;font-style:italic;cursor:pointer;font-family:inherit}
+.noma:hover{background:#ffe9cc}
+.noma-in{width:215px;height:28px;border:1.5px solid #e8913a;border-radius:8px;padding:0 8px;font-size:12.5px;font-family:inherit;position:relative;z-index:3;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.nomabar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff4e0;border:1px solid #f0c98a;color:#8a5a12;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.nbadge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#e5533d;color:#fff;font-size:11.5px;font-weight:700;line-height:20px;text-align:center}
 .dn-steps{display:flex;flex-direction:column;gap:10px;margin-top:10px;line-height:1.6}
 .dn-steps #bmLink{display:inline-flex;margin-left:6px;cursor:grab}
 .prevregs{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
@@ -87,6 +92,7 @@ select.inp{cursor:pointer}
 .toast .tbtn{margin-left:10px;background:var(--gold);color:var(--side);border:none;border-radius:999px;padding:4px 12px;font-weight:600;cursor:pointer}
 .toast.act{pointer-events:auto}
 .side-foot{margin-top:auto;font-size:12.5px;color:#9fb6b4;padding:10px 12px;line-height:1.6}
+.side-foot .ver{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#c9d8d6}
 .side-foot b{color:#e8efee;font-weight:600;word-break:break-all}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9fb6b4;margin-right:6px}
 .dot.ok{background:#7fc8a0}.dot.busy{background:var(--gold)}.dot.err{background:#ff8b7d}
@@ -351,13 +357,13 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 <div class="app">
   <aside class="side">
     <div class="logo"><i>A5</i>Sổ hồ sơ</div>
-    <button class="nav" data-page="so">📒 Sổ theo dõi hồ sơ</button>
+    <button class="nav" data-page="so">📒 Sổ theo dõi hồ sơ <span class="nbadge" id="soBadge" hidden></span></button>
     <button class="nav" data-page="dvc">🏠 Hồ sơ dịch vụ công</button>
     <button class="nav" data-page="vb">📝 Văn bản, biểu mẫu</button>
     <button class="nav" data-page="set">⚙️ Cài đặt mặc định</button>
     <a class="nav" href="dien-thoai.html" onclick="try{localStorage.setItem('qlhs-mode','phone')}catch(e){}" style="text-decoration:none;font-size:14px;opacity:.85">📱 Giao diện điện thoại</a>
     <div class="undo-row"><button id="btnUndo" onclick="doUndo()" disabled title="Hoàn tác (Ctrl + Z)">↶ Hoàn tác</button><button id="btnRedo" onclick="doRedo()" disabled title="Làm lại (Ctrl + Y)">↷ Làm lại</button></div>
-    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a></div>
+    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.0 · 17/12/2026</div></div>
   </aside>
 
   <main class="main">
@@ -376,6 +382,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
           <button class="btn" onclick="openSoForm()">＋ Thêm hồ sơ</button>
         </div>
       </div>
+      <div class="nomabar" id="soNoMaBar" hidden></div>
       <div class="flt-h"><span><b>Lọc theo tình trạng hồ sơ</b><span class="note"> · bấm để lọc, bấm lại để bỏ, chọn được nhiều</span></span><button class="clear" id="soClrTT" hidden>Bỏ lọc tình trạng</button></div>
       <div class="stats" id="soStats"></div>
       <div class="flt-h"><span><b>Lọc theo khu vực</b></span><button class="clear" id="soClrKV" hidden>Bỏ lọc khu vực</button></div>
@@ -474,7 +481,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
       </div>
       <div class="box" style="margin-bottom:18px" id="dnBox">
         <h3>⚡ Điền nhanh lên Cổng dịch vụ công</h3>
-        <p class="note">Nút trên thanh dấu trang của Chrome/Edge: tự điền hồ sơ vào form trên cổng. <b>Chỉ điền, không bấm Nộp</b> – bạn tự kiểm tra và nộp.</p>
+        <p class="note"><b>Nút hiện tại: bản 2</b> (khung báo khi bấm ⚡ ghi “bản 2”). Nút trên thanh dấu trang của Chrome/Edge: tự điền hồ sơ vào form trên cổng. <b>Chỉ điền, không bấm Nộp</b> – bạn tự kiểm tra và nộp.</p>
         <div class="dn-steps">
           <div><b>Cài một lần:</b> hiện thanh dấu trang (Ctrl + Shift + B), rồi <b>giữ chuột kéo nút này thả lên thanh dấu trang</b> →
             <a id="bmLink" class="btn pri" href="#" draggable="true" title="Kéo lên thanh dấu trang – đừng bấm ở đây">⚡ Điền nhanh</a></div>
@@ -927,7 +934,7 @@ const stCls = s => ST_CLS[s] || 's-other';
 const BLANK = '(Trống)';
 // mã thật (G01.000.000.000-250101-0001…) khác với nội dung gõ tay ("Khai báo tạm trú NNN", "Cấm ĐKNCT"…)
 const isRealCode = ma => { const t = String(ma||'').trim(); return /^[A-Za-z]\d{2}\.\d{3}/.test(t) || (t.match(/\d/g)||[]).length >= 8; };
-const soSel = {tt:new Set(), kv:new Set()};
+const soSel = {tt:new Set(), kv:new Set(), noMa:false};
 let soPage = 1; const PAGE = 60;
 
 const soPick = new Set();
@@ -945,6 +952,7 @@ function soSortFn(mode){
 function soFiltered(){
   const q = norm($('soQ').value), fp = $('soPay').value, ftk = $('soTK').value;
   return db.records.filter(r => {
+    if(soSel.noMa && String(r.ma || '').trim()) return false;
     if(soSel.tt.size && !soSel.tt.has(r.tinhTrang || BLANK)) return false;
     if(soSel.kv.size && !soSel.kv.has(r.khuVuc || BLANK)) return false;
     if(fp && String(+!!r.thanhToan) !== fp) return false;
@@ -953,9 +961,9 @@ function soFiltered(){
     return true;
   }).sort(soSortFn($('soSort').value));
 }
-function codeHTML(ma){
+function codeHTML(ma, id){
   const m = String(ma||'').match(/^(.*?)-(\d{6})-(\d+)$/);
-  if(!String(ma||'').trim()) return `<span class="code" style="color:var(--faint);font-style:italic">Chưa có mã</span>`;
+  if(!String(ma||'').trim()) return id ? `<button type="button" class="noma" data-noma="${id}" title="Bấm để dán mã hồ sơ">Chưa có mã</button>` : `<span class="code" style="color:var(--faint);font-style:italic">Chưa có mã</span>`;
   return m ? `<span class="code" title="${esc(ma)}">${esc(m[1])}-${m[2]}-<b>${m[3]}</b></span>` : `<span class="code"><b>${esc(ma)}</b></span>`;
 }
 function renderSo(){
@@ -967,7 +975,11 @@ function renderSo(){
   $('soStats').innerHTML = sts.map(s => {
     const c = cnt[s]||0, on = soSel.tt.has(s), off = soSel.tt.size && !on;
     return `<button class="st ${on?'on':''} ${off?'off':''}" data-tt="${esc(s)}"><b>${c}</b><span>${esc(s)}</span><div class="bar"><i style="width:${total?c/total*100:0}%;background:${ST_BAR[stCls(s)]}"></i></div></button>`;
-  }).join('');
+  }).join('') + (() => { const n = all.filter(r => !String(r.ma || '').trim()).length;
+      return `<button class="st ${soSel.noMa?'on':''}" data-nomaf="1" title="Hồ sơ để trống mã"><b style="color:#c8741a">${n}</b><span>Chưa có mã hồ sơ</span><div class="bar"><i style="width:${total?n/total*100:0}%;background:#e8913a"></i></div></button>`; })();
+  { const n = all.filter(r => !String(r.ma || '').trim()).length, bar = $('soNoMaBar'), bd = $('soBadge');
+    bar.hidden = !n; bd.hidden = !n; bd.textContent = n;
+    if(n) bar.innerHTML = `<span>⚠ Có <b>${n}</b> hồ sơ chưa có mã hồ sơ</span><span class="row"><button class="btn sm" type="button" data-nomaf="1">${soSel.noMa ? 'Hiện tất cả' : 'Xem ngay'}</button><button class="btn sm pri" type="button" onclick="quickMa()">✏️ Nhập mã nhanh</button></span>`; }
   // khu vực
   const kv = {}; all.forEach(r => { const v = r.khuVuc || BLANK; kv[v] = (kv[v]||0)+1; });
   const keys = Object.keys(kv).sort((a,b) => a===BLANK ? 1 : b===BLANK ? -1 : a.localeCompare(b,'vi'));
@@ -991,7 +1003,7 @@ function soItem(r){
   return `<div class="item so-item ${soPick.has(r.id)?'picked':''}">
     <input type="checkbox" class="chk" data-pick="${r.id}" ${soPick.has(r.id)?'checked':''} aria-label="Chọn hồ sơ">
     <div class="av">${esc(initial(r.ten))}</div>
-    <div class="who"><b>${esc(r.ten)}</b><div class="cprow">${codeHTML(r.ma)}${copyBtn(String(r.ma||'').trim(), 'mã hồ sơ')}</div></div>
+    <div class="who"><b>${esc(r.ten)}</b><div class="cprow">${codeHTML(r.ma, r.id)}${copyBtn(String(r.ma||'').trim(), 'mã hồ sơ')}</div></div>
     <div><div class="k">Ngày ĐK</div><div class="v date-b">${fmtDate(r.ngay) || '—'}</div></div>
     <div class="c-addr"><div class="k">Địa chỉ</div><div class="v">${esc(r.diaChi) || '—'}</div></div>
     <div class="c-org"><div class="k">Khu vực</div><div class="v">${esc(r.khuVuc) || '—'}</div><div class="sub" title="${esc(r.coQuan)}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.coQuan)}</div></div>
@@ -1034,6 +1046,9 @@ $('soSelbar').addEventListener('click', async e => {
   }
 });
 $('pg-so').addEventListener('click', e => {
+  const nm = e.target.closest('[data-noma]'); if(nm){ e.preventDefault(); return startMa(nm); }
+  if(e.target.closest('.noma-in')) return;
+  const nf = e.target.closest('[data-nomaf]'); if(nf){ soSel.noMa = !soSel.noMa; soPage = 1; return renderSo(); }
   const t = e.target.closest('[data-tt],[data-kv],[data-kvall],[data-pg],[data-act]'); if(!t) return;
   if(t.dataset.tt !== undefined){ const s = soSel.tt, v = t.dataset.tt; s.has(v) ? s.delete(v) : s.add(v); soPage = 1; return renderSo(); }
   if(t.dataset.kvall){ soSel.kv.clear(); soPage = 1; return renderSo(); }
@@ -1052,6 +1067,56 @@ $('pg-so').addEventListener('change', e => {
   saveData();
   if(el.dataset.f === 'tinhTrang') el.className = 'status ' + stCls(el.value);
   renderSoStatsOnly();
+});
+// ---- dán mã hồ sơ nhanh ----
+async function startMa(btn){
+  const id = btn.dataset.noma, inp = document.createElement('input');
+  inp.className = 'noma-in'; inp.placeholder = 'Ctrl + V rồi Enter'; inp.dataset.nomain = id; inp.autocomplete = 'off';
+  btn.replaceWith(inp); inp.focus();
+  try{ const t = (await navigator.clipboard.readText() || '').trim(); const m = t.match(MA_RE); if(m && !inp.value){ inp.value = m[0]; inp.select(); } }catch(e){}
+  let done = false;
+  inp.addEventListener('keydown', async e => {
+    if(e.key === 'Escape'){ done = true; renderSoStatsOnly(); }
+    if(e.key === 'Enter'){ e.preventDefault(); done = true; if(!(await saveMa(id, inp.value, true))){ done = false; inp.focus(); } }
+  });
+  inp.addEventListener('blur', () => setTimeout(() => { if(!done && document.body.contains(inp)) renderSoStatsOnly(); }, 150));
+}
+function maCheck(id, v){
+  const dup = db.records.find(x => x.id !== id && String(x.ma || '').trim() && norm(x.ma) === norm(v));
+  return {dup, bad: !MA_RE.test(v)};
+}
+async function saveMa(id, val, ask){
+  const r = db.records.find(x => x.id === id); if(!r) return false;
+  const v = cleanTxt(val).replace(/\s+/g, '').trim(); if(!v){ toast('Chưa có mã để lưu'); return false; }
+  const c = maCheck(id, v);
+  if(ask && c.dup && !confirm(`Mã ${v} đã có ở hồ sơ ${c.dup.ten}. Vẫn lưu cho ${r.ten}?`)) return false;
+  if(ask && c.bad && !confirm(`Mã “${v}” không đúng dạng G01.899.911-261214-890054. Vẫn lưu?`)) return false;
+  r.ma = v; saveData(); renderSoStatsOnly(); toast(`Đã lưu mã cho ${r.ten}`);
+  if(!(r.ketQua || []).length){ try{ const kq = await getDir('kq'); await kq.getFileHandle(v + '.pdf'); syncKq({silent:true, at:''}); }catch(e){} }
+  return true;
+}
+function quickMa(){
+  const rs = db.records.filter(r => !String(r.ma || '').trim()).sort(soSortFn('new'));
+  if(!rs.length) return toast('Không còn hồ sơ nào chưa có mã');
+  $('impTitle').textContent = `✏️ Nhập mã nhanh – ${rs.length} hồ sơ`;
+  $('impBody').innerHTML = `<p class="note">Dán mã (Ctrl + V) vào từng dòng rồi bấm <b>Enter</b> – lưu ngay và nhảy xuống dòng dưới.</p>
+    <div class="bp-wrap"><table class="bp-tbl"><tr><th>Họ tên</th><th>Ngày ĐK</th><th>Địa chỉ · Khu vực</th><th style="width:270px">Mã hồ sơ</th></tr>
+    ${rs.map(r => `<tr data-qrow="${r.id}"><td><b>${esc(r.ten)}</b></td><td>${fmtDate(r.ngay) || '—'}</td><td>${esc([r.diaChi, r.khuVuc].filter(Boolean).join(' · ') || '—')}</td>
+      <td><input class="inp" data-qma="${r.id}" placeholder="Dán mã rồi Enter" autocomplete="off"><div class="note" data-qmsg="${r.id}"></div></td></tr>`).join('')}</table></div>`;
+  $('impFoot').innerHTML = `<button class="btn pri" onclick="closeModal()">Xong</button>`;
+  openModal(); setTimeout(() => { const f = document.querySelector('[data-qma]'); if(f) f.focus(); }, 60);
+}
+$('impBody').addEventListener('keydown', async e => {
+  const id = e.target.dataset && e.target.dataset.qma; if(!id || e.key !== 'Enter') return;
+  e.preventDefault();
+  const inp = e.target, msg = document.querySelector(`[data-qmsg="${id}"]`), v = cleanTxt(inp.value).replace(/\s+/g, '');
+  if(!v) return;
+  const c = maCheck(id, v);
+  if(c.dup && inp.dataset.warned !== v){ inp.dataset.warned = v; msg.innerHTML = `<span style="color:var(--red)">Trùng mã với ${esc(c.dup.ten)} – bấm Enter lần nữa để vẫn lưu</span>`; return; }
+  await saveMa(id, v, false);
+  inp.disabled = true; inp.value = v; inp.style.borderColor = c.bad ? '#e0a800' : 'var(--pri)';
+  msg.innerHTML = c.bad ? '<span style="color:#b07800">✓ Đã lưu – mã không đúng dạng thường gặp, kiểm tra lại</span>' : '<span style="color:var(--pri)">✓ Đã lưu</span>';
+  const all = [...document.querySelectorAll('[data-qma]')], nx = all.slice(all.indexOf(inp) + 1).find(x => !x.disabled); if(nx) nx.focus();
 });
 function renderSoStatsOnly(){ const y = window.scrollY; renderSo(); window.scrollTo(0,y); }
 
@@ -2671,7 +2736,7 @@ setInterval(() => {
 /* =========================================================
    11b. ⚡ ĐIỀN NHANH LÊN CỔNG DỊCH VỤ CÔNG
    ========================================================= */
-const BM_SRC = "(async () => {\n  /* ⚡ Điền nhanh – Sổ hồ sơ A5 (bản 2). Chỉ điền, không bấm Lưu/Nộp. */\n  const $ = id => document.getElementById(id);\n  const wait = ms => new Promise(r => setTimeout(r, ms));\n  const N = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\\s+/g, ' ').trim();\n  const jq = window.jQuery || null;\n  const ok = [], miss = [];\n\n  // ---- 2 loại trang trên cổng: trang Tạm trú và trang Thường trú ----\n  const FAM = {\n    TT: { ten: 'Tạm trú (Đăng ký / Gia hạn / Xóa tạm trú)', city: 'cboRECEIVE_ADDR_CITY_CODE', village: 'cboRECEIVE_ADDR_VILLAGE_CODE',\n      name: 'txtFULLNAME', fmt: 'cboDATE_FORMAT', dob: 'txtDOB', gender: 'cboGENDER_CODE', id: 'txtIDENTIFIER_NUMBER',\n      hhName: 'txtHH_PERSON_FULLNAME', hhRel: 'cboHH_PERSON_RELATIONSHIP_CODE', hhId: 'txtHH_PERSON_IDENTIFIER_NUMBER',\n      addrCity: 'cboSUGGEST_PROVINCE_CODE', addrVillage: 'cboSUGGEST_VILLAGE_CODE', addr: 'txtSUGGEST_ADDRESS', to: 'txtTEMP_RESIDENT_TO' },\n    TH: { ten: 'Thường trú (Đăng ký thường trú / Xác nhận cư trú)', city: 'cboRECEIVE_ADDR_CITY_ID', village: 'cboRECEIVE_ADDR_VILLAGE_ID',\n      name: 'txtFULLNAME', fmt: 'cboFORMAT_DATE', dob: 'txtBIRTH_DATE', gender: 'cboGENDER_ID', id: 'txtID_CARD_NUMBER',\n      hhName: 'txtHH_HEAD_FULLNAME', hhRel: 'cboRELATIONSHIP_WITH_HHHEAD_ID', hhId: 'txtID_CARD_NUMBER_HHEAD',\n      addrCity: 'cboSUGGEST_CITY_ADDR', addrVillage: 'cboSUGGEST_VILLAGE_ADDR', addr: 'txtSUGGEST_DETAIL_ADDR', to: '' }\n  };\n  // ---- các thủ tục đã hỗ trợ ----\n  const THUTUC = {\n    TAMTRU:   { fam: 'TT', ten: 'Đăng ký tạm trú', type: 'TAMTRU_01', kase: 'Đăng ký tạm trú (nhân khẩu, hộ)', addr: true, to: true, newHo: true },\n    GIAHAN:   { fam: 'TT', ten: 'Gia hạn tạm trú', type: 'TAMTRU_02', kase: 'TAT-GIAHAN-01', to: true },\n    XOATT:    { fam: 'TT', ten: 'Xóa đăng ký tạm trú', type: 'TAMTRU_06', kase: 'TAT-XOA-14' },\n    XACNHAN:  { fam: 'TH', ten: 'Xác nhận thông tin về cư trú', type: 'THUONGTRU_09', kase: null },\n    THUONGTRU:{ fam: 'TH', ten: 'Đăng ký thường trú', type: 'THUONGTRU_01', kase: null, addr: true }\n  };\n\n  if (!/dancuquocgia\\.gov\\.vn|dichvucong/.test(location.hostname)) { alert('⚡ Điền nhanh chỉ dùng trên Cổng dịch vụ công Bộ Công an.'); return; }\n  const famKey = $('cboRECEIVE_ADDR_CITY_CODE') ? 'TT' : $('cboRECEIVE_ADDR_CITY_ID') ? 'TH' : null;\n  if (!famKey || !$('cboBPROC_TYPE_CODE')) { alert('⚡ Điền nhanh: trang đang mở không phải form nộp hồ sơ cư trú trên cổng.\\n\\nHãy mở form thủ tục (Tạm trú hoặc Thường trú) rồi bấm lại.'); return; }\n  const F = FAM[famKey];\n\n  let txt = '';\n  try { txt = await navigator.clipboard.readText(); } catch (e) {}\n  if (!/^QLHS1:/.test(txt)) txt = prompt('⚡ Điền nhanh\\n\\nDán dữ liệu hồ sơ vào ô dưới (bấm Ctrl + V) rồi bấm OK.\\n(Trong Sổ hồ sơ bấm nút 📤 \"Chép để nộp\" trước.)') || '';\n  txt = txt.trim();\n  if (!/^QLHS1:/.test(txt)) { if (txt) alert('Dữ liệu không đúng. Trong Sổ hồ sơ, bấm 📤 \"Chép để nộp\" ở hồ sơ cần nộp rồi thử lại.'); return; }\n  let d;\n  try { d = JSON.parse(decodeURIComponent(escape(atob(txt.slice(6))))); } catch (e) { alert('Không đọc được dữ liệu hồ sơ. Hãy bấm \"Chép để nộp\" lại.'); return; }\n  const T = THUTUC[d.thuTuc];\n  if (!T) { alert(`Hồ sơ của ${d.ten} là \"${d.loai}\" – nút ⚡ chưa hỗ trợ thủ tục này.`); return; }\n  if (T.fam !== famKey) { alert(`Hồ sơ của ${d.ten} là \"${T.ten}\", cần mở trang ${FAM[T.fam].ten}.\\nTrang đang mở là ${F.ten}.\\n\\nNút không điền gì.`); return; }\n\n  const mark = (el, good) => {\n    if (!el) return;\n    const t = (el.classList.contains('select2-hidden-accessible') && el.nextElementSibling) ? (el.nextElementSibling.querySelector('.select2-selection') || el.nextElementSibling) : el;\n    t.style.background = good ? '#e3f4ea' : '#fff3c4';\n    t.style.outline = good ? '' : '2px solid #e0a800';\n  };\n  const fire = el => { ['input', 'change', 'keyup', 'blur'].forEach(t => el.dispatchEvent(new Event(t, { bubbles: true }))); if (jq) try { jq(el).trigger('change'); } catch (e) {} };\n  const setText = (id, v, label) => {\n    const el = id && $(id); if (!el) { if (label) miss.push(label + ' (không thấy ô)'); return false; }\n    if (!String(v || '').trim()) { mark(el, false); if (label) miss.push(label); return false; }\n    el.value = v; fire(el); mark(el, true); if (label) ok.push(label); return true;\n  };\n  const findOpt = (el, v) => {\n    if (!el || v == null || v === '') return null;\n    const os = [...el.options], nv = N(v);\n    return os.find(o => o.value === v) || os.find(o => N(o.text) === nv) || os.find(o => o.value && N(o.text).startsWith(nv)) || os.find(o => o.value && nv && N(o.text).includes(nv)) || null;\n  };\n  const setSel = (id, v, label) => {\n    const el = id && $(id); if (!el) { if (label) miss.push(label + ' (không thấy ô)'); return false; }\n    const o = findOpt(el, v);\n    if (!o) { mark(el, false); if (label) miss.push(label + (v ? ` (\"${v}\" không có trong danh sách)` : '')); return false; }\n    if (el.value !== o.value) { if (jq) jq(el).val(o.value).trigger('change'); else { el.value = o.value; fire(el); } }\n    mark(el, true); if (label) ok.push(label); return true;\n  };\n  const isSel = (id, v) => { const el = $(id), o = findOpt(el, v); return !!(el && o && el.value === o.value); };\n  const waitFor = async (fn, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch (e) {} await wait(200); } return false; };\n  const optsReady = (id, v) => () => { const el = $(id); return el && el.options.length > 1 && (!v || findOpt(el, v)); };\n  const visible = id => () => { const el = $(id); return el && el.offsetParent !== null; };\n\n  const box = document.createElement('div');\n  box.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;max-width:400px;max-height:70vh;overflow:auto;background:#1f3d3a;color:#fff;font:14px/1.45 Arial,sans-serif;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3)';\n  const btn = '<br><button id=\"dnClose\" style=\"margin-top:10px;padding:6px 14px;border:0;border-radius:8px;background:#e9c46a;color:#1f3d3a;font-weight:bold;cursor:pointer\">Đóng</button>';\n  const say = (h, close) => { box.innerHTML = '<b>⚡ Điền nhanh</b> · ' + T.ten + '<br>' + h + (close ? btn : ''); if (close) $('dnClose').onclick = () => box.remove(); };\n  say(`Đang điền hồ sơ <b>${d.ten}</b>…`); document.body.appendChild(box);\n\n  try {\n    // 1. Cơ quan thực hiện + thủ tục + trường hợp\n    if (!isSel(F.city, d.tinh)) setSel(F.city, d.tinh, 'Tỉnh/Thành phố (cơ quan)');\n    await waitFor(optsReady(F.village, d.phuong));\n    if (!isSel(F.village, d.phuong)) setSel(F.village, d.phuong, 'Phường (cơ quan)');\n    await waitFor(optsReady('cboBPROC_TYPE_CODE', T.type));\n    if (!isSel('cboBPROC_TYPE_CODE', T.type)) { setSel('cboBPROC_TYPE_CODE', T.type, 'Thủ tục'); await wait(600); }\n    await waitFor(optsReady('cboBPROC_CASE_CODE'));\n    if (T.kase) { if (!$('cboBPROC_CASE_CODE').value) { await waitFor(optsReady('cboBPROC_CASE_CODE', T.kase)); setSel('cboBPROC_CASE_CODE', T.kase, 'Trường hợp'); } }\n    else if (!$('cboBPROC_CASE_CODE').value || !visible(F.name)()) {\n      say(`Đã chọn thủ tục <b>${T.ten}</b>.<br><br><span style=\"color:#ffd76a\">👉 Hãy chọn ô <b>Trường hợp</b> (và kiểu lập hộ nếu có), rồi bấm ⚡ Điền nhanh thêm một lần nữa.</span>`, true);\n      return;\n    }\n    if (!(await waitFor(visible(F.name)))) throw new Error('Form chưa hiện phần thông tin người khai. Hãy kiểm tra ô Thủ tục / Trường hợp rồi bấm lại.');\n    await wait(400);\n\n    if (T.newHo) { const nr = $('chkNEW_REGISTRATION'); if (nr && !nr.checked) { nr.click(); await wait(400); } }\n\n    // 2. Người đăng ký\n    setText(F.name, d.ten, 'Họ và tên');\n    setSel(F.fmt, 'Ngày tháng năm');\n    setText(F.dob, d.ngaySinh, 'Ngày sinh');\n    setSel(F.gender, d.gioiTinh, 'Giới tính');\n    setText(F.id, d.cccd, 'Số định danh');\n\n    // 3. Địa chỉ (đăng ký tạm trú / thường trú)\n    if (T.addr) {\n      if (!isSel(F.addrCity, d.tinh)) setSel(F.addrCity, d.tinh, 'Tỉnh/Thành phố nơi đăng ký'); else ok.push('Tỉnh/Thành phố nơi đăng ký');\n      await waitFor(optsReady(F.addrVillage, d.phuong));\n      setSel(F.addrVillage, d.phuong, 'Phường nơi đăng ký');\n      setText(F.addr, d.diaChi, 'Địa chỉ (số nhà, đường phố)');\n    }\n\n    // 4. Chủ hộ\n    setText(F.hhName, d.chuHo, 'Họ tên chủ hộ');\n    setSel(F.hhRel, d.mqh, 'Quan hệ với chủ hộ');\n    setText(F.hhId, d.cccdChuHo, 'Số ĐDCN chủ hộ');\n\n    // 5. Thời hạn tạm trú (Nội dung đề nghị: cổng tự sinh – không điền)\n    if (T.to && F.to) setText(F.to, d.hanDen, 'Thời hạn tạm trú đến ngày');\n\n    // 6. Thành viên cùng thay đổi (người đi cùng)\n    for (let i = 0; i < (d.members || []).length; i++) {\n      const m = d.members[i];\n      if (!$('txtFULLNAME_CUNGTD' + i)) {\n        const adds = [...document.querySelectorAll('a.add_CUNGTD')].filter(a => a.offsetParent !== null);\n        if (adds.length) { adds[adds.length - 1].click(); await waitFor(() => $('txtFULLNAME_CUNGTD' + i), 4000); }\n      }\n      if (!$('txtFULLNAME_CUNGTD' + i)) { miss.push(`Người đi cùng ${i + 1}: không thêm được dòng`); continue; }\n      const L = `Người đi cùng ${i + 1} – `;\n      setText('txtFULLNAME_CUNGTD' + i, m.ten, L + 'họ tên');\n      if ($('cboDATE_FORMAT_CUNGTD' + i)) setSel('cboDATE_FORMAT_CUNGTD' + i, 'Ngày tháng năm');\n      setText('txtDOB_CUNGTD' + i, m.ngaySinh, L + 'ngày sinh');\n      setSel('cboGENDER_CUNGTD' + i, m.gioiTinh, L + 'giới tính');\n      setText('txtIDENTIFIER_NOCARD_NUMBER_CUNGTD' + i, m.cccd, L + 'số ĐDCN');\n      setSel('cboRELATIONSHIP_CHUHO_CUNGTD' + i, m.mqh, L + 'quan hệ');\n    }\n\n    say(`Đã điền <b>${ok.length}</b> ô cho <b>${d.ten}</b>.` +\n      (miss.length ? `<br><br><span style=\"color:#ffd76a\">⚠ Cần tự kiểm tra / nhập (đã tô vàng):</span><br>• ${miss.join('<br>• ')}` : '') +\n      `<br><br>Hãy xem lại toàn bộ, tự đính kèm giấy tờ, chọn người kê khai rồi mới bấm Nộp.`, true);\n  } catch (err) {\n    say(`<span style=\"color:#ffb4a8\">Dừng lại: ${err.message}</span>`, true);\n  }\n})();\n";
+const BM_SRC = "(async () => {\n  /* ⚡ Điền nhanh – Sổ hồ sơ A5 (bản 2). Chỉ điền, không bấm Lưu/Nộp. */\n  const $ = id => document.getElementById(id);\n  const wait = ms => new Promise(r => setTimeout(r, ms));\n  const N = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\\s+/g, ' ').trim();\n  const jq = window.jQuery || null;\n  const ok = [], miss = [];\n\n  // ---- 2 loại trang trên cổng: trang Tạm trú và trang Thường trú ----\n  const FAM = {\n    TT: { ten: 'Tạm trú (Đăng ký / Gia hạn / Xóa tạm trú)', city: 'cboRECEIVE_ADDR_CITY_CODE', village: 'cboRECEIVE_ADDR_VILLAGE_CODE',\n      name: 'txtFULLNAME', fmt: 'cboDATE_FORMAT', dob: 'txtDOB', gender: 'cboGENDER_CODE', id: 'txtIDENTIFIER_NUMBER',\n      hhName: 'txtHH_PERSON_FULLNAME', hhRel: 'cboHH_PERSON_RELATIONSHIP_CODE', hhId: 'txtHH_PERSON_IDENTIFIER_NUMBER',\n      addrCity: 'cboSUGGEST_PROVINCE_CODE', addrVillage: 'cboSUGGEST_VILLAGE_CODE', addr: 'txtSUGGEST_ADDRESS', to: 'txtTEMP_RESIDENT_TO' },\n    TH: { ten: 'Thường trú (Đăng ký thường trú / Xác nhận cư trú)', city: 'cboRECEIVE_ADDR_CITY_ID', village: 'cboRECEIVE_ADDR_VILLAGE_ID',\n      name: 'txtFULLNAME', fmt: 'cboFORMAT_DATE', dob: 'txtBIRTH_DATE', gender: 'cboGENDER_ID', id: 'txtID_CARD_NUMBER',\n      hhName: 'txtHH_HEAD_FULLNAME', hhRel: 'cboRELATIONSHIP_WITH_HHHEAD_ID', hhId: 'txtID_CARD_NUMBER_HHEAD',\n      addrCity: 'cboSUGGEST_CITY_ADDR', addrVillage: 'cboSUGGEST_VILLAGE_ADDR', addr: 'txtSUGGEST_DETAIL_ADDR', to: '' }\n  };\n  // ---- các thủ tục đã hỗ trợ ----\n  const THUTUC = {\n    TAMTRU:   { fam: 'TT', ten: 'Đăng ký tạm trú', type: 'TAMTRU_01', kase: 'Đăng ký tạm trú (nhân khẩu, hộ)', addr: true, to: true, newHo: true },\n    GIAHAN:   { fam: 'TT', ten: 'Gia hạn tạm trú', type: 'TAMTRU_02', kase: 'TAT-GIAHAN-01', to: true },\n    XOATT:    { fam: 'TT', ten: 'Xóa đăng ký tạm trú', type: 'TAMTRU_06', kase: 'TAT-XOA-14' },\n    XACNHAN:  { fam: 'TH', ten: 'Xác nhận thông tin về cư trú', type: 'THUONGTRU_09', kase: null },\n    THUONGTRU:{ fam: 'TH', ten: 'Đăng ký thường trú', type: 'THUONGTRU_01', kase: null, addr: true }\n  };\n\n  if (!/dancuquocgia\\.gov\\.vn|dichvucong/.test(location.hostname)) { alert('⚡ Điền nhanh chỉ dùng trên Cổng dịch vụ công Bộ Công an.'); return; }\n  const famKey = $('cboRECEIVE_ADDR_CITY_CODE') ? 'TT' : $('cboRECEIVE_ADDR_CITY_ID') ? 'TH' : null;\n  if (!famKey || !$('cboBPROC_TYPE_CODE')) { alert('⚡ Điền nhanh: trang đang mở không phải form nộp hồ sơ cư trú trên cổng.\\n\\nHãy mở form thủ tục (Tạm trú hoặc Thường trú) rồi bấm lại.'); return; }\n  const F = FAM[famKey];\n\n  let txt = '';\n  try { txt = await navigator.clipboard.readText(); } catch (e) {}\n  if (!/^QLHS1:/.test(txt)) txt = prompt('⚡ Điền nhanh\\n\\nDán dữ liệu hồ sơ vào ô dưới (bấm Ctrl + V) rồi bấm OK.\\n(Trong Sổ hồ sơ bấm nút 📤 \"Chép để nộp\" trước.)') || '';\n  txt = txt.trim();\n  if (!/^QLHS1:/.test(txt)) { if (txt) alert('Dữ liệu không đúng. Trong Sổ hồ sơ, bấm 📤 \"Chép để nộp\" ở hồ sơ cần nộp rồi thử lại.'); return; }\n  let d;\n  try { d = JSON.parse(decodeURIComponent(escape(atob(txt.slice(6))))); } catch (e) { alert('Không đọc được dữ liệu hồ sơ. Hãy bấm \"Chép để nộp\" lại.'); return; }\n  const T = THUTUC[d.thuTuc];\n  if (!T) { alert(`Hồ sơ của ${d.ten} là \"${d.loai}\" – nút ⚡ chưa hỗ trợ thủ tục này.`); return; }\n  if (T.fam !== famKey) { alert(`Hồ sơ của ${d.ten} là \"${T.ten}\", cần mở trang ${FAM[T.fam].ten}.\\nTrang đang mở là ${F.ten}.\\n\\nNút không điền gì.`); return; }\n\n  const mark = (el, good) => {\n    if (!el) return;\n    const t = (el.classList.contains('select2-hidden-accessible') && el.nextElementSibling) ? (el.nextElementSibling.querySelector('.select2-selection') || el.nextElementSibling) : el;\n    t.style.background = good ? '#e3f4ea' : '#fff3c4';\n    t.style.outline = good ? '' : '2px solid #e0a800';\n  };\n  const fire = el => { ['input', 'change', 'keyup', 'blur'].forEach(t => el.dispatchEvent(new Event(t, { bubbles: true }))); if (jq) try { jq(el).trigger('change'); } catch (e) {} };\n  const setText = (id, v, label) => {\n    const el = id && $(id); if (!el) { if (label) miss.push(label + ' (không thấy ô)'); return false; }\n    if (!String(v || '').trim()) { mark(el, false); if (label) miss.push(label); return false; }\n    el.value = v; fire(el); mark(el, true); if (label) ok.push(label); return true;\n  };\n  const findOpt = (el, v) => {\n    if (!el || v == null || v === '') return null;\n    const os = [...el.options], nv = N(v);\n    return os.find(o => o.value === v) || os.find(o => N(o.text) === nv) || os.find(o => o.value && N(o.text).startsWith(nv)) || os.find(o => o.value && nv && N(o.text).includes(nv)) || null;\n  };\n  const setSel = (id, v, label) => {\n    const el = id && $(id); if (!el) { if (label) miss.push(label + ' (không thấy ô)'); return false; }\n    const o = findOpt(el, v);\n    if (!o) { mark(el, false); if (label) miss.push(label + (v ? ` (\"${v}\" không có trong danh sách)` : '')); return false; }\n    if (el.value !== o.value) { if (jq) jq(el).val(o.value).trigger('change'); else { el.value = o.value; fire(el); } }\n    mark(el, true); if (label) ok.push(label); return true;\n  };\n  const isSel = (id, v) => { const el = $(id), o = findOpt(el, v); return !!(el && o && el.value === o.value); };\n  const waitFor = async (fn, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch (e) {} await wait(200); } return false; };\n  const optsReady = (id, v) => () => { const el = $(id); return el && el.options.length > 1 && (!v || findOpt(el, v)); };\n  const visible = id => () => { const el = $(id); return el && el.offsetParent !== null; };\n\n  const box = document.createElement('div');\n  box.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;max-width:400px;max-height:70vh;overflow:auto;background:#1f3d3a;color:#fff;font:14px/1.45 Arial,sans-serif;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3)';\n  const btn = '<br><button id=\"dnClose\" style=\"margin-top:10px;padding:6px 14px;border:0;border-radius:8px;background:#e9c46a;color:#1f3d3a;font-weight:bold;cursor:pointer\">Đóng</button>';\n  const say = (h, close) => { box.innerHTML = '<b>⚡ Điền nhanh</b> <small style=\"opacity:.7\">bản 2</small> · ' + T.ten + '<br>' + h + (close ? btn : ''); if (close) $('dnClose').onclick = () => box.remove(); };\n  say(`Đang điền hồ sơ <b>${d.ten}</b>…`); document.body.appendChild(box);\n\n  try {\n    // 1. Cơ quan thực hiện + thủ tục + trường hợp\n    if (!isSel(F.city, d.tinh)) setSel(F.city, d.tinh, 'Tỉnh/Thành phố (cơ quan)');\n    await waitFor(optsReady(F.village, d.phuong));\n    if (!isSel(F.village, d.phuong)) setSel(F.village, d.phuong, 'Phường (cơ quan)');\n    await waitFor(optsReady('cboBPROC_TYPE_CODE', T.type));\n    if (!isSel('cboBPROC_TYPE_CODE', T.type)) { setSel('cboBPROC_TYPE_CODE', T.type, 'Thủ tục'); await wait(600); }\n    await waitFor(optsReady('cboBPROC_CASE_CODE'));\n    if (T.kase) { if (!$('cboBPROC_CASE_CODE').value) { await waitFor(optsReady('cboBPROC_CASE_CODE', T.kase)); setSel('cboBPROC_CASE_CODE', T.kase, 'Trường hợp'); } }\n    else if (!$('cboBPROC_CASE_CODE').value || !visible(F.name)()) {\n      say(`Đã chọn thủ tục <b>${T.ten}</b>.<br><br><span style=\"color:#ffd76a\">👉 Hãy chọn ô <b>Trường hợp</b> (và kiểu lập hộ nếu có), rồi bấm ⚡ Điền nhanh thêm một lần nữa.</span>`, true);\n      return;\n    }\n    if (!(await waitFor(visible(F.name)))) throw new Error('Form chưa hiện phần thông tin người khai. Hãy kiểm tra ô Thủ tục / Trường hợp rồi bấm lại.');\n    await wait(400);\n\n    if (T.newHo) { const nr = $('chkNEW_REGISTRATION'); if (nr && !nr.checked) { nr.click(); await wait(400); } }\n\n    // 2. Người đăng ký\n    setText(F.name, d.ten, 'Họ và tên');\n    setSel(F.fmt, 'Ngày tháng năm');\n    setText(F.dob, d.ngaySinh, 'Ngày sinh');\n    setSel(F.gender, d.gioiTinh, 'Giới tính');\n    setText(F.id, d.cccd, 'Số định danh');\n\n    // 3. Địa chỉ (đăng ký tạm trú / thường trú)\n    if (T.addr) {\n      if (!isSel(F.addrCity, d.tinh)) setSel(F.addrCity, d.tinh, 'Tỉnh/Thành phố nơi đăng ký'); else ok.push('Tỉnh/Thành phố nơi đăng ký');\n      await waitFor(optsReady(F.addrVillage, d.phuong));\n      setSel(F.addrVillage, d.phuong, 'Phường nơi đăng ký');\n      setText(F.addr, d.diaChi, 'Địa chỉ (số nhà, đường phố)');\n    }\n\n    // 4. Chủ hộ\n    setText(F.hhName, d.chuHo, 'Họ tên chủ hộ');\n    setSel(F.hhRel, d.mqh, 'Quan hệ với chủ hộ');\n    setText(F.hhId, d.cccdChuHo, 'Số ĐDCN chủ hộ');\n\n    // 5. Thời hạn tạm trú (Nội dung đề nghị: cổng tự sinh – không điền)\n    if (T.to && F.to) setText(F.to, d.hanDen, 'Thời hạn tạm trú đến ngày');\n\n    // 6. Thành viên cùng thay đổi (người đi cùng)\n    for (let i = 0; i < (d.members || []).length; i++) {\n      const m = d.members[i];\n      if (!$('txtFULLNAME_CUNGTD' + i)) {\n        const adds = [...document.querySelectorAll('a.add_CUNGTD')].filter(a => a.offsetParent !== null);\n        if (adds.length) { adds[adds.length - 1].click(); await waitFor(() => $('txtFULLNAME_CUNGTD' + i), 4000); }\n      }\n      if (!$('txtFULLNAME_CUNGTD' + i)) { miss.push(`Người đi cùng ${i + 1}: không thêm được dòng`); continue; }\n      const L = `Người đi cùng ${i + 1} – `;\n      setText('txtFULLNAME_CUNGTD' + i, m.ten, L + 'họ tên');\n      if ($('cboDATE_FORMAT_CUNGTD' + i)) setSel('cboDATE_FORMAT_CUNGTD' + i, 'Ngày tháng năm');\n      setText('txtDOB_CUNGTD' + i, m.ngaySinh, L + 'ngày sinh');\n      setSel('cboGENDER_CUNGTD' + i, m.gioiTinh, L + 'giới tính');\n      setText('txtIDENTIFIER_NOCARD_NUMBER_CUNGTD' + i, m.cccd, L + 'số ĐDCN');\n      setSel('cboRELATIONSHIP_CHUHO_CUNGTD' + i, m.mqh, L + 'quan hệ');\n    }\n\n    say(`Đã điền <b>${ok.length}</b> ô cho <b>${d.ten}</b>.` +\n      (miss.length ? `<br><br><span style=\"color:#ffd76a\">⚠ Cần tự kiểm tra / nhập (đã tô vàng):</span><br>• ${miss.join('<br>• ')}` : '') +\n      `<br><br>Hãy xem lại toàn bộ, tự đính kèm giấy tờ, chọn người kê khai rồi mới bấm Nộp.`, true);\n  } catch (err) {\n    say(`<span style=\"color:#ffb4a8\">Dừng lại: ${err.message}</span>`, true);\n  }\n})();\n";
 const DN_SUPPORTED = {'Đăng ký tạm trú':'TAMTRU','Gia hạn tạm trú':'GIAHAN','Xóa đăng ký tạm trú':'XOATT','Xác nhận thông tin về cư trú':'XACNHAN','Đăng ký thường trú':'THUONGTRU'};
 const DN_HOME = 'https://dichvucong.dancuquocgia.gov.vn/';
 const MQH_PORTAL = [['O NHO','Người ở nhờ'],['NGUOI O NHO','Người ở nhờ'],['THUE NHA','Người thuê nhà'],['NGUOI THUE','Người thuê nhà'],['THUE','Người thuê nhà'],['CUNG O THUE','Cùng ở thuê'],['MUON NHA','Người mượn nhà'],['CHU HO','Chủ hộ']];
