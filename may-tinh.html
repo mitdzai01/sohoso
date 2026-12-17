@@ -369,6 +369,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
         <div class="row">
           <button class="btn" onclick="openPhone()" title="Đồng bộ với ứng dụng trên iPhone">📱 iPhone</button>
           <button class="btn pri" id="btnSync" onclick="syncKq()" title="Quét thư mục kết quả, tự gắn các PDF mới đã đặt tên theo mã hồ sơ">🔄 Đồng bộ kết quả</button>
+          <button class="btn" onclick="renameScans()" title="Đổi tên ảnh scan CT01 / Hợp đồng theo tên người trong ảnh">✏️ Đổi tên</button>
           <button class="btn" onclick="bulkPdf()">Gắn PDF hàng loạt</button>
           <button class="btn" onclick="pickImport('so')">Nhập từ Excel</button>
           <button class="btn" onclick="exportSo()">Xuất Excel</button>
@@ -1281,15 +1282,88 @@ function bpMatch(fileName, ix){
 }
 let kqPending = 0, syncWarned = false;
 function updSyncBtn(){ const b = $('btnSync'); if(b) b.textContent = '🔄 Đồng bộ kết quả' + (kqPending ? ` · ${kqPending}` : ''); }
+// ---- đọc mã hồ sơ trong PDF thông báo (chữ thật, không cần thư viện ngoài) ----
+const MA_RE = /[A-Z]\d{2}\.\d{3}\.\d{3}-\d{6}-\d{6}/;
+async function inflateZ(u8){
+  let e = u8.length; while(e > 0 && (u8[e-1] === 10 || u8[e-1] === 13 || u8[e-1] === 32)) e--;
+  u8 = u8.subarray(0, e);
+  for(const fmt of ['deflate', 'deflate-raw']){
+    try{
+      // đọc từng phần: dữ liệu thừa cuối luồng không làm treo/hỏng phần đã giải nén
+      const rd = new Blob([u8]).stream().pipeThrough(new DecompressionStream(fmt)).getReader(), chunks = []; let n = 0;
+      const t0 = Date.now();
+      while(true){
+        let r; try{ r = await Promise.race([rd.read(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 3000))]); }catch(err){ break; }
+        if(r.done) break; chunks.push(r.value); n += r.value.length; if(Date.now() - t0 > 5000) break;
+      }
+      try{ rd.cancel(); }catch(err){}
+      if(n){ const out = new Uint8Array(n); let o = 0; for(const c of chunks){ out.set(c, o); o += c.length; } return out; }
+    }catch(err){}
+  }
+  return null;
+}
+async function pdfCode(buf){
+  const u8 = new Uint8Array(buf), lat = new TextDecoder('latin1');
+  const raw = lat.decode(u8); let m = raw.match(MA_RE); if(m) return m[0];
+  const re = /(?<!end)stream\r?\n/g; let x, parts = [];
+  while((x = re.exec(raw))){
+    const st = x.index + x[0].length, en = raw.indexOf('endstream', st); if(en < 0) break;
+    re.lastIndex = en + 9;
+    const dict = raw.slice(Math.max(0, x.index - 300), x.index);
+    if(/\/Subtype\s*\/Image|\/DCTDecode/.test(dict)) continue;
+    let data = u8.subarray(st, en);
+    if(data[0] === 0x78){ data = await inflateZ(data); if(!data) continue; }
+    const t = lat.decode(data);
+    if(!/T[Jj]/.test(t)) continue;
+    // ghép các chuỗi (…) trong lệnh TJ/Tj
+    const str = []; t.replace(/\((?:\\[\s\S]|[^\\)])*\)/g, s1 => { str.push(s1.slice(1, -1).replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, (a, c) => /^[0-7]/.test(c) ? String.fromCharCode(parseInt(c, 8)) : ({n:'\n', r:'\r', t:'\t', b:'', f:''}[c] ?? c))); return s1; });
+    const joined = str.join('');
+    m = joined.match(MA_RE) || joined.replace(/\s+/g, '').match(MA_RE); if(m) return m[0];
+    parts.push(joined);
+  }
+  m = parts.join('').replace(/\s+/g, '').match(MA_RE);
+  return m ? m[0] : '';
+}
+const kqNoCode = () => { try{ return JSON.parse(localStorage.getItem('qlhs-kq-nocode') || '{}'); }catch(e){ return {}; } };
+async function renameKqByCode(kq){
+  const cache = kqNoCode(), out = {renamed:[], nocode:[]};
+  const names = []; for await (const [name, h] of kq.entries()) if(h.kind === 'file' && /\.pdf$/i.test(name)) names.push(name);
+  const attached = new Set(db.records.flatMap(r => r.ketQua || []));
+  const have = new Set(names.map(n => n.toLowerCase()));
+  for(const name of names){
+    if(attached.has(name) || MA_RE.test(name)) continue;
+    let f; try{ f = await (await kq.getFileHandle(name)).getFile(); }catch(e){ continue; }
+    if(cache[name] === f.size){ out.nocode.push(name); continue; }
+    let code = ''; try{ code = await pdfCode(await f.arrayBuffer()); }catch(e){}
+    if(!code){ cache[name] = f.size; out.nocode.push(name); continue; }
+    let target = code + '.pdf';
+    if(have.has(target.toLowerCase())){
+      let same = false; try{ same = (await (await kq.getFileHandle(target)).getFile()).size === f.size; }catch(e){}
+      if(same){ try{ await kq.removeEntry(name); }catch(e){} out.renamed.push({from:name, to:target, dup:true}); continue; }
+      let i = 2; while(have.has(`${code} (${i}).pdf`.toLowerCase())) i++; target = `${code} (${i}).pdf`;
+    }
+    try{ await writeFile(kq, target, f); await kq.removeEntry(name); have.add(target.toLowerCase()); have.delete(name.toLowerCase()); out.renamed.push({from:name, to:target}); }
+    catch(e){ out.nocode.push(name); }
+  }
+  try{ localStorage.setItem('qlhs-kq-nocode', JSON.stringify(cache)); }catch(e){}
+  return out;
+}
+async function viewKqFile(name){
+  try{ const f = await (await (await getDir('kq')).getFileHandle(name)).getFile(); window.open(URL.createObjectURL(new Blob([f], {type:'application/pdf'})), '_blank'); }
+  catch(e){ alert('Không mở được file: ' + e.message); }
+}
 async function syncKq(opt = {}){
   const silent = !!opt.silent;
   let kq; try{ kq = await getDir('kq'); }catch(err){ if(silent){ if(!syncWarned){ syncWarned = true; toast('Tự đồng bộ chưa chạy được: ' + err.message); } } else alert(err.message); return; }
+  let rn = {renamed:[], nocode:[]};
+  try{ rn = await renameKqByCode(kq); }catch(e){}
+  const kqLabel = cfg.folders.kq.custom ? cfg.folders.kq.label : folderName('kq');
   const attached = new Set(db.records.flatMap(r => r.ketQua || []));
   const files = [];
   try{ for await (const [name, h] of kq.entries()) if(h.kind === 'file' && /\.pdf$/i.test(name) && !attached.has(name)) files.push(name); }
   catch(err){ alert('Không đọc được thư mục kết quả: ' + err.message); return; }
   files.sort((a,b) => a.localeCompare(b, 'vi', {numeric:true}));
-  if(!files.length){ kqPending = 0; updSyncBtn(); if(!silent) toast(`Không có PDF mới trong thư mục ${cfg.folders.kq.custom ? cfg.folders.kq.label : folderName('kq')}`); return; }
+  if(!files.length){ kqPending = 0; updSyncBtn(); if(!silent) toast(rn.renamed.length ? `Đã đổi tên ${rn.renamed.length} file theo mã hồ sơ – không có file mới để gắn` : `Không có PDF mới trong thư mục ${kqLabel}`); return; }
   const ix = bpIndex(), byRec = new Map(), noMatch = [], many = [];
   for(const f of files){
     const m = bpMatch(f, ix);
@@ -1313,18 +1387,20 @@ async function syncKq(opt = {}){
   const left = noMatch.length + many.length + manual.length;
   kqPending = left; updSyncBtn();
   if(silent){
-    if(done.length) toast(`Tự đồng bộ ${opt.at || ''}: đã gắn ${done.length} file kết quả` + (kept ? ` (${kept} hồ sơ giữ nguyên tình trạng)` : '') + (left ? ` · ${left} file cần gắn tay` : ''));
+    if(done.length || rn.renamed.length) toast(`Tự đồng bộ ${opt.at || ''}: ` + (rn.renamed.length ? `đổi tên ${rn.renamed.length} file · ` : '') + `đã gắn ${done.length} file kết quả` + (kept ? ` (${kept} hồ sơ giữ nguyên tình trạng)` : '') + (left ? ` · ${left} file cần gắn tay` : ''));
     return;
   }
-  if(!left){ toast(`Đã gắn ${done.length} file kết quả` + (kept ? ` (${kept} hồ sơ Bị trả/Khác giữ nguyên tình trạng)` : '')); return; }
+  if(!left){ toast((rn.renamed.length ? `Đã đổi tên ${rn.renamed.length} file theo mã hồ sơ · ` : '') + `Đã gắn ${done.length} file kết quả` + (kept ? ` (${kept} hồ sơ Bị trả/Khác giữ nguyên tình trạng)` : '')); return; }
+  const noCodeSet = new Set(rn.nocode);
+  const viewBtn = f => `<button class="btn sm" type="button" onclick="viewKqFile(${esc(JSON.stringify(f))})">👁 Xem</button>`;
   const lab = r => `${r.ma || '(chưa có mã)'} – ${r.ten || ''}`;
   $('impTitle').textContent = 'Đồng bộ kết quả';
-  $('impBody').innerHTML = `<div class="imp-sum"><div><b>${done.length}</b><span>file đã tự gắn${kept ? ` · ${kept} hồ sơ giữ nguyên tình trạng` : ''}</span></div><div><b>${manual.length + many.length}</b><span>cần bạn tự gắn</span></div><div><b>${noMatch.length}</b><span>không khớp hồ sơ nào</span></div></div>
+  $('impBody').innerHTML = `<div class="imp-sum"><div><b>${rn.renamed.length}</b><span>file đã đổi tên theo mã hồ sơ</span></div><div><b>${done.length}</b><span>file đã tự gắn${kept ? ` · ${kept} hồ sơ giữ nguyên tình trạng` : ''}</span></div><div><b>${manual.length + many.length}</b><span>cần bạn tự gắn</span></div><div><b>${noMatch.length}</b><span>không khớp hồ sơ nào</span></div></div>
     <p class="note" style="margin-top:0">Các file dưới đây chưa được gắn. Bấm <b>＋ Kết quả PDF</b> trên thẻ hồ sơ rồi chọn đúng file trong thư mục kết quả để gắn – file sẽ được ghi nhận, không bị sao chép thêm.</p>
     <div class="bp-wrap"><table class="bp-tbl"><tr><th>File PDF</th><th>Lý do</th><th>Hồ sơ liên quan</th></tr>
-    ${manual.map(x => `<tr><td>${esc(x.f)}</td><td><span class="how many">${x.why}</span></td><td>${esc(lab(x.r))}</td></tr>`).join('')}
-    ${many.map(x => `<tr><td>${esc(x.f)}</td><td><span class="how many">khớp ${x.recs.length} hồ sơ</span></td><td>${x.recs.slice(0,3).map(r => esc(lab(r))).join('<br>')}${x.recs.length > 3 ? '<br>…' : ''}</td></tr>`).join('')}
-    ${noMatch.map(f => `<tr><td>${esc(f)}</td><td><span class="how no">không khớp</span></td><td class="note">Kiểm tra lại tên file</td></tr>`).join('')}
+    ${manual.map(x => `<tr><td>📁 ${esc(kqLabel)} \\ ${esc(x.f)}<div style="margin-top:4px">${viewBtn(x.f)}</div></td><td><span class="how many">${x.why}</span></td><td>${esc(lab(x.r))}</td></tr>`).join('')}
+    ${many.map(x => `<tr><td>📁 ${esc(kqLabel)} \\ ${esc(x.f)}<div style="margin-top:4px">${viewBtn(x.f)}</div></td><td><span class="how many">khớp ${x.recs.length} hồ sơ</span></td><td>${x.recs.slice(0,3).map(r => esc(lab(r))).join('<br>')}${x.recs.length > 3 ? '<br>…' : ''}</td></tr>`).join('')}
+    ${noMatch.map(f => `<tr><td>📁 ${esc(kqLabel)} \\ ${esc(f)}<div style="margin-top:4px">${viewBtn(f)}</div></td><td><span class="how no">${noCodeSet.has(f) ? 'không tìm thấy mã hồ sơ trong file' : 'không khớp'}</span></td><td class="note">${noCodeSet.has(f) ? 'File scan/ảnh hoặc không phải thông báo – đổi tên tay theo mã hồ sơ' : 'Kiểm tra lại tên file'}</td></tr>`).join('')}
     </table></div>`;
   $('impFoot').innerHTML = `<button class="btn pri" onclick="closeModal()">Đóng</button>`;
   openModal();
@@ -2646,6 +2722,141 @@ $('dnBox').addEventListener('click', async e => {
   }
   window.open(url, '_blank', 'noopener');
 });
+
+/* =========================================================
+   11c. ✏️ ĐỔI TÊN ẢNH SCAN CT01 / HỢP ĐỒNG (nhận dạng chữ)
+   ========================================================= */
+let ocrWorker = null, RS = null;
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+async function getOcr(onMsg){
+  if(ocrWorker) return ocrWorker;
+  if(!window.Tesseract){
+    for(const src of ['https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js']){
+      try{ await loadScript(src); break; }catch(e){}
+    }
+    if(!window.Tesseract) throw new Error('NOLIB');
+  }
+  ocrWorker = await Tesseract.createWorker('vie', 1, {logger: m => { if(onMsg && m.status) onMsg(m); }});
+  return ocrWorker;
+}
+// thu nhỏ + cắt phần trên của ảnh để nhận dạng nhanh hơn
+async function prepScan(file, part){
+  const bmp = await createImageBitmap(file);
+  const W = Math.min(1800, bmp.width), sc = W / bmp.width, H = Math.round(bmp.height * sc * part);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.25)'; g.drawImage(bmp, 0, 0, bmp.width * sc, bmp.height * sc);
+  bmp.close && bmp.close();
+  return c;
+}
+const cleanName = t => upper(String(t || '').normalize('NFC').replace(/\(.*?\)/g, ' ').replace(/[^A-Za-zÀ-ỹĐđ\s]/g, ' ').replace(/\s+/g, ' ').trim());
+function parseScan(text){
+  const lines = String(text || '').normalize('NFC').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const N = lines.map(l => norm(l));
+  const all = N.join(' ');
+  let loai = /TO KHAI THAY DOI THONG TIN CU TRU|MAU CT ?0?1\b/.test(all) ? 'CT01' : /HOP DONG/.test(all) ? 'HD' : '';
+  let name = '';
+  const after = (l) => { const i = l.search(/[:：]/); return i >= 0 ? l.slice(i + 1) : ''; };
+  if(loai === 'CT01'){
+    const i = N.findIndex(l => /TEN KHAI SINH|CHU DEM VA TEN/.test(l) && !/CHU HO/.test(l));
+    if(i >= 0) name = cleanName(after(lines[i]) || lines[i + 1] || '');
+  } else if(loai === 'HD'){
+    const b = N.findIndex(l => /BEN THUE|BEN B\b/.test(l) && !/CHO THUE/.test(l));
+    if(b >= 0) for(let k = b + 1; k < Math.min(lines.length, b + 4); k++){
+      if(/ONG|BA\)/.test(N[k]) && /[:：]/.test(lines[k])){ name = cleanName(after(lines[k]).split(/;|SINH|Sinh|sinh/)[0]); break; }
+    }
+    if(!name){ const g = N.findIndex(l => /NHAN KHAU\s*[:：]?/.test(l) && /GOM/.test(l)); if(g >= 0) name = cleanName(after(lines[g]).split(',')[0]); }
+  }
+  return {loai, name};
+}
+function knownNames(){
+  const m = new Map();
+  const add = t => { const v = upper(String(t || '').normalize('NFC').trim()); if(v.length > 3) m.set(norm(v), v); };
+  db.records.forEach(r => add(r.ten)); db.dvc.forEach(r => { add(r.ten); memOf(r).forEach(x => add(x.ten)); }); (db.vb || []).forEach(r => add(vbName(r)));
+  return m;
+}
+function lev(a, b){ const d = Array.from({length:a.length + 1}, (_, i) => [i]); for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; }
+function fixName(name, known){
+  if(!name) return {name:'', hint:''};
+  const k = norm(name); if(known.has(k)) return {name: known.get(k), hint:''};
+  let best = null, bd = 99; for(const [kk, v] of known){ if(Math.abs(kk.length - k.length) > 3) continue; const d = lev(kk, k); if(d < bd){ bd = d; best = v; } }
+  return {name, hint: best && bd <= 2 ? best : ''};
+}
+const looksRenamed = base => /^(HĐ\s+)?[A-ZÀ-ỸĐ][A-ZÀ-ỸĐ\s]+(\s\(\d+\))?$/.test(base.normalize('NFC'));
+async function renameScans(){
+  if(!window.showDirectoryPicker) return alert('Trình duyệt này không hỗ trợ chọn thư mục. Hãy dùng Chrome hoặc Edge.');
+  let dh; try{ dh = await showDirectoryPicker({id:'qlhs-scan', mode:'readwrite'}); }catch(e){ if(e.name !== 'AbortError') alert('Không mở được thư mục: ' + e.message); return; }
+  const files = [];
+  for await (const [name, h] of dh.entries()) if(h.kind === 'file' && /\.(jpe?g|png)$/i.test(name)) files.push(name);
+  files.sort((a, b) => a.localeCompare(b, 'vi', {numeric:true}));
+  $('impTitle').textContent = `✏️ Đổi tên – thư mục ${dh.name}`; $('impFoot').innerHTML = `<button class="btn" onclick="RS&&(RS.stop=true);closeModal()">Huỷ</button>`; openModal();
+  if(!files.length){ $('impBody').innerHTML = '<div class="errbox">Thư mục này không có ảnh JPG/PNG nào.</div>'; return; }
+  const todo = files.filter(n => !looksRenamed(n.replace(/\.[^.]+$/, ''))), skipped = files.length - todo.length;
+  RS = {dh, rows:[], stop:false};
+  const say = h => { $('impBody').innerHTML = h; };
+  say(`<p>Tìm thấy <b>${files.length}</b> ảnh${skipped ? ` (bỏ qua ${skipped} ảnh đã đặt tên)` : ''}. Đang tải bộ nhận dạng chữ tiếng Việt…</p><p class="note">Lần đầu cần mạng và mất khoảng 10–30 giây.</p>`);
+  let w; try{ w = await getOcr(m => { if(/load|init/i.test(m.status)) say(`<p>Đang chuẩn bị bộ nhận dạng: ${esc(m.status)} ${m.progress ? Math.round(m.progress * 100) + '%' : ''}</p>`); }); }
+  catch(e){ say(`<div class="errbox">Không tải được bộ nhận dạng chữ. Kiểm tra mạng rồi thử lại.<br><span class="note">${esc(e.message)}</span></div>`); return; }
+  const known = knownNames();
+  for(let i = 0; i < todo.length && !RS.stop; i++){
+    const name = todo[i];
+    say(`<p>Đang nhận dạng <b>${i + 1}/${todo.length}</b>: ${esc(name)}</p><div class="bar" style="height:6px;background:#eee;border-radius:3px"><i style="display:block;height:6px;border-radius:3px;background:var(--pri);width:${Math.round(i / todo.length * 100)}%"></i></div>`);
+    let res = {loai:'', name:''}, why = '';
+    try{
+      const f = await (await dh.getFileHandle(name)).getFile();
+      let t = (await w.recognize(await prepScan(f, 0.45))).data.text; res = parseScan(t);
+      if(!res.loai || !res.name){ t = (await w.recognize(await prepScan(f, 0.75))).data.text; const r2 = parseScan(t); res = {loai: res.loai || r2.loai, name: res.name || r2.name}; }
+      if(!res.loai) why = 'không nhận ra CT01 hay hợp đồng'; else if(!res.name) why = 'không đọc được tên';
+    }catch(e){ why = 'không đọc được ảnh'; }
+    const fx = fixName(res.name, known);
+    RS.rows.push({file:name, loai:res.loai, name:fx.name, hint:fx.hint, why});
+  }
+  if(RS.stop) return;
+  renderRS();
+}
+function rsTarget(r){ const n = cleanName(r.name); if(!n || !r.loai) return ''; return (r.loai === 'HD' ? 'HĐ ' : '') + n; }
+function renderRS(){
+  const ext = f => (f.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+  const okN = RS.rows.filter(r => !r.why).length, bad = RS.rows.length - okN;
+  $('impBody').innerHTML = `<div class="imp-sum"><div><b>${okN}</b><span>ảnh đã nhận dạng</span></div><div><b>${bad}</b><span>cần bạn xem và gõ tên</span></div></div>
+    <p class="note">Kiểm tra cột <b>Tên mới</b>, sửa nếu sai dấu. Dòng màu vàng là ảnh không tự đổi được – bấm 👁 xem ảnh rồi chọn loại và gõ tên.</p>
+    <div class="bp-wrap"><table class="bp-tbl"><tr><th>File</th><th style="width:140px">Loại</th><th>Tên mới</th></tr>
+    ${RS.rows.map((r, i) => `<tr ${r.why ? 'style="background:#fff8dc"' : ''}><td>📁 ${esc(RS.dh.name)} \\ ${esc(r.file)}<div style="margin-top:4px"><button class="btn sm" type="button" data-rsview="${i}">👁 Xem ảnh</button>${r.why ? ` <span class="how no">${esc(r.why)}</span>` : ''}</div></td>
+      <td><select class="inp" data-rsloai="${i}"><option value="">Bỏ qua</option><option value="CT01" ${r.loai==='CT01'?'selected':''}>CT01</option><option value="HD" ${r.loai==='HD'?'selected':''}>Hợp đồng</option></select></td>
+      <td><input class="inp" data-rsname="${i}" value="${esc(r.name)}" placeholder="Gõ họ tên">${r.hint ? `<div class="note" style="margin-top:4px">Gợi ý: <a href="#" data-rshint="${i}">${esc(r.hint)}</a></div>` : ''}<div class="note" data-rsout="${i}">${esc(rsTarget(r) ? '→ ' + rsTarget(r) + ext(r.file) : '')}</div></td></tr>`).join('')}
+    </table></div>`;
+  $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Đóng</button><button class="btn pri" onclick="doRenameScans()">Đổi tên</button>`;
+}
+$('impBody').addEventListener('input', e => {
+  if(!RS) return; const t = e.target, i = t.dataset.rsname ?? t.dataset.rsloai; if(i === undefined) return;
+  if(t.dataset.rsname !== undefined) RS.rows[+i].name = t.value; else RS.rows[+i].loai = t.value;
+  const r = RS.rows[+i], o = document.querySelector(`[data-rsout="${i}"]`); if(o) o.textContent = rsTarget(r) ? '→ ' + rsTarget(r) + (r.file.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase() : '';
+});
+$('impBody').addEventListener('change', e => { if(RS && e.target.dataset.rsloai !== undefined) e.target.dispatchEvent(new Event('input', {bubbles:true})); });
+$('impBody').addEventListener('click', async e => {
+  if(!RS) return;
+  const v = e.target.closest('[data-rsview]'), h = e.target.closest('[data-rshint]');
+  if(v){ try{ const f = await (await RS.dh.getFileHandle(RS.rows[+v.dataset.rsview].file)).getFile(); window.open(URL.createObjectURL(f), '_blank'); }catch(err){ alert('Không mở được ảnh: ' + err.message); } }
+  if(h){ e.preventDefault(); const i = +h.dataset.rshint; RS.rows[i].name = RS.rows[i].hint; const inp = document.querySelector(`[data-rsname="${i}"]`); inp.value = RS.rows[i].hint; inp.dispatchEvent(new Event('input', {bubbles:true})); }
+});
+async function doRenameScans(){
+  const dh = RS.dh, have = new Set(); for await (const k of dh.keys()) have.add(k.toLowerCase());
+  const done = [], fail = [];
+  for(const r of RS.rows){
+    const base = rsTarget(r); if(!base) continue;
+    const ext = (r.file.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase();
+    if((base + ext).toLowerCase() === r.file.toLowerCase()) continue;
+    let target = base + ext, i = 2; while(have.has(target.toLowerCase())) target = `${base} (${i++})${ext}`;
+    try{ const f = await (await dh.getFileHandle(r.file)).getFile(); await writeFile(dh, target, f); await dh.removeEntry(r.file); have.delete(r.file.toLowerCase()); have.add(target.toLowerCase()); done.push(`${r.file} → ${target}`); r.file = target; }
+    catch(err){ fail.push(`${r.file}: ${err.message}`); }
+  }
+  const left = RS.rows.filter(r => !rsTarget(r)).map(r => r.file);
+  $('impBody').innerHTML = `<div class="imp-sum"><div><b>${done.length}</b><span>file đã đổi tên</span></div><div><b>${left.length + fail.length}</b><span>file giữ nguyên</span></div></div>
+    ${left.length ? `<p><b>Chưa đổi tên</b> (bỏ qua hoặc chưa có tên):</p><ul>${left.map(f => `<li>📁 ${esc(dh.name)} \\ ${esc(f)}</li>`).join('')}</ul>` : ''}
+    ${fail.length ? `<div class="errbox">${fail.map(esc).join('<br>')}</div>` : ''}`;
+  $('impFoot').innerHTML = `<button class="btn pri" onclick="closeModal()">Xong</button>`;
+  toast(`Đã đổi tên ${done.length} file trong ${dh.name}`);
+}
 
 /* =========================================================
    12. HOÀN TÁC / LÀM LẠI + THÙNG RÁC (DaXoa)
