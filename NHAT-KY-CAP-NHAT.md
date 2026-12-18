@@ -42,3 +42,11 @@
 - Ô ngày/giờ/số để trống thì chừa khoảng trắng (ngày, giờ ~5 ký tự; số biên bản ~14 ký tự).
 - Họ tên: IN HOA sau dấu “:” hoặc đầu dòng, viết hoa chữ đầu (Nguyễn Văn A) khi nằm giữa câu; danh sách nhân khẩu viết hoa chữ đầu; “Sinh ngày” giữa câu tự thành “sinh ngày”.
 - Toàn ứng dụng: nhập CCCD 12 số tự điền Giới tính theo số thứ 4 (chẵn = Nam, lẻ = Nữ) và danh xưng Ông/Bà; chỉ điền khi ô còn trống, lệch thì cảnh báo.
+
+## Phiên bản 2.2 · 18/12/2026
+- Danh sách người (trường «Danh_sách_…»): 1 người → “ông A.”; từ 2 người → “ông A, bà B, ông C.”. Dấu . , ; ngay sau trường trong mẫu được bỏ để không bị thừa; chữ đầu câu sau tự viết hoa. Nếu sau trường là chữ (danh sách nằm giữa câu) thì không thêm dấu chấm.
+- Thêm nhóm người vi phạm («Số_người_vi_phạm», «Danh_sách_người_vi_phạm») và người nước ngoài («Số_NNN», «Danh_sách_NNN»), mỗi nhóm có bảng nhập riêng. Mẫu chỉ có trường danh sách mà không có trường số thì form tự thêm ô “Số …”.
+- Người nước ngoài: tên giữ IN HOA như hộ chiếu, không tính người đứng tên hồ sơ vào danh sách.
+
+## Phiên bản 2.3 · 18/12/2026
+- Form Văn bản, biểu mẫu: nút “↕ Sắp xếp ô nhập” – kéo thả hoặc ▲ ▼ để đổi thứ tự các ô, lưu riêng cho từng bộ; nút “Về mặc định”. Ô Giờ:phút là 1 dòng; ô Số nhân khẩu / người vi phạm / NNN đi kèm bảng nhập người.

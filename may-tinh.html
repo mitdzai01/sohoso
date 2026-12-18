@@ -81,6 +81,13 @@ select.inp{cursor:pointer}
 .prevreg span{font-size:13px}
 .fwarn{color:var(--red,#c0392b);font-size:12.5px;margin-top:4px;min-height:0}
 .fwarn:empty{display:none}
+.ord-list{display:flex;flex-direction:column;gap:6px}
+.ord-row{display:grid;grid-template-columns:20px 30px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:grab;user-select:none}
+.ord-row.drag{opacity:.4}.ord-row.over{border-color:var(--pri);box-shadow:0 -3px 0 var(--pri) inset}
+.ord-row .no{width:26px;height:26px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-weight:700;display:grid;place-items:center;font-size:13px}
+.ord-row .hd{color:#9a9a9a;font-size:16px;letter-spacing:-2px}
+.ord-row .mv{display:flex;gap:4px}.ord-row .mv button{width:30px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}.ord-row .mv button:disabled{opacity:.3;cursor:default}
+.vb-sortbtn{float:right;margin-top:-2px}
 .nkbox{background:#f6f3ee;border-radius:12px;padding:12px;margin-top:-4px}
 .nkrow{display:grid;grid-template-columns:1fr 90px 150px;gap:8px;margin-top:8px}
 .vb-drop{min-height:96px;margin-bottom:16px}
@@ -365,7 +372,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
     <button class="nav" data-page="set">⚙️ Cài đặt mặc định</button>
     <a class="nav" href="dien-thoai.html" onclick="try{localStorage.setItem('qlhs-mode','phone')}catch(e){}" style="text-decoration:none;font-size:14px;opacity:.85">📱 Giao diện điện thoại</a>
     <div class="undo-row"><button id="btnUndo" onclick="doUndo()" disabled title="Hoàn tác (Ctrl + Z)">↶ Hoàn tác</button><button id="btnRedo" onclick="doRedo()" disabled title="Làm lại (Ctrl + Y)">↷ Làm lại</button></div>
-    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.1 · 18/12/2026</div></div>
+    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.3 · 18/12/2026</div></div>
   </aside>
 
   <main class="main">
@@ -552,7 +559,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 
 <!-- ===================== DRAWER: VĂN BẢN ===================== -->
 <div class="drawer" id="vbDrawer" role="dialog" aria-modal="true" aria-labelledby="vbTitle">
-  <div class="dr-h"><div class="k" id="vbSetK"></div><h2 id="vbTitle">Thêm hồ sơ</h2></div>
+  <div class="dr-h"><button class="btn sm vb-sortbtn" type="button" id="vbSortBtn" onclick="vbSortOpen()">↕ Sắp xếp ô nhập</button><div class="k" id="vbSetK"></div><h2 id="vbTitle">Thêm hồ sơ</h2></div>
   <form class="dr-b" id="vbBody" autocomplete="off" onsubmit="event.preventDefault();saveVbForm()"></form>
   <div class="dr-f"><button class="btn" onclick="closeDrawers()">Huỷ</button><button class="btn" onclick="saveVbForm()">Lưu</button><button class="btn pri" onclick="saveVbForm(true)">Lưu và xuất Word</button></div>
 </div>
@@ -3070,10 +3077,19 @@ const vbSets = () => db.vbSets || (db.vbSets = []);
 const vbRecs = () => db.vb || (db.vb = []);
 const setById = id => vbSets().find(s => s.id === id);
 function setFields(s){ const out = []; for(const m of (s && s.mau) || []) for(const f of m.fields) if(!out.includes(f)) out.push(f); return out; }
+// nhóm nhiều người: «Số_nhân_khẩu»/«Danh_sách_nhân_khẩu», «Số_người_vi_phạm»/«Danh_sách_người_vi_phạm», «Số_NNN»/«Danh_sách_NNN» (người nước ngoài)…
+const CNT_RE = /^SO (NHAN KHAU|NGUOI VI PHAM|NNN|NGUOI NUOC NGOAI)\b/;
+function grpKey(f){ const n = fKey(f), m = n.match(CNT_RE) || n.match(/^DANH SACH (.+)$/); if(!m) return ''; const k = m[1].trim(); return /^(NNN|NGUOI NUOC NGOAI)\b/.test(k) ? 'NNN' : /^NHAN KHAU/.test(k) ? 'NHAN KHAU' : /^NGUOI VI PHAM/.test(k) ? 'NGUOI VI PHAM' : k; }
+const grpMeta = k => k === 'NNN' ? {main:false, up:true, lab:'Người nước ngoài', who:'người nước ngoài'} : k === 'NHAN KHAU' ? {main:true, up:false, lab:'Người cùng cư trú', who:'nhân khẩu'} : k === 'NGUOI VI PHAM' ? {main:true, up:false, lab:'Người vi phạm khác', who:'người vi phạm'} : {main:true, up:false, lab:'Người khác', who:fLabel(k).toLocaleLowerCase('vi')};
+function grpList(o, k, mk){ if(k === 'NHAN KHAU') return o.nk || (mk ? (o.nk = []) : []); const g = o.grp || (mk ? (o.grp = {}) : {}); return g[k] || (mk ? (g[k] = []) : []); }
+function grpKeys(s){ const out = []; for(const f of setFields(s)){ const t = fType(f); if(t === 'nk' || t === 'dsnk'){ const k = grpKey(f); if(k && !out.includes(k)) out.push(k); } } return out; }
+const grpCountF = (s, k) => setFields(s).find(f => fType(f) === 'nk' && grpKey(f) === k);
+function grpN(k){ const m = grpMeta(k), L = grpList(VF, k), cf = grpCountF(setById(VF.bo), k), v = cf ? +VF.v[cf] : +((VF._cnt || {})[k]) || 0;
+  return v > 0 ? v : (m.main ? 1 + L.filter(x => x && x.ten).length : Math.max(1, L.filter(x => x && x.ten).length)); }
 function fType(f){
   const n = fKey(f);
-  if(/^SO NHAN KHAU/.test(n)) return 'nk';
-  if(/^DANH SACH NHAN KHAU/.test(n)) return 'dsnk';
+  if(CNT_RE.test(n)) return 'nk';
+  if(/^DANH SACH\b/.test(n)) return 'dsnk';
   if(/^DANH XUNG/.test(n)) return 'dx';
   if(/GIOI TINH/.test(n)) return 'gt';
   if(/^NGAY\b/.test(n)) return 'date';
@@ -3111,7 +3127,7 @@ const isLong = f => /^(NOI|DIA)|DIA CHI|DIA DIEM|NOI O|DKTT|THUONG TRU|NOI DUNG|
 const PERSON_ORDER = ['HO VA TEN','HO TEN','GIOI TINH','DANH XUNG','NGAY SINH','NAM SINH','CCCD','CMND','DINH DANH','NGAY CAP','NOI CAP','DAN TOC','TON GIAO','QUOC TICH','NGHE NGHIEP','NOI DKTT','THUONG TRU','HKTT','NOI O'];
 function fGroup(f){
   const n = fKey(f);
-  if(/^SO NHAN KHAU/.test(n)) return [0, 0.5];
+  if(fType(f) === 'nk') return [0, 0.5];
   const pi = PERSON_ORDER.findIndex(k => n.includes(k));
   if(pi >= 0 && !/XAY RA|VU VIEC/.test(n)) return [0, pi];
   if(isSoField(f)) return [1, 0];
@@ -3202,6 +3218,31 @@ async function unzipAll(buf){
   return out;
 }
 const isDocPart = n => /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(n);
+const LIST_END = '\u2063';
+function fixListEnd(xml){
+  // Sau danh sách: nếu mẫu có dấu . , ; ngay sau trường, hoặc trường nằm cuối đoạn → kết thúc bằng dấu chấm (bỏ dấu thừa, viết hoa chữ đầu câu sau).
+  // Nếu ngay sau trường là chữ (danh sách nằm giữa câu) → không thêm dấu chấm.
+  let i;
+  while((i = xml.indexOf(LIST_END)) >= 0){
+    let pre = xml.slice(0, i), post = xml.slice(i + 1), j = 0, punct = false, end = false;
+    while(j < post.length){
+      if(post[j] === '<'){ const e = post.indexOf('>', j), tag = post.slice(j, e + 1); if(/^<\/w:p>|^<w:p[\s>]|^<w:br\b|^<w:tab\b|^<w:cr\b/.test(tag)){ end = true; break; } j = e + 1; continue; }
+      const c = post[j];
+      if(c === ' ' || c === '\u00a0'){ post = post.slice(0, j) + post.slice(j + 1); continue; }
+      if(!punct && '.,;'.includes(c)){ post = post.slice(0, j) + post.slice(j + 1); punct = true; continue; }
+      break;
+    }
+    if(j >= post.length) end = true;
+    if(punct || end){
+      if(end) pre = pre.replace(/\. $/, '.');
+      else if(/\p{Ll}/u.test(post[j])) post = post.slice(0, j) + post[j].toLocaleUpperCase('vi') + post.slice(j + 1);
+    } else {
+      pre = pre.replace(/\. $/, ' ');   // giữa câu: bỏ dấu chấm, giữ 1 khoảng trắng
+    }
+    xml = pre + post;
+  }
+  return xml;
+}
 function runXml(rpr, val){
   const lines = String(val).split(/\r?\n/);
   return `<w:r>${rpr}${lines.map((l, i) => (i ? '<w:br/>' : '') + `<w:t xml:space="preserve">${escXml(l)}</w:t>`).join('')}</w:r>`;
@@ -3264,17 +3305,18 @@ function vbValueFn(s, r){
   const keepUpper = p => { const t = p.replace(/ +$/, ''); return !t.trim() || /[:\t]$/.test(t) || /^\s*(\(?[a-zA-ZđĐ0-9]{1,3}[).]|[-–•+*])$/.test(t); };
   const isStart = p => { if(/\t\s*$/.test(p)) return true; p = p.replace(/\s+$/, ''); return !p.trim() || /[.!?]$/.test(p) || /^\s*(\(?[a-zA-ZđĐ0-9]{1,3}[).]|[-–•+*])$/.test(p); };
   const low = t => String(t || '').toLocaleLowerCase('vi');
-  const members = (r.nk || []).filter(x => cleanTxt(x.ten).trim());
+  const mem = k => grpList(r, k).filter(x => x && cleanTxt(x.ten).trim());
   return (name, sw, prefix) => {
     let v = vals[name] == null ? vals[name] : cleanTxt(vals[name]);
     const ft = fType(name);
-    if(ft === 'nk') return String(Math.max(+v || 0, 1 + members.length)).padStart(2, '0');
+    if(ft === 'nk'){ const k = grpKey(name), m = grpMeta(k), n = mem(k).length + (m.main ? 1 : 0); return String(Math.max(+v || 0, n)).padStart(2, '0'); }
     if(ft === 'dsnk'){
-      const dxF = findF(s, /^DANH XUNG/);
-      const main = [low(vals[dxF] || dxFromGt(vals[gtF])), cleanTxt(vals[nameField(s)] || '').trim()].filter(Boolean).join(' ');
-      const mainT = [low(vals[dxF] || dxFromGt(vals[gtF])), titleVi(cleanTxt(vals[nameField(s)] || '').trim())].filter(Boolean).join(' ');
-      let t = [mainT, ...members.map(x => [low(dxFromGt(x.gt)), titleVi(cleanTxt(x.ten).trim())].filter(Boolean).join(' '))].filter(Boolean).join(', ');
-      return isStart(prefix()) ? t.replace(/^\S/, c => upper(c)) : t;
+      const k = grpKey(name), gm = grpMeta(k), dxF = findF(s, /^DANH XUNG/), nmT = t => gm.up ? upper(t) : titleVi(t);
+      const mainT = gm.main ? [low(vals[dxF] || dxFromGt(vals[gtF])), nmT(cleanTxt(vals[nameField(s)] || '').trim())].filter(Boolean).join(' ') : '';
+      let t = [mainT, ...mem(k).map(x => [low(dxFromGt(x.gt)), nmT(cleanTxt(x.ten).trim())].filter(Boolean).join(' '))].filter(Boolean).join(', ');
+      if(!t) return '';
+      t = (isStart(prefix()) ? t.replace(/^\S/, c => upper(c)) : t).replace(/[\s.,;]+$/, '');
+      return t + '. ' + LIST_END;   // luôn kết thúc bằng dấu chấm; dấu thừa ngay sau trường trong mẫu sẽ được bỏ
     }
     if(ft === 'dx'){
       let d = String(v || dxFromGt(vals[gtF]) || '').trim(); if(!d) return '';
@@ -3462,7 +3504,7 @@ async function vbBuild(s, m, r){
   const buf = await (await fh.getFile()).arrayBuffer();
   const ents = await unzipAll(buf), enc = new TextEncoder(), dec = new TextDecoder(), fn = vbValueFn(s, r); let sect = '';
   for(const e of ents){
-    if(isDocPart(e.name)){ let x = toA4(lowerSinhNgay(fillFields(dec.decode(e.data), fn))); if(e.name === 'word/document.xml') sect = lastSect(x); e.data = enc.encode(x); }
+    if(isDocPart(e.name)){ let x = toA4(fixListEnd(lowerSinhNgay(fillFields(dec.decode(e.data), fn)))); if(e.name === 'word/document.xml') sect = lastSect(x); e.data = enc.encode(x); }
     else if(e.name === 'word/settings.xml') e.data = enc.encode(dec.decode(e.data).replace(/<w:mailMerge>[\s\S]*?<\/w:mailMerge>/, ''));
     else if(e.name === 'word/_rels/settings.xml.rels') e.data = enc.encode(dec.decode(e.data).replace(/<Relationship\b[^>]*mailMerge[^>]*\/>/gi, ''));
   }
@@ -3669,10 +3711,10 @@ function openVbForm(id){
   const sets = vbSets();
   if(!sets.length){ toast('Hãy tạo bộ văn bản trước'); return openSetEditor(); }
   vbEditing = id || null;
-  if(id){ const r = vbRecs().find(x => x.id === id); VF = {bo:r.bo, ngay:r.ngay, v:Object.assign({}, r.v), nk:(r.nk || []).map(x => Object.assign({}, x)), xuat:r.xuat, t:r.t}; }
+  if(id){ const r = vbRecs().find(x => x.id === id); VF = {bo:r.bo, ngay:r.ngay, v:Object.assign({}, r.v), nk:(r.nk || []).map(x => Object.assign({}, x)), grp:Object.fromEntries(Object.entries(r.grp || {}).map(([k, L]) => [k, L.map(x => Object.assign({}, x))])), xuat:r.xuat, t:r.t}; }
   else {
     const bo = vbFilt && setById(vbFilt) ? vbFilt : sets[0].id;
-    VF = {bo, ngay:todayISO(), v:{}, nk:[]};
+    VF = {bo, ngay:todayISO(), v:{}, nk:[], grp:{}};
     setFields(setById(bo)).forEach(f => { if(fType(f) === 'date' && /LAP/.test(fKey(f))) VF.v[f] = todayISO(); });
   }
   VF._dxAuto = !VF.v[findF(setById(VF.bo), /^DANH XUNG/)];
@@ -3686,8 +3728,47 @@ function vbSuggest(f){
   for(const r of vbRecs()){ const t = String((r.v || {})[f] || '').trim(), k = norm(t); if(t && !seen.has(k)){ seen.add(k); out.push(t); if(out.length > 200) break; } }
   return out;
 }
+function grpBox(k){
+  const m = grpMeta(k), n = grpN(k), rows = m.main ? n - 1 : n, L = grpList(VF, k, true); if(rows < 1) return '';
+  return `<div class="full nkbox"><div class="lbl">${esc(m.lab)} (${rows})</div>${Array.from({length:rows}, (_, j) => { const x = L[j] || {};
+    return `<div class="nkrow"><input class="inp" data-nkg="${esc(k)}" data-nkf="ten" data-nki="${j}" placeholder="Họ và tên ${m.main ? 'người thứ ' + (j + 2) : esc(m.who) + ' thứ ' + (j + 1)}" value="${esc(x.ten || '')}" autocomplete="off"${m.up ? ' style="text-transform:uppercase"' : ''}><select class="inp" data-nkg="${esc(k)}" data-nkf="gt" data-nki="${j}">${['','Nam','Nữ'].map(o => `<option ${o===(x.gt||'')?'selected':''}>${o}</option>`).join('')}</select><input class="inp" type="date" data-nkg="${esc(k)}" data-nkf="ns" data-nki="${j}" value="${esc(x.ns || '')}" title="Ngày sinh"></div>`; }).join('')}</div>`;
+}
+// ---- sắp xếp ô nhập theo ý người dùng (lưu riêng cho từng bộ) ----
+function vbSortOpen(){ vbReadInputs(); VF._sort = formFields(setById(VF.bo)).map(x => x.f); renderVbForm(); }
+function vbSortRender(){
+  const L = VF._sort, s = setById(VF.bo), gk = f => fType(f) === 'nk' ? ' <span class="note">+ bảng nhập người</span>' : '';
+  $('vbBody').innerHTML = `<p class="note" style="margin:0 0 12px">Kéo thả từng dòng (hoặc bấm ▲ ▼) để đổi thứ tự các ô trong form của bộ “${esc(s ? s.ten : '')}”. Áp dụng cho mọi hồ sơ của bộ này.</p>
+    <div class="ord-list" id="vbOrdList">${L.map((f, i) => `<div class="ord-row" draggable="true" data-oi="${i}"><span class="hd">⋮⋮</span><span class="no">${i + 1}</span><span>${esc(pairLabel(s, f))}${gk(f)}</span><span class="mv"><button type="button" data-ou="${i}" ${i ? '' : 'disabled'} title="Lên">▲</button><button type="button" data-od="${i}" ${i < L.length - 1 ? '' : 'disabled'} title="Xuống">▼</button></span></div>`).join('')}</div>
+    <div class="row" style="margin-top:16px;gap:8px;display:flex;flex-wrap:wrap"><button class="btn pri" type="button" onclick="vbSortSave()">Lưu thứ tự</button><button class="btn" type="button" onclick="vbSortCancel()">Quay lại form</button><button class="btn" type="button" onclick="vbSortDefault()" style="margin-left:auto">Về mặc định</button></div>`;
+}
+function pairLabel(s, f){ const p = timePairs(s).find(x => x.h === f); return p ? fLabel(f).replace(/^Giờ/i, 'Giờ:phút') : fLabel(f); }
+function vbSortMove(i, j){ const L = VF._sort; if(j < 0 || j >= L.length || i === j) return; const [x] = L.splice(i, 1); L.splice(j, 0, x); vbSortRender(); }
+function vbSortCancel(){ delete VF._sort; renderVbForm(); }
+function vbSortSave(){
+  const s = setById(VF.bo); if(!s) return vbSortCancel();
+  const pairs = timePairs(s), order = [];
+  for(const f of VF._sort){ order.push(fKey(f)); const p = pairs.find(x => x.h === f); if(p) order.push(fKey(p.m)); }
+  for(const f of setFields(s)) if(!order.includes(fKey(f))) order.push(fKey(f));
+  s.order = order; saveData(); delete VF._sort; renderVbForm(); toast('Đã lưu thứ tự ô nhập');
+}
+function vbSortDefault(){
+  const s = setById(VF.bo); if(!s) return;
+  if(!confirm('Trả thứ tự ô nhập của bộ này về mặc định (tự động)?')) return;
+  s.order = null; saveData(); VF._sort = formFields(s).map(x => x.f); vbSortRender(); toast('Đã về thứ tự mặc định');
+}
+$('vbBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-ou],[data-od]'); if(!b || !VF || !VF._sort) return;
+  const i = +(b.dataset.ou ?? b.dataset.od); vbSortMove(i, b.dataset.ou !== undefined ? i - 1 : i + 1);
+});
+let vbDragI = -1;
+$('vbBody').addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('.ord-row'); if(!r) return; vbDragI = +r.dataset.oi; r.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', ''); }catch(_){} });
+$('vbBody').addEventListener('dragover', e => { const r = e.target.closest && e.target.closest('.ord-row'); if(!r || vbDragI < 0) return; e.preventDefault(); document.querySelectorAll('.ord-row.over').forEach(x => x !== r && x.classList.remove('over')); r.classList.add('over'); });
+$('vbBody').addEventListener('drop', e => { const r = e.target.closest && e.target.closest('.ord-row'); if(!r || vbDragI < 0) return; e.preventDefault(); const j = +r.dataset.oi, i = vbDragI; vbDragI = -1; vbSortMove(i, j); });
+$('vbBody').addEventListener('dragend', () => { vbDragI = -1; document.querySelectorAll('.ord-row').forEach(x => x.classList.remove('drag', 'over')); });
 function renderVbForm(){
   const s = setById(VF.bo), fs = setFields(s), nf = nameField(s), sets = vbSets();
+  if(VF._sort){ $('vbTitle').textContent = 'Sắp xếp ô nhập'; $('vbSortBtn').hidden = true; document.querySelectorAll('#vbDrawer .dr-f .btn:not(:first-child)').forEach(b => b.disabled = true); return vbSortRender(); }
+  $('vbSortBtn').hidden = false; document.querySelectorAll('#vbDrawer .dr-f .btn').forEach(b => b.disabled = false);
   $('vbTitle').textContent = vbEditing ? 'Sửa hồ sơ' : 'Thêm hồ sơ';
   $('vbSetK').textContent = s ? `${s.ten} · ${s.mau.length} mẫu: ${s.mau.map(m => m.ten).join(', ')}` : '';
   const st = VF._drop || {};
@@ -3697,9 +3778,7 @@ function renderVbForm(){
     const v = VF.v[f] ?? '', t = fType(f), lab = `<label class="lbl">${esc(fLabel(f))}${f === nf ? ' *' : ''}</label>`;
     if(pair){ const i = pairs.findIndex(q => q.h === pair.h), val = pairVal(pair), w = timeWarn(val);
       return `<div>${lab}<input class="inp" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm (24 giờ)" autocomplete="off" data-vt="${i}" value="${esc(val)}"><div class="fwarn" data-tw="${i}">${w ? '⚠ ' + esc(w) : ''}</div></div>`; }
-    if(t === 'nk'){ const n = Math.max(1, +v || 1 + VF.nk.length);
-      return `<div>${lab}<input class="inp" type="number" min="1" max="30" data-vnk="1" value="${n}"></div><div></div>${n > 1 ? `<div class="full nkbox"><div class="lbl">Người cùng cư trú (${n - 1})</div>${
-        Array.from({length:n - 1}, (_, j) => { const m = VF.nk[j] || {}; return `<div class="nkrow"><input class="inp" data-nkf="ten" data-nki="${j}" placeholder="Họ và tên người thứ ${j + 2}" value="${esc(m.ten || '')}" autocomplete="off"><select class="inp" data-nkf="gt" data-nki="${j}">${['','Nam','Nữ'].map(o => `<option ${o===(m.gt||'')?'selected':''}>${o}</option>`).join('')}</select><input class="inp" type="date" data-nkf="ns" data-nki="${j}" value="${esc(m.ns || '')}" title="Ngày sinh"></div>`; }).join('')}</div>` : ''}`; }
+    if(t === 'nk') return `<div>${lab}<input class="inp" type="number" min="1" max="30" data-vnk="${esc(grpKey(f))}" value="${grpN(grpKey(f))}"></div><div></div>` + grpBox(grpKey(f));
     const cls = isLong(f) || (t === 'date' && /LAP/.test(fKey(f))) ? 'full' : '';
     if(t === 'date' && /LAP/.test(fKey(f))){ const w = dateWarn(v);
       return `<div class="${cls}">${lab}<input class="inp" type="date" data-vf="${esc(f)}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '')}"><div class="fwarn" data-dw="${esc(f)}">${w ? '⚠ ' + esc(w) : ''}</div></div>`; }
@@ -3713,13 +3792,13 @@ function renderVbForm(){
   $('vbBody').innerHTML = `
     ${!vbEditing && sets.length > 1 ? `<label class="lbl">Bộ văn bản</label><select class="inp" id="vbBo" style="margin-bottom:16px">${sets.map(x => `<option value="${x.id}" ${x.id===VF.bo?'selected':''}>${esc(x.ten)}</option>`).join('')}</select>` : ''}
     ${hasQR ? `<div class="drop vb-drop ${st.cls||''}" id="vbDrop" tabindex="0" role="button"><div class="ic">🪪</div><b>Đọc QR trên CCCD</b><span>${esc(st.msg || 'Kéo ảnh mặt trước vào đây, bấm để chọn ảnh, hoặc Ctrl+V')}</span></div>` : ''}
-    <div class="grid">${formFields(s).map((x, k, arr) => (x.g && (k === 0 || !arr[k-1].g || arr[k-1].g[0] !== x.g[0]) ? `<div class="sec-t">${F_GROUPS[x.g[0]]}</div>` : '') + inp(x.f, x.pair)).join('')}</div>
+    <div class="grid">${formFields(s).map((x, k, arr) => (x.g && (k === 0 || !arr[k-1].g || arr[k-1].g[0] !== x.g[0]) ? `<div class="sec-t">${F_GROUPS[x.g[0]]}</div>` : '') + inp(x.f, x.pair)).join('')}${grpKeys(s).filter(k => !grpCountF(s, k)).map(k => `<div><label class="lbl">Số ${esc(grpMeta(k).who)}</label><input class="inp" type="number" min="1" max="30" data-vnk="${esc(k)}" value="${grpN(k)}"></div><div></div>` + grpBox(k)).join('')}</div>
     ${fs.filter(f => fType(f) === 'text' && !isSoField(f)).map(f => `<datalist id="dlv_${fs.indexOf(f)}">${vbSuggest(f).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`).join('')}
     <button type="submit" hidden></button>`;
 }
 function vbReadInputs(){
   document.querySelectorAll('#vbBody [data-vf]').forEach(el => { VF.v[el.dataset.vf] = cleanTxt(el.value).trim(); });
-  document.querySelectorAll('#vbBody [data-nkf]').forEach(el => { const j = +el.dataset.nki; (VF.nk[j] = VF.nk[j] || {})[el.dataset.nkf] = cleanTxt(el.value).trim(); });
+  document.querySelectorAll('#vbBody [data-nkf]').forEach(el => { const L = grpList(VF, el.dataset.nkg || 'NHAN KHAU', true), j = +el.dataset.nki; (L[j] = L[j] || {})[el.dataset.nkf] = cleanTxt(el.value).trim(); });
 }
 // ---- giờ:phút gộp + tự tính giờ ----
 function vbPairs(){ const s = setById(VF.bo); return formFields(s).filter(x => x.pair).map(x => x.pair); }
@@ -3776,8 +3855,10 @@ $('vbBody').addEventListener('focusout', e => {
 $('vbBody').addEventListener('change', e => {
   const t = e.target;
   if(t.dataset.vt !== undefined) return;
-  else if(t.dataset.vnk){ vbReadInputs(); const n = Math.max(1, Math.min(30, +t.value || 1)); VF.v[findF(setById(VF.bo), /^SO NHAN KHAU/)] = String(n); VF.nk.length = Math.min(VF.nk.length, n - 1); renderVbForm();
-    const first = document.querySelector('#vbBody [data-nkf="ten"][data-nki="' + Math.max(0, VF.nk.filter(x => x && x.ten).length) + '"]'); if(first) first.focus(); }
+  else if(t.dataset.vnk){ vbReadInputs(); const k = t.dataset.vnk, m = grpMeta(k), n = Math.max(1, Math.min(30, +t.value || 1)), cf = grpCountF(setById(VF.bo), k), L = grpList(VF, k, true);
+    if(cf) VF.v[cf] = String(n); else VF._cnt = Object.assign(VF._cnt || {}, {[k]:n});
+    L.length = Math.min(L.length, m.main ? n - 1 : n); renderVbForm();
+    const first = document.querySelector(`#vbBody [data-nkg="${CSS.escape(k)}"][data-nkf="ten"][data-nki="${Math.max(0, L.filter(x => x && x.ten).length)}"]`); if(first) first.focus(); }
   else if(t.dataset.dw !== undefined || (t.dataset.vf && fType(t.dataset.vf) === 'date')) setTimeout(vbShowWarns);
 });
 $('vbBody').addEventListener('change', e => {
@@ -3832,10 +3913,12 @@ function saveVbForm(andExport){
   const warns = vbWarnings();
   if(warns.length && !confirm(`Lưu ý:\n• ${warns.join('\n• ')}\n\nVẫn lưu hồ sơ?`)) return;
   const keep = new Set(setFields(s)), v = {}; for(const [k, x] of Object.entries(VF.v)) if(keep.has(k) && cleanTxt(x).trim() !== '') v[k] = cleanTxt(x).trim();
-  const nkF = findF(s, /^SO NHAN KHAU/), nk = nkF ? (VF.nk || []).slice(0, Math.max(0, (+v[nkF] || 1) - 1)).filter(x => x && x.ten) : [];
+  let nk = [], grp = {};
+  for(const k of grpKeys(s)){ const m = grpMeta(k), n = grpN(k), L = grpList(VF, k).slice(0, Math.max(0, m.main ? n - 1 : n)).filter(x => x && x.ten).map(x => m.up ? Object.assign({}, x, {ten:upper(x.ten)}) : x);
+    if(k === 'NHAN KHAU') nk = L; else if(L.length) grp[k] = L; }
   let r;
-  if(vbEditing){ r = vbRecs().find(x => x.id === vbEditing); Object.assign(r, {bo:VF.bo, v, nk}); }
-  else { r = {id:uid(), bo:VF.bo, ngay:todayISO(), t:new Date().toISOString(), v, nk}; vbRecs().unshift(r); }
+  if(vbEditing){ r = vbRecs().find(x => x.id === vbEditing); Object.assign(r, {bo:VF.bo, v, nk, grp}); }
+  else { r = {id:uid(), bo:VF.bo, ngay:todayISO(), t:new Date().toISOString(), v, nk, grp}; vbRecs().unshift(r); }
   saveData(); closeDrawers(); renderVb();
   toast(vbEditing ? 'Đã lưu thay đổi' : `Đã thêm hồ sơ ${v[nf]}`);
   if(andExport) vbExportDialog([r.id]);
