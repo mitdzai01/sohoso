@@ -50,3 +50,6 @@
 
 ## Phiên bản 2.3 · 18/12/2026
 - Form Văn bản, biểu mẫu: nút “↕ Sắp xếp ô nhập” – kéo thả hoặc ▲ ▼ để đổi thứ tự các ô, lưu riêng cho từng bộ; nút “Về mặc định”. Ô Giờ:phút là 1 dòng; ô Số nhân khẩu / người vi phạm / NNN đi kèm bảng nhập người.
+
+## Phiên bản 2.4 · 18/12/2026
+- Xuất văn bản trở lại cách cũ: mỗi người 1 thư mục “Họ tên + ngày xuất”, mỗi mẫu 1 file “Tên mẫu + Họ tên.docx” (bỏ file gộp). Vẫn giữ khổ A4.

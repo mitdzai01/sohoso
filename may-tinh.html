@@ -372,7 +372,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
     <button class="nav" data-page="set">⚙️ Cài đặt mặc định</button>
     <a class="nav" href="dien-thoai.html" onclick="try{localStorage.setItem('qlhs-mode','phone')}catch(e){}" style="text-decoration:none;font-size:14px;opacity:.85">📱 Giao diện điện thoại</a>
     <div class="undo-row"><button id="btnUndo" onclick="doUndo()" disabled title="Hoàn tác (Ctrl + Z)">↶ Hoàn tác</button><button id="btnRedo" onclick="doRedo()" disabled title="Làm lại (Ctrl + Y)">↷ Làm lại</button></div>
-    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.3 · 18/12/2026</div></div>
+    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.4 · 18/12/2026</div></div>
   </aside>
 
   <main class="main">
@@ -3597,7 +3597,7 @@ function renderSetEditor(){
   $('impBody').innerHTML = `
     <label class="lbl">Tên bộ</label><input class="inp" id="sdTen" value="${esc(SD.ten)}" placeholder="VD: Xử phạt tạm trú" autocomplete="off">
     <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px"><b>File Word mẫu (${SD.mau.length})</b><button class="btn sm pri" type="button" onclick="$('vbTplIn').value='';$('vbTplIn').click()">＋ Tải mẫu Word (.docx)</button></div>
-    ${SD.mau.length > 1 ? '<p class="note" style="margin:-2px 0 8px">Số thứ tự = thứ tự các văn bản trong file Word gộp khi xuất. Dùng ▲ ▼ để đổi.</p>' : ''}
+    ${SD.mau.length > 1 ? '<p class="note" style="margin:-2px 0 8px">Dùng ▲ ▼ để đổi thứ tự các mẫu trong bộ.</p>' : ''}
     ${SD.mau.length ? SD.mau.map((m, i) => `<div class="tpl ${SD.bufs[m.id] ? 'new' : ''}">
         <span class="no">${i + 1}</span>
         <input class="inp" data-mten="${i}" value="${esc(m.ten)}" title="Tên mẫu" style="height:36px">
@@ -3977,7 +3977,7 @@ function vbExportDialog(ids){
   vbOutIds = rs.map(r => r.id);
   $('impTitle').textContent = rs.length === 1 ? `Xuất Word: ${vbName(rs[0])}` : `Xuất Word cho ${rs.length} hồ sơ`;
   $('impBody').innerHTML = sets.map(s => `<b>${esc(s.ten)}</b><div class="ckl">${s.mau.map(m => `<label><input type="checkbox" class="chk" data-outm="${s.id}|${m.id}" checked> ${esc(m.ten)}</label>`).join('')}</div>`).join('')
-    + `<p class="note">Mỗi người <b>1 file Word</b> “Họ tên + ngày xuất” trong ${esc(folderName('vbout'))}: các văn bản xếp theo số thứ tự của bộ, mỗi văn bản bắt đầu trang mới, khổ A4.</p>`;
+    + `<p class="note">Mỗi người một thư mục “Họ tên + ngày xuất” trong ${esc(folderName('vbout'))}, mỗi văn bản một file “Tên mẫu + Họ tên”, khổ A4.</p>`;
   $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn pri" onclick="vbDoExport()">Xuất ${rs.length > 1 ? rs.length + ' hồ sơ' : ''}</button>`;
   openModal();
 }
@@ -3990,17 +3990,14 @@ async function vbDoExport(){
   for(const id of vbOutIds){
     const r = vbRecs().find(x => x.id === id), s = r && setById(r.bo); if(!s) continue;
     const ms = s.mau.filter(m => pick.has(`${s.id}|${m.id}`)); if(!ms.length) continue;
-    const nm = vbName(r) || 'Chua co ten', base = safeName(`${nm} ${day}`) || day;
-    const parts = [], names = [];
+    const nm = vbName(r) || 'Chua co ten', base = cleanDirName(`${nm} ${day}`) || day;
+    let dn = base, i = 2; while(true){ try{ await root.getDirectoryHandle(dn); dn = `${base} (${i++})`; }catch(e){ break; } }
+    const out = await root.getDirectoryHandle(dn, {create:true}); let n = 0;
     for(const m of ms){
-      try{ const b = await vbBuild(s, m, r); parts.push({blob:b, ents:b.ents}); names.push(m.ten); }
+      try{ await writeFile(out, `${safeName(`${m.ten} ${nm}`)}.docx`, await vbBuild(s, m, r)); n++; }
       catch(err){ errs.push(`${m.ten} – ${nm}: ${err.name === 'NotFoundError' ? 'không tìm thấy file mẫu ' + m.file : err.message}`); }
     }
-    if(!parts.length) continue;
-    let fn = base + '.docx', i = 2; while(true){ try{ await root.getFileHandle(fn); fn = `${base} (${i++}).docx`; }catch(e){ break; } }
-    try{ await writeFile(root, fn, parts.length === 1 ? parts[0].blob : mergeDocs(parts.map(x => x.ents))); }
-    catch(err){ errs.push(`${nm}: ${err.message}`); continue; }
-    r.xuat = new Date().toISOString(); done.push(`${fn} – ${names.map((t, k) => `${k + 1}. ${t}`).join(', ')}`);
+    if(n){ r.xuat = new Date().toISOString(); done.push(`${dn} (${n} file)`); }
   }
   if(done.length){ saveData(); renderVb(); }
   const where = cfg.folders.vbout && cfg.folders.vbout.custom ? cfg.folders.vbout.label : `${dir.name}\\${folderName('vbout')}`;
