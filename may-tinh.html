@@ -56,8 +56,10 @@ select.inp{cursor:pointer}
 .st .st-ed:hover{background:var(--line-2,#f1ede6);color:var(--text)}
 .st-add{border-style:dashed;color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:600;min-height:92px}
 .st-add:hover{border-color:var(--pri)}
-.tpl{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
-.tpl .sub{grid-column:1/-1;margin-top:-2px}
+.tpl{display:grid;grid-template-columns:30px 1fr auto auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
+.tpl .sub{grid-column:2/-1;margin-top:-2px}
+.tpl .no{width:26px;height:26px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-weight:700;display:grid;place-items:center;font-size:13px}
+.tpl .mv{display:flex;flex-direction:column;gap:2px}.tpl .mv button{width:26px;height:16px;border:1px solid var(--line);background:#fff;border-radius:5px;font-size:9px;line-height:1;cursor:pointer;padding:0}.tpl .mv button:disabled{opacity:.3}
 .tpl.new{border-color:#a9cbc7;background:var(--pri-soft)}
 .cn-houses{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;margin:6px 0 2px 14px;padding-left:10px;border-left:2px solid var(--line)}
 .cn-row .cn-house{display:grid;grid-template-columns:20px 1fr 30px;gap:2px 8px;align-items:center}
@@ -363,7 +365,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
     <button class="nav" data-page="set">⚙️ Cài đặt mặc định</button>
     <a class="nav" href="dien-thoai.html" onclick="try{localStorage.setItem('qlhs-mode','phone')}catch(e){}" style="text-decoration:none;font-size:14px;opacity:.85">📱 Giao diện điện thoại</a>
     <div class="undo-row"><button id="btnUndo" onclick="doUndo()" disabled title="Hoàn tác (Ctrl + Z)">↶ Hoàn tác</button><button id="btnRedo" onclick="doRedo()" disabled title="Làm lại (Ctrl + Y)">↷ Làm lại</button></div>
-    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.0 · 17/12/2026</div></div>
+    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.1 · 18/12/2026</div></div>
   </aside>
 
   <main class="main">
@@ -2030,12 +2032,14 @@ $('dvcBody').addEventListener('input', e => {
   const el = e.target;
   if(el.id === 'cnQ'){ $('cnChips').innerHTML = cnChipsHTML(el.value); return; }
   if(el.id === 'regQ'){ $('regList').innerHTML = prevRegHTML(el.value); return; }
-  if(el.dataset.m !== undefined){ const i = +el.dataset.m; F.nguoiCungO[i] = F.nguoiCungO[i] || {}; F.nguoiCungO[i][el.dataset.mf] = el.value; return; }
+  if(el.dataset.m !== undefined){ const i = +el.dataset.m; F.nguoiCungO[i] = F.nguoiCungO[i] || {}; F.nguoiCungO[i][el.dataset.mf] = el.value;
+    if(el.dataset.mf === 'cccd') autoGender(F.nguoiCungO[i], 'gioiTinh', el.value, document.querySelector(`[data-m="${i}"][data-mf="gioiTinh"]`));
+    return; }
   const k = el.dataset.k; if(!k) return;
   F[k] = el.value;
   if(k === 'ten' && F._chuHoAuto) F.chuHo = '';
   if(k === 'chuHo') F._chuHoAuto = !el.value;
-  if(k === 'cccd') fillDigits('dgCccd', el.value);
+  if(k === 'cccd'){ fillDigits('dgCccd', el.value); autoGender(F, 'gioiTinh', el.value, document.querySelector('[data-k="gioiTinh"]')); }
   if(k === 'cccdChuHo') fillDigits('dgCCH', el.value);
   if(k === 'capNgay' && el.value){ F.noiCap = noiCapFor(el.value); const n = document.querySelector('[data-k="noiCap"]'); if(n) n.value = F.noiCap; }
   if(k === 'benA_capNgay' && el.value){ F.benA_noiCap = noiCapFor(el.value); const n = document.querySelector('[data-k="benA_noiCap"]'); if(n) n.value = F.benA_noiCap; }
@@ -2045,6 +2049,13 @@ $('dvcBody').addEventListener('input', e => {
   if(fStep === 2) updateStep3();
 });
 let dvcAskedFor = '';
+// chữ số thứ 4 của CCCD 12 số: chẵn = Nam, lẻ = Nữ
+const gtFromCccd = c => { const d = String(c || '').replace(/\D/g, ''); return d.length === 12 ? (+d[3] % 2 ? 'Nữ' : 'Nam') : ''; };
+function autoGender(obj, key, cccd, selEl){
+  const g = gtFromCccd(cccd); if(!g) return;
+  if(!obj[key]){ obj[key] = g; if(selEl) selEl.value = g; toast(`Giới tính tự điền theo CCCD: ${g}`); }
+  else if(obj[key] !== g) toast(`⚠ CCCD cho thấy ${g}, đang chọn ${obj[key]} – kiểm tra lại`, 5000);
+}
 const kvEntry = ten => cfg.khuVuc.find(k => norm(k.ten) === norm(ten));
 $('dvcBody').addEventListener('change', e => {
   if(e.target.dataset.k !== 'khuVuc') return;
@@ -2609,6 +2620,7 @@ function doImport(){
   const hold = new Set((impData.maybe || []).filter(m => !m.take).map(m => m.i));
   impData.recs.forEach((r, i) => {
     if(hold.has(i)){ held++; return; }
+    if(kind === 'dvc'){ if(!r.gioiTinh) r.gioiTinh = gtFromCccd(r.cccd); (r.nguoiCungO || []).forEach(m => { if(m && !m.gioiTinh) m.gioiTinh = gtFromCccd(m.cccd); }); }
     const k = keyOf(r), old = k && by.get(k);
     if(old){ if(mode === 'update'){ const {id, ketQua, daIn, ...rest} = r; Object.assign(old, rest); upd++; } else skip++; }
     else { list.push(r); if(k) by.set(k, r); add++; }
@@ -2748,10 +2760,10 @@ function portalPayload(r){
   const diaChi = [ntt, kp && !norm(ntt).includes(norm(kp)) ? kp : ''].filter(Boolean).join(', ');
   const loai = loaiOf(r), chuKhac = chuHoKhac(r);
   return {v:1, thuTuc: DN_SUPPORTED[loai] || 'KHAC', loai, tinh: cq.slice(1).join(', ') || 'Thành phố Hồ Chí Minh', phuong: cq[0] || '',
-    ten: upper(r.ten), ngaySinh: fmtDate(r.ngaySinh), gioiTinh: r.gioiTinh || '', cccd: digits12(r.cccd), diaChi,
+    ten: upper(r.ten), ngaySinh: fmtDate(r.ngaySinh), gioiTinh: r.gioiTinh || gtFromCccd(r.cccd), cccd: digits12(r.cccd), diaChi,
     chuHo: upper(chuKhac ? r.chuHo : r.ten), cccdChuHo: digits12(chuKhac ? r.cccdChuHo : r.cccd), mqh: chuKhac ? mqhPortal(r.mqh) : 'Chủ hộ',
     noiDung: diaChi ? `${loai} tại ${diaChi}` : '', hanDen: plus2y(r.ngay),
-    members: memOf(r).slice(0, Math.max(0, (+r.soNK || 1) - 1)).filter(m => m && m.ten).map(m => ({ten: upper(m.ten), ngaySinh: fmtDate(m.ngaySinh), gioiTinh: m.gioiTinh || '', cccd: digits12(m.cccd), mqh: mqhPortal(m.mqh)}))};
+    members: memOf(r).slice(0, Math.max(0, (+r.soNK || 1) - 1)).filter(m => m && m.ten).map(m => ({ten: upper(m.ten), ngaySinh: fmtDate(m.ngaySinh), gioiTinh: m.gioiTinh || gtFromCccd(m.cccd), cccd: digits12(m.cccd), mqh: mqhPortal(m.mqh)}))};
 }
 async function copyForPortal(r){
   if(!r) return;
@@ -3196,7 +3208,7 @@ function runXml(rpr, val){
 }
 function paraPrefix(xml, pos){
   const ps = Math.max(xml.lastIndexOf('<w:p>', pos), xml.lastIndexOf('<w:p ', pos));
-  return decodeXml(xml.slice(ps < 0 ? 0 : ps, pos).replace(/<w:instrText\b[^>]*>[\s\S]*?<\/w:instrText>/g,'').replace(/<w:tab\/>/g,' ').replace(/<w:t\b[^>]*>([^<]*)<\/w:t>/g,'$1').replace(/<[^>]+>/g,''));
+  return decodeXml(xml.slice(ps < 0 ? 0 : ps, pos).replace(/<w:instrText\b[^>]*>[\s\S]*?<\/w:instrText>/g,'').replace(/<w:tab\/>/g,'\t').replace(/<w:t\b[^>]*>([^<]*)<\/w:t>/g,'$1').replace(/<[^>]+>/g,''));
 }
 function fieldVal(instr, fn, xml, pos){
   const m = instr.match(/^\s*MERGEFIELD\s+(?:"([^"]+)"|(\S+))([\s\S]*)$/i); if(!m) return null;
@@ -3245,9 +3257,12 @@ function fmtField(val, sw){
   if(cm){ const k = cm[1].toLowerCase(); v = k === 'upper' ? upper(v) : k === 'lower' ? v.toLocaleLowerCase('vi') : k === 'caps' ? v.replace(/(^|\s)(\S)/g, (a, s1, c) => s1 + upper(c)) : v.replace(/^\S/, c => upper(c)); }
   return v;
 }
+const titleVi = t => String(t || '').toLocaleLowerCase('vi').replace(/(^|[\s\-])(\S)/g, (a, b, c) => b + c.toLocaleUpperCase('vi'));
 function vbValueFn(s, r){
-  const vals = r.v || {}, gtF = findF(s, /GIOI TINH/);
-  const isStart = p => { p = p.replace(/\s+$/, ''); return !p.trim() || /[.!?]$/.test(p) || /^\s*(\(?[a-zA-ZđĐ0-9]{1,3}[).]|[-–•+*])$/.test(p); };
+  const vals = Object.assign({}, r.v || {}), gtF = findF(s, /GIOI TINH/), idF = findF(s, /./, 'id'), nmF = nameField(s);
+  if(gtF && !vals[gtF] && idF) vals[gtF] = gtFromCccd(vals[idF]);
+  const keepUpper = p => { const t = p.replace(/ +$/, ''); return !t.trim() || /[:\t]$/.test(t) || /^\s*(\(?[a-zA-ZđĐ0-9]{1,3}[).]|[-–•+*])$/.test(t); };
+  const isStart = p => { if(/\t\s*$/.test(p)) return true; p = p.replace(/\s+$/, ''); return !p.trim() || /[.!?]$/.test(p) || /^\s*(\(?[a-zA-ZđĐ0-9]{1,3}[).]|[-–•+*])$/.test(p); };
   const low = t => String(t || '').toLocaleLowerCase('vi');
   const members = (r.nk || []).filter(x => cleanTxt(x.ten).trim());
   return (name, sw, prefix) => {
@@ -3257,14 +3272,20 @@ function vbValueFn(s, r){
     if(ft === 'dsnk'){
       const dxF = findF(s, /^DANH XUNG/);
       const main = [low(vals[dxF] || dxFromGt(vals[gtF])), cleanTxt(vals[nameField(s)] || '').trim()].filter(Boolean).join(' ');
-      let t = [main, ...members.map(x => [low(dxFromGt(x.gt)), cleanTxt(x.ten).trim()].filter(Boolean).join(' '))].filter(Boolean).join(', ');
+      const mainT = [low(vals[dxF] || dxFromGt(vals[gtF])), titleVi(cleanTxt(vals[nameField(s)] || '').trim())].filter(Boolean).join(' ');
+      let t = [mainT, ...members.map(x => [low(dxFromGt(x.gt)), titleVi(cleanTxt(x.ten).trim())].filter(Boolean).join(' '))].filter(Boolean).join(', ');
       return isStart(prefix()) ? t.replace(/^\S/, c => upper(c)) : t;
     }
     if(ft === 'dx'){
       let d = String(v || dxFromGt(vals[gtF]) || '').trim(); if(!d) return '';
       d = low(d); return isStart(prefix()) ? d.replace(/^\S/, c => upper(c)) : d;
     }
-    if(v == null || String(v).trim() === '') return isSoField(name) ? '\u00a0'.repeat(14) : '';
+    if(v == null || String(v).trim() === ''){
+      if(isSoField(name)) return '\u00a0'.repeat(14);
+      if(ft === 'date' || ft === 'num' || /^(NGAY|GIO|PHUT|THANG|NAM)\b/.test(fKey(name))) return '\u00a0'.repeat(5);
+      return '';
+    }
+    if(name === nmF){ const p = prefix(); v = keepUpper(p) ? upper(v) : titleVi(v); }
     return fmtField(v, sw);
   };
 }
@@ -3280,6 +3301,157 @@ async function parseTemplate(file){
   }
   return {buf, fields:[...order.filter(n => names.includes(n)), ...names.filter(n => !order.includes(n))]};
 }
+// "Sinh ngày" nằm giữa câu (ngay sau chữ/số/dấu phẩy) → "sinh ngày"; đầu dòng, sau tab, sau dấu : . thì giữ
+function lowerSinhNgay(xml){
+  const re = /(<w:t\b[^>]*>)([^<]*)(<\/w:t>)/g, hits = []; let m;
+  while((m = re.exec(xml))) if(/Sinh ngày/.test(m[2])) hits.push({at:m.index, open:m[1], text:m[2], close:m[3]});
+  for(const h of hits.reverse()){
+    const pre = paraPrefix(xml, h.at);
+    const t = h.text.replace(/Sinh ngày/g, (w, off) => { const before = (pre + h.text.slice(0, off)).replace(/ +$/, ''); return /[\p{L}\p{N},]$/u.test(before) ? 'sinh ngày' : w; });
+    xml = xml.slice(0, h.at) + h.open + t + h.close + xml.slice(h.at + h.open.length + h.text.length + h.close.length);
+  }
+  return xml;
+}
+// ---- gộp nhiều văn bản vào 1 file Word thật (chép nội dung, đổi tên kiểu chữ/đánh số theo từng văn bản để giữ nguyên định dạng gốc) ----
+const A4 = '<w:pgSz w:w="11906" w:h="16838"/>';
+const toA4 = xml => xml.replace(/<w:pgSz\b[^>]*\/>/g, m => /w:orient="landscape"/.test(m) ? '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' : A4);
+const lastSect = xml => { const i = xml.lastIndexOf('<w:sectPr'); const j = xml.indexOf('</w:sectPr>', i); return i >= 0 && j > i ? xml.slice(i, j + 11) : ''; };
+const xAttr = (tag, a) => { const m = tag.match(new RegExp('\\b' + a + '="([^"]*)"')); return m ? m[1] : null; };
+const SECT_ORDER = ['headerReference','footerReference','footnotePr','endnotePr','type','pgSz','pgMar','paperSrc','pgBorders','lnNumType','pgNumType','cols','formProt','vAlign','noEndnote','titlePg','textDirection','bidi','rtlGutter','docGrid','printerSettings','sectPrChange'];
+function sectBuild(sp, extra){ // sắp lại các phần tử của sectPr đúng thứ tự Word yêu cầu
+  const open = (sp.match(/^<w:sectPr\b[^>]*>/) || ['<w:sectPr>'])[0], inner = sp.slice(open.length, sp.lastIndexOf('</w:sectPr>'));
+  const kids = [...inner.matchAll(/<w:(\w+)\b[^>]*\/>|<w:(\w+)\b[^>]*>[\s\S]*?<\/w:\2>/g)].map(m => ({t:m[1] || m[2], x:m[0]})).concat(extra || []);
+  kids.sort((a, b) => SECT_ORDER.indexOf(a.t) - SECT_ORDER.indexOf(b.t));
+  return open + kids.map(k => k.x).join('') + '</w:sectPr>';
+}
+function mergeDocs(list){ // list: mảng các bộ entries docx đã điền
+  const dec = new TextDecoder(), enc = new TextEncoder();
+  const get = (ents, n) => { const e = ents.find(x => x.name === n); return e ? dec.decode(e.data) : null; };
+  const base = list[0].map(e => ({name:e.name, data:e.data}));
+  const put = (n, s) => { const e = base.find(x => x.name === n); if(e) e.data = enc.encode(s); else base.push({name:n, data:enc.encode(s)}); };
+  let docX = get(base, 'word/document.xml'), stX = get(base, 'word/styles.xml'), relX = get(base, 'word/_rels/document.xml.rels'), ctX = get(base, '[Content_Types].xml');
+  const nsOf = x => { const m = x.match(/<w:(?:document|styles|numbering)\b[^>]*>/); return m ? m[0] : ''; };
+  const addNs = (root, from) => { let r = root; for(const m of from.matchAll(/\s(xmlns:[\w]+)="([^"]*)"/g)) if(!r.includes(' ' + m[1] + '=')) r = r.replace(/>$/, ` ${m[1]}="${m[2]}">`); return r; };
+  let docRoot = nsOf(docX), stRoot = nsOf(stX), numRoot = '', allStyles = [], absN = [], nums = [], bodies = [], newRels = [], cts = new Set();
+  const SKIP = /\/(styles|stylesWithEffects|numbering|settings|webSettings|fontTable|theme|footnotes|endnotes|comments|customXml|glossaryDocument|people|commentsExtended|commentsIds|commentsExtensible)$/;
+  const hfParts = []; let offA = 0, offN = 0, latent = (stX.match(/<w:latentStyles\b[\s\S]*?<\/w:latentStyles>/) || [''])[0];
+  list.forEach((ents, k) => {
+    const P = `D${k + 1}_`, sx = get(ents, 'word/styles.xml') || '', nx = get(ents, 'word/numbering.xml'), dx = get(ents, 'word/document.xml'), rx = get(ents, 'word/_rels/document.xml.rels') || '';
+    docRoot = addNs(docRoot, nsOf(dx)); stRoot = addNs(stRoot, nsOf(sx));
+    const ren = v => P + v;
+    // kiểu chữ
+    const defs = {}; let maxA = -1, maxN = 0;
+    const dP = (sx.match(/<w:pPrDefault>\s*<w:pPr>([\s\S]*?)<\/w:pPr>/) || ['', ''])[1], dR = (sx.match(/<w:rPrDefault>\s*<w:rPr>([\s\S]*?)<\/w:rPr>/) || ['', ''])[1];
+    allStyles.push(`<w:style w:type="paragraph" w:customStyle="1" w:styleId="${P}Goc"><w:name w:val="Gốc ${k + 1}"/><w:semiHidden/>${dP ? `<w:pPr>${dP}</w:pPr>` : ''}${dR ? `<w:rPr>${dR}</w:rPr>` : ''}</w:style>`);
+    for(const st of sx.match(/<w:style\b[\s\S]*?<\/w:style>/g) || []){
+      const head = st.match(/<w:style\b[^>]*>/)[0], type = xAttr(head, 'w:type'), id = xAttr(head, 'w:styleId');
+      if(xAttr(head, 'w:default') === '1') defs[type] = id;
+      let h = head.replace(/w:styleId="([^"]*)"/, (a, v) => `w:styleId="${ren(v)}"`); if(k) h = h.replace(/\sw:default="1"/, '');
+      let body = st.slice(head.length)
+        .replace(/<w:(basedOn|next|link|pStyle|rStyle|tblStyle)\s+w:val="([^"]*)"/g, (a, t, v) => `<w:${t} w:val="${ren(v)}"`)
+        .replace(/<w:numId\s+w:val="(\d+)"/g, (a, v) => `<w:numId w:val="${+v ? +v + offN : 0}"`);
+      if(k) body = body.replace(/<w:name\s+w:val="([^"]*)"/, (a, v) => `<w:name w:val="${v} (${k + 1})"`);
+      if(type === 'paragraph' && !/<w:basedOn\b/.test(body)) body = body.replace(/(<w:name\b[^>]*\/>(?:<w:aliases\b[^>]*\/>)?)/, `$1<w:basedOn w:val="${P}Goc"/>`);
+      allStyles.push(h + body);
+    }
+    // đánh số
+    if(nx){
+      if(!numRoot) numRoot = nsOf(nx); else numRoot = addNs(numRoot, nsOf(nx));
+      for(const a of nx.match(/<w:abstractNum\b[\s\S]*?<\/w:abstractNum>/g) || []){
+        absN.push(a.replace(/w:abstractNumId="(\d+)"/, (x, v) => { maxA = Math.max(maxA, +v); return `w:abstractNumId="${+v + offA}"`; })
+          .replace(/<w:nsid\s+w:val="[^"]*"/, () => `<w:nsid w:val="${(Math.random() * 0xFFFFFFFF >>> 0).toString(16).toUpperCase().padStart(8, '0')}"`)
+          .replace(/<w:(pStyle|numStyleLink|styleLink)\s+w:val="([^"]*)"/g, (x, t, v) => `<w:${t} w:val="${ren(v)}"`));
+      }
+      for(const n of nx.match(/<w:num\b[\s\S]*?<\/w:num>/g) || []){
+        nums.push(n.replace(/w:numId="(\d+)"/, (x, v) => { maxN = Math.max(maxN, +v); return `w:numId="${+v + offN}"`; })
+          .replace(/<w:abstractNumId\s+w:val="(\d+)"/, (x, v) => `<w:abstractNumId w:val="${+v + offA}"`));
+      }
+    }
+    // quan hệ (ảnh, liên kết)
+    const rmap = {};
+    for(const rel of rx.match(/<Relationship\b[^>]*\/>/g) || []){
+      const id = xAttr(rel, 'Id'), type = xAttr(rel, 'Type') || '', tgt = xAttr(rel, 'Target') || '';
+      if(SKIP.test(type)) continue;
+      const nid = `${P}${id}`; rmap[id] = nid;
+      if(/TargetMode="External"/.test(rel)){ newRels.push(rel.replace(/Id="[^"]*"/, `Id="${nid}"`)); continue; }
+      const src = 'word/' + tgt.replace(/^\.?\//, ''), e = ents.find(x => x.name === src); if(!e) continue;
+      const ntgt = tgt.replace(/([^/]+)$/, `${P}$1`), nsrc = 'word/' + ntgt.replace(/^\.?\//, '');
+      if(/\/(header|footer)$/.test(type)){
+        hfParts.push({src, nsrc, type:type.match(/(header|footer)$/)[1], k});
+        const re = ents.find(x => x.name === src.replace(/([^/]+)$/, '_rels/$1.rels'));
+        if(re) base.push({name:nsrc.replace(/([^/]+)$/, '_rels/$1.rels'), data:re.data});
+      } else base.push({name:nsrc, data:e.data});
+      newRels.push(rel.replace(/Id="[^"]*"/, `Id="${nid}"`).replace(/Target="[^"]*"/, `Target="${ntgt}"`));
+    }
+    for(const m of (get(ents, '[Content_Types].xml') || '').matchAll(/<Default\b[^>]*\/>/g)){ const ex = xAttr(m[0], 'Extension'); if(ex && !new RegExp(`Extension="${ex}"`, 'i').test(ctX)) ctX = ctX.replace(/(<Types\b[^>]*>)/, `$1${m[0]}`); }
+    // thân văn bản
+    let b = dx.slice(dx.indexOf('>', dx.indexOf('<w:body')) + 1, dx.lastIndexOf('</w:body>'));
+    const sect = lastSect(b); if(sect && b.trimEnd().endsWith('</w:sectPr>')) b = b.slice(0, b.lastIndexOf('<w:sectPr'));
+    b = b.replace(/<w:(pStyle|rStyle|tblStyle)\s+w:val="([^"]*)"/g, (a, t, v) => `<w:${t} w:val="${ren(v)}"`)
+      .replace(/<w:numId\s+w:val="(\d+)"/g, (a, v) => `<w:numId w:val="${+v ? +v + offN : 0}"`)
+      .replace(/\br:(id|embed|link|pict)="([^"]*)"/g, (a, t, v) => `r:${t}="${rmap[v] || v}"`)
+      .replace(/\sw14:(paraId|textId)="[^"]*"/g, '')
+      .replace(/(<w:bookmark(?:Start|End)\b[^>]*\bw:id=")(\d+)/g, (a, p, v) => p + (+v + k * 10000));
+    // đoạn/bảng không ghi kiểu → gán kiểu mặc định của chính văn bản đó
+    if(defs.paragraph) b = b.replace(/<w:p\b([^>]*?)(\/?)>(<w:pPr>)?/g, (a, at, sc, pp) => {
+      if(/^<w:p(Pr|Style|BdrX)?\b/.test(a) && !/^<w:p[\s/>]/.test(a)) return a;
+      const ps = `<w:pStyle w:val="${P}${defs.paragraph}"/>`;
+      if(sc) return `<w:p${at}><w:pPr>${ps}</w:pPr></w:p>`;
+      return pp ? `<w:p${at}><w:pPr>\u0001${ps}` : `<w:p${at}><w:pPr>${ps}</w:pPr>`;
+    }).replace(/\u0001(<w:pStyle[^>]*\/>)(<w:pStyle[^>]*\/>)/g, '$2').replace(/\u0001(<w:pStyle[^>]*\/>)/g, (a, ps, i, str) => ps);
+    if(defs.table) b = b.replace(/<w:tblPr>(?!<w:tblStyle)/g, `<w:tblPr><w:tblStyle w:val="${P}${defs.table}"/>`);
+    for(const h of hfParts.filter(h => h.k === k)){
+      let hx = dec.decode(ents.find(x => x.name === h.src).data)
+        .replace(/<w:(pStyle|rStyle|tblStyle)\s+w:val="([^"]*)"/g, (a, t, v) => `<w:${t} w:val="${ren(v)}"`)
+        .replace(/<w:numId\s+w:val="(\d+)"/g, (a, v) => `<w:numId w:val="${+v ? +v + offN : 0}"`).replace(/\sw14:(paraId|textId)="[^"]*"/g, '');
+      if(defs.paragraph) hx = hx.replace(/<w:p\b([^>]*?)(\/?)>(?!<w:pPr>)/g, (a, at, sc) => sc ? `<w:p${at}><w:pPr><w:pStyle w:val="${P}${defs.paragraph}"/></w:pPr></w:p>` : `<w:p${at}><w:pPr><w:pStyle w:val="${P}${defs.paragraph}"/></w:pPr>`)
+        .replace(/<w:pPr>(?!<w:pStyle)/g, `<w:pPr><w:pStyle w:val="${P}${defs.paragraph}"/>`);
+      base.push({name:h.nsrc, data:enc.encode(hx)});
+      ctX = ctX.replace('</Types>', `<Override PartName="/${h.nsrc}" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${h.type}+xml"/></Types>`);
+    }
+    // bỏ đoạn trống ở cuối (tránh sinh trang trắng), rồi gắn ngắt phần (sang trang mới, khổ A4)
+    for(;;){ const m = b.match(/(<w:p\b[^>]*>(?:(?!<w:p\b|<\/w:p>)[\s\S])*<\/w:p>|<w:p\b[^>]*\/>)\s*$/); if(!m) break;
+      const pre = b.slice(0, m.index).trimEnd(); if(/<w:(t|br|drawing|pict|object|sym)\b/.test(m[1].replace(/<w:pPr>[\s\S]*?<\/w:pPr>/, '')) || /<\/w:tbl>(\s*<w:bookmarkEnd[^>]*\/>)*$/.test(pre)) break; b = pre; }
+    let sp = (sect || `<w:sectPr>${A4}<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1418" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>`)
+      .replace(/\br:id="([^"]*)"/g, (a, v) => `r:id="${rmap[v] || v}"`).replace(/<w:type\b[^>]*\/>/g, '');
+    // mỗi văn bản: sang trang mới, đánh số trang lại từ 1, không "thừa hưởng" đầu/chân trang của văn bản trước
+    const ex = [{t:'type', x:'<w:type w:val="nextPage"/>'}];
+    if(!/<w:pgNumType\b[^>]*w:start=/.test(sp)) { sp = sp.replace(/<w:pgNumType\b[^>]*\/>/, ''); ex.push({t:'pgNumType', x:'<w:pgNumType w:start="1"/>'}); }
+    for(const [kind, tag] of [['default', 'header'], ['default', 'footer'], ...(/<w:titlePg\b(?![^>]*w:val="(0|false)")/.test(sp) ? [['first', 'header'], ['first', 'footer']] : [])])
+      if(!new RegExp(`<w:${tag}Reference\\b[^>]*w:type="${kind}"`).test(sp)) ex.push({t:tag + 'Reference', x:`<w:${tag}Reference w:type="${kind}" r:id="D0_${tag}"/>`});
+    sp = sectBuild(toA4(sp), ex);
+    bodies.push({b, sp});
+    offA += maxA + 1; offN += maxN;
+  });
+  const body = bodies.map((x, i) => {
+    if(i === bodies.length - 1) return x.b + x.sp;
+    const m = x.b.match(/(<w:p\b[^>]*>)(<w:pPr>[\s\S]*?)(<\/w:pPr>)((?:(?!<w:p\b|<\/w:p>)[\s\S])*<\/w:p>)\s*$/);
+    if(m && !/<w:sectPr/.test(m[2])) return x.b.slice(0, m.index) + m[1] + m[2] + x.sp + m[3] + m[4];
+    return x.b + `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>${x.sp}<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>`;
+  }).join('');
+  docX = docRoot.replace(/^<w:document/, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document') + `<w:body>${body}</w:body></w:document>`;
+  put('word/document.xml', docX);
+  put('word/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${stRoot}<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault><w:pPrDefault><w:pPr/></w:pPrDefault></w:docDefaults>${latent}${allStyles.join('')}</w:styles>`);
+  relX = relX.replace(/<Relationship\b[^>]*\/>/g, r => /\/(numbering)"/.test(r) || !SKIP.test(xAttr(r, 'Type') || '') ? '' : r);
+  if(absN.length || nums.length){
+    put('word/numbering.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${numRoot || '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'}${absN.join('')}${nums.join('')}</w:numbering>`);
+    newRels.push('<Relationship Id="D0_num" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>');
+    if(!/PartName="\/word\/numbering.xml"/.test(ctX)) ctX = ctX.replace('</Types>', '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');
+  } else {
+    const i = base.findIndex(e => e.name === 'word/numbering.xml'); if(i >= 0) base.splice(i, 1);
+    ctX = ctX.replace(/<Override PartName="\/word\/numbering.xml"[^>]*\/>/, '');
+  }
+  for(let i = base.length - 1; i >= 0; i--) if(/^word\/(_rels\/)?(header|footer)\d*\.xml(\.rels)?$/.test(base[i].name)){ ctX = ctX.replace(new RegExp(`<Override PartName="/${base[i].name}"[^>]*/>`), ''); base.splice(i, 1); }
+  const W0 = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  put('word/D0_header.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:hdr ${W0}><w:p/></w:hdr>`);
+  put('word/D0_footer.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:ftr ${W0}><w:p/></w:ftr>`);
+  newRels.push('<Relationship Id="D0_header" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="D0_header.xml"/>', '<Relationship Id="D0_footer" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="D0_footer.xml"/>');
+  ctX = ctX.replace('</Types>', '<Override PartName="/word/D0_header.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/D0_footer.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');
+  // ảnh/liên kết gốc của văn bản 1 đã được chép lại dưới tên mới → bỏ bản cũ khỏi quan hệ
+  put('word/_rels/document.xml.rels', relX.replace('</Relationships>', newRels.join('') + '</Relationships>'));
+  put('[Content_Types].xml', ctX);
+  return new Blob([zipStore(base)], {type:DOCX_MIME});
+}
 async function vbBuild(s, m, r){
   const sd = await setDir(s, true); let fh;
   try{ fh = await sd.getFileHandle(m.file); }
@@ -3288,13 +3460,13 @@ async function vbBuild(s, m, r){
     fh = await sd.getFileHandle(m.file);
   }
   const buf = await (await fh.getFile()).arrayBuffer();
-  const ents = await unzipAll(buf), enc = new TextEncoder(), dec = new TextDecoder(), fn = vbValueFn(s, r);
+  const ents = await unzipAll(buf), enc = new TextEncoder(), dec = new TextDecoder(), fn = vbValueFn(s, r); let sect = '';
   for(const e of ents){
-    if(isDocPart(e.name)) e.data = enc.encode(fillFields(dec.decode(e.data), fn));
+    if(isDocPart(e.name)){ let x = toA4(lowerSinhNgay(fillFields(dec.decode(e.data), fn))); if(e.name === 'word/document.xml') sect = lastSect(x); e.data = enc.encode(x); }
     else if(e.name === 'word/settings.xml') e.data = enc.encode(dec.decode(e.data).replace(/<w:mailMerge>[\s\S]*?<\/w:mailMerge>/, ''));
     else if(e.name === 'word/_rels/settings.xml.rels') e.data = enc.encode(dec.decode(e.data).replace(/<Relationship\b[^>]*mailMerge[^>]*\/>/gi, ''));
   }
-  return new Blob([zipStore(ents)], {type:DOCX_MIME});
+  const blob = new Blob([zipStore(ents)], {type:DOCX_MIME}); blob.ents = ents; return blob;
 }
 
 // ---- danh sách ----
@@ -3383,8 +3555,11 @@ function renderSetEditor(){
   $('impBody').innerHTML = `
     <label class="lbl">Tên bộ</label><input class="inp" id="sdTen" value="${esc(SD.ten)}" placeholder="VD: Xử phạt tạm trú" autocomplete="off">
     <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px"><b>File Word mẫu (${SD.mau.length})</b><button class="btn sm pri" type="button" onclick="$('vbTplIn').value='';$('vbTplIn').click()">＋ Tải mẫu Word (.docx)</button></div>
+    ${SD.mau.length > 1 ? '<p class="note" style="margin:-2px 0 8px">Số thứ tự = thứ tự các văn bản trong file Word gộp khi xuất. Dùng ▲ ▼ để đổi.</p>' : ''}
     ${SD.mau.length ? SD.mau.map((m, i) => `<div class="tpl ${SD.bufs[m.id] ? 'new' : ''}">
-        <input class="inp" data-mten="${i}" value="${esc(m.ten)}" title="Tên mẫu – dùng để đặt tên file xuất" style="height:36px">
+        <span class="no">${i + 1}</span>
+        <input class="inp" data-mten="${i}" value="${esc(m.ten)}" title="Tên mẫu" style="height:36px">
+        <span class="mv"><button type="button" data-mup="${i}" ${i===0?'disabled':''} title="Lên">▲</button><button type="button" data-mdown="${i}" ${i===SD.mau.length-1?'disabled':''} title="Xuống">▼</button></span>
         <span class="note">${m.fields.length} trường</span>
         <button class="ib del" type="button" data-mdel="${i}" title="Bỏ mẫu này khỏi bộ">✕</button>
         <div class="sub">${esc(m.src || m.file)}${SD.bufs[m.id] ? ' · mới tải lên' : ''} · ${esc(m.fields.map(fLabel).join(', ') || 'không có trường trộn thư')}</div></div>`).join('')
@@ -3398,6 +3573,9 @@ function renderSetEditor(){
 }
 function syncSD(){ const t = $('sdTen'); if(t) SD.ten = t.value.trim(); document.querySelectorAll('[data-mten]').forEach(el => SD.mau[+el.dataset.mten].ten = el.value.trim()); const n = $('sdName'); if(n) SD.nameField = n.value; }
 $('impBody').addEventListener('click', e => {
+  const mv = e.target.closest('[data-mup],[data-mdown]');
+  if(mv && SD){ syncSD(); const i = +(mv.dataset.mup ?? mv.dataset.mdown), j = mv.dataset.mup !== undefined ? i - 1 : i + 1;
+    if(j >= 0 && j < SD.mau.length){ [SD.mau[i], SD.mau[j]] = [SD.mau[j], SD.mau[i]]; renderSetEditor(); } return; }
   const b = e.target.closest('[data-mdel]'); if(!b || !SD) return;
   syncSD(); const m = SD.mau.splice(+b.dataset.mdel, 1)[0];
   if(m && m.file && !SD.bufs[m.id]) SD.removed.push(m.file);
@@ -3518,7 +3696,7 @@ function renderVbForm(){
   const inp = (f, pair) => {
     const v = VF.v[f] ?? '', t = fType(f), lab = `<label class="lbl">${esc(fLabel(f))}${f === nf ? ' *' : ''}</label>`;
     if(pair){ const i = pairs.findIndex(q => q.h === pair.h), val = pairVal(pair), w = timeWarn(val);
-      return `<div>${lab}<input class="inp" type="time" data-vt="${i}" value="${esc(val)}"><div class="fwarn" data-tw="${i}">${w ? '⚠ ' + esc(w) : ''}</div></div>`; }
+      return `<div>${lab}<input class="inp" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm (24 giờ)" autocomplete="off" data-vt="${i}" value="${esc(val)}"><div class="fwarn" data-tw="${i}">${w ? '⚠ ' + esc(w) : ''}</div></div>`; }
     if(t === 'nk'){ const n = Math.max(1, +v || 1 + VF.nk.length);
       return `<div>${lab}<input class="inp" type="number" min="1" max="30" data-vnk="1" value="${n}"></div><div></div>${n > 1 ? `<div class="full nkbox"><div class="lbl">Người cùng cư trú (${n - 1})</div>${
         Array.from({length:n - 1}, (_, j) => { const m = VF.nk[j] || {}; return `<div class="nkrow"><input class="inp" data-nkf="ten" data-nki="${j}" placeholder="Họ và tên người thứ ${j + 2}" value="${esc(m.ten || '')}" autocomplete="off"><select class="inp" data-nkf="gt" data-nki="${j}">${['','Nam','Nữ'].map(o => `<option ${o===(m.gt||'')?'selected':''}>${o}</option>`).join('')}</select><input class="inp" type="date" data-nkf="ns" data-nki="${j}" value="${esc(m.ns || '')}" title="Ngày sinh"></div>`; }).join('')}</div>` : ''}`; }
@@ -3570,14 +3748,34 @@ function vbWarnings(){
   for(const f of setFields(s)) if(fType(f) === 'date' && /LAP/.test(fKey(f))){ const w = dateWarn(VF.v[f]); if(w) out.push(`${fLabel(f)} ${fmtDate(VF.v[f])}: ${w}`); }
   return out;
 }
+// ô giờ 24h: gõ 1430 → 14:30
+const hmOk = t => { const m = String(t).match(/^(\d{2}):(\d{2})$/); return !!m && +m[1] < 24 && +m[2] < 60; };
+function hmNorm(v, final){
+  let d = String(v || '').replace(/\D/g, '').slice(0, 4);
+  if(final && d.length === 3) d = '0' + d;
+  if(final && d.length <= 2 && d) d = d.padStart(2, '0') + '00';
+  return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
+}
 $('vbBody').addEventListener('input', e => {
-  const t = e.target; if(t.dataset.vt === undefined || !/^\d{2}:\d{2}$/.test(t.value)) return;
-  const i = +t.dataset.vt; if(pairVal(vbPairs()[i]) === t.value) return;
-  setPair(vbPairs()[i], t.value); VF._tAuto.delete(i); vbCascade(i);
+  const t = e.target; if(t.dataset.vt === undefined) return;
+  const raw = t.value, f = hmNorm(raw, false); if(f !== raw) t.value = f;
+  const i = +t.dataset.vt, w = document.querySelector(`#vbBody [data-tw="${i}"]`);
+  if(f.length === 5){
+    if(!hmOk(f)){ t.style.borderColor = 'var(--red,#c0392b)'; if(w) w.textContent = '⚠ Giờ không hợp lệ (00:00 – 23:59)'; return; }
+    t.style.borderColor = ''; if(pairVal(vbPairs()[i]) === f) return;
+    setPair(vbPairs()[i], f); VF._tAuto.delete(i); vbCascade(i);
+  }
+});
+$('vbBody').addEventListener('focusout', e => {
+  const t = e.target; if(t.dataset.vt === undefined) return;
+  const f = hmNorm(t.value, true); t.value = f; const i = +t.dataset.vt;
+  if(!f){ setPair(vbPairs()[i], ''); t.style.borderColor = ''; return vbShowWarns(); }
+  if(hmOk(f)){ t.style.borderColor = ''; if(pairVal(vbPairs()[i]) !== f){ setPair(vbPairs()[i], f); VF._tAuto.delete(i); vbCascade(i); } else vbShowWarns(); }
+  else { t.style.borderColor = 'var(--red,#c0392b)'; const w = document.querySelector(`#vbBody [data-tw="${i}"]`); if(w) w.textContent = '⚠ Giờ không hợp lệ (00:00 – 23:59)'; }
 });
 $('vbBody').addEventListener('change', e => {
   const t = e.target;
-  if(t.dataset.vt !== undefined){ const i = +t.dataset.vt; setPair(vbPairs()[i], t.value); VF._tAuto.delete(i); if(!t.value && i > 0) VF._tAuto.add(i); vbCascade(i); }
+  if(t.dataset.vt !== undefined) return;
   else if(t.dataset.vnk){ vbReadInputs(); const n = Math.max(1, Math.min(30, +t.value || 1)); VF.v[findF(setById(VF.bo), /^SO NHAN KHAU/)] = String(n); VF.nk.length = Math.min(VF.nk.length, n - 1); renderVbForm();
     const first = document.querySelector('#vbBody [data-nkf="ten"][data-nki="' + Math.max(0, VF.nk.filter(x => x && x.ten).length) + '"]'); if(first) first.focus(); }
   else if(t.dataset.dw !== undefined || (t.dataset.vf && fType(t.dataset.vf) === 'date')) setTimeout(vbShowWarns);
@@ -3591,7 +3789,16 @@ $('vbBody').addEventListener('change', e => {
   if(fType(f) === 'dx') VF._dxAuto = !e.target.value;
   if(fType(f) === 'gt' && VF._dxAuto){ const dxF = findF(s, /^DANH XUNG/); if(dxF){ VF.v[dxF] = dxFromGt(e.target.value); const el = document.querySelector(`#vbBody [data-vf="${CSS.escape(dxF)}"]`); if(el) el.value = VF.v[dxF]; } }
 });
-$('vbBody').addEventListener('input', e => { const f = e.target.dataset.vf; if(f) VF.v[f] = e.target.value; });
+$('vbBody').addEventListener('input', e => {
+  const f = e.target.dataset.vf; if(!f) return; VF.v[f] = e.target.value;
+  if(fType(f) === 'id'){
+    const s = setById(VF.bo), gtF = findF(s, /GIOI TINH/), g = gtFromCccd(e.target.value); if(!g) return;
+    if(gtF && !VF.v[gtF]){ VF.v[gtF] = g; const el = document.querySelector(`#vbBody [data-vf="${CSS.escape(gtF)}"]`); if(el) el.value = g; toast(`Giới tính tự điền theo CCCD: ${g}`); }
+    else if(gtF && VF.v[gtF] !== g){ toast(`⚠ CCCD cho thấy ${g}, đang chọn ${VF.v[gtF]} – kiểm tra lại`, 5000); return; }
+    const dxF = findF(s, /^DANH XUNG/);
+    if(dxF && VF._dxAuto){ VF.v[dxF] = dxFromGt(VF.v[gtF] || g); const el = document.querySelector(`#vbBody [data-vf="${CSS.escape(dxF)}"]`); if(el) el.value = VF.v[dxF]; }
+  }
+});
 $('vbBody').addEventListener('click', e => { if(e.target.closest('#vbDrop')){ $('vbImg').value = ''; $('vbImg').click(); } });
 $('vbBody').addEventListener('dragover', e => { const d = e.target.closest('#vbDrop'); if(d){ e.preventDefault(); d.classList.add('over'); } });
 $('vbBody').addEventListener('dragleave', e => { const d = e.target.closest('#vbDrop'); if(d) d.classList.remove('over'); });
@@ -3687,7 +3894,7 @@ function vbExportDialog(ids){
   vbOutIds = rs.map(r => r.id);
   $('impTitle').textContent = rs.length === 1 ? `Xuất Word: ${vbName(rs[0])}` : `Xuất Word cho ${rs.length} hồ sơ`;
   $('impBody').innerHTML = sets.map(s => `<b>${esc(s.ten)}</b><div class="ckl">${s.mau.map(m => `<label><input type="checkbox" class="chk" data-outm="${s.id}|${m.id}" checked> ${esc(m.ten)}</label>`).join('')}</div>`).join('')
-    + `<p class="note">Mỗi người một thư mục “Họ tên + ngày xuất” trong ${esc(folderName('vbout'))}, mỗi file đặt tên “Tên mẫu + Họ tên”.</p>`;
+    + `<p class="note">Mỗi người <b>1 file Word</b> “Họ tên + ngày xuất” trong ${esc(folderName('vbout'))}: các văn bản xếp theo số thứ tự của bộ, mỗi văn bản bắt đầu trang mới, khổ A4.</p>`;
   $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn pri" onclick="vbDoExport()">Xuất ${rs.length > 1 ? rs.length + ' hồ sơ' : ''}</button>`;
   openModal();
 }
@@ -3700,14 +3907,17 @@ async function vbDoExport(){
   for(const id of vbOutIds){
     const r = vbRecs().find(x => x.id === id), s = r && setById(r.bo); if(!s) continue;
     const ms = s.mau.filter(m => pick.has(`${s.id}|${m.id}`)); if(!ms.length) continue;
-    const nm = vbName(r) || 'Chua co ten', base = cleanDirName(`${nm} ${day}`) || day;
-    let dn = base, i = 2; while(true){ try{ await root.getDirectoryHandle(dn); dn = `${base} (${i++})`; }catch(e){ break; } }
-    const out = await root.getDirectoryHandle(dn, {create:true}); let n = 0;
+    const nm = vbName(r) || 'Chua co ten', base = safeName(`${nm} ${day}`) || day;
+    const parts = [], names = [];
     for(const m of ms){
-      try{ await writeFile(out, `${safeName(`${m.ten} ${nm}`)}.docx`, await vbBuild(s, m, r)); n++; }
+      try{ const b = await vbBuild(s, m, r); parts.push({blob:b, ents:b.ents}); names.push(m.ten); }
       catch(err){ errs.push(`${m.ten} – ${nm}: ${err.name === 'NotFoundError' ? 'không tìm thấy file mẫu ' + m.file : err.message}`); }
     }
-    if(n){ r.xuat = new Date().toISOString(); done.push(`${dn} (${n} file)`); }
+    if(!parts.length) continue;
+    let fn = base + '.docx', i = 2; while(true){ try{ await root.getFileHandle(fn); fn = `${base} (${i++}).docx`; }catch(e){ break; } }
+    try{ await writeFile(root, fn, parts.length === 1 ? parts[0].blob : mergeDocs(parts.map(x => x.ents))); }
+    catch(err){ errs.push(`${nm}: ${err.message}`); continue; }
+    r.xuat = new Date().toISOString(); done.push(`${fn} – ${names.map((t, k) => `${k + 1}. ${t}`).join(', ')}`);
   }
   if(done.length){ saveData(); renderVb(); }
   const where = cfg.folders.vbout && cfg.folders.vbout.custom ? cfg.folders.vbout.label : `${dir.name}\\${folderName('vbout')}`;
@@ -3760,6 +3970,7 @@ $('vbXls').onchange = async e => {
         else if(t === 'dx') x = /^b/i.test(x) ? 'Bà' : /^ô|^o/i.test(x) ? 'Ông' : x;
         v[f] = x;
       }
+      { const gtF = findF(s, /GIOI TINH/), idF = findF(s, /./, 'id'); if(gtF && idF && !v[gtF]){ const g = gtFromCccd(v[idF]); if(g) v[gtF] = g; } }
       if(String(v[nf] || '').trim()) recs.push(v);
     }
     const lapF = findF(s, /LAP/, 'date'), idF = findF(s, /./, 'id');

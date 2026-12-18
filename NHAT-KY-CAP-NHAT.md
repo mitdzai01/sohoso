@@ -34,3 +34,11 @@
 - Dữ liệu chỉ nằm trong thư mục "My Web app" trên máy (du-lieu-ho-so.json, cai-dat.json, KetQua, HoSoIn, SaoLuu, ChiaSe, MauWord, VanBan, DaXoa). Không đưa các file/thư mục này lên GitHub.
 - GitHub (mitdzai01/sohoso) chỉ chứa: index.html, may-tinh.html, dien-thoai.html, sw.js, manifest.webmanifest, icon-180/192/512.png, HUONG-DAN.md, NHAT-KY-CAP-NHAT.md.
 - Mỗi lần cập nhật: tải file mới lên GitHub → Commit → Ctrl + F5. Khi nút ⚡ thay đổi: xoá nút cũ trên thanh dấu trang, kéo nút mới từ Cài đặt.
+
+## Phiên bản 2.1 · 18/12/2026
+- Văn bản, biểu mẫu: xuất **1 file Word duy nhất cho mỗi người** (“Họ tên + ngày xuất.docx”), các văn bản xếp theo số thứ tự của bộ, mỗi văn bản bắt đầu trang mới, cố định khổ A4, giữ nguyên định dạng từng mẫu; số trang đánh lại từ 1 cho từng văn bản.
+- Sửa bộ: mỗi mẫu có số thứ tự và nút ▲ ▼ để đổi thứ tự in.
+- Giờ nhập kiểu 24 giờ (gõ 1430 → 14:30, 830 → 08:30); báo lỗi nếu giờ không hợp lệ.
+- Ô ngày/giờ/số để trống thì chừa khoảng trắng (ngày, giờ ~5 ký tự; số biên bản ~14 ký tự).
+- Họ tên: IN HOA sau dấu “:” hoặc đầu dòng, viết hoa chữ đầu (Nguyễn Văn A) khi nằm giữa câu; danh sách nhân khẩu viết hoa chữ đầu; “Sinh ngày” giữa câu tự thành “sinh ngày”.
+- Toàn ứng dụng: nhập CCCD 12 số tự điền Giới tính theo số thứ 4 (chẵn = Nam, lẻ = Nữ) và danh xưng Ông/Bà; chỉ điền khi ô còn trống, lệch thì cảnh báo.
