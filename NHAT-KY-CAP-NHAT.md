@@ -57,3 +57,6 @@
 ## Phiên bản 2.5 · 18/12/2026
 - Lấy kết quả từ cổng DVC: nút “📥 Lấy KQ từ cổng” (Sổ theo dõi) chép các mã chưa có kết quả; trên trang Quản lý hồ sơ DVC bấm ⚡ (bản 3) để tra lần lượt từng mã, đọc trạng thái, lấy file kết quả của hồ sơ đã trả; bấm “Gửi sang Sổ hồ sơ” rồi “Nhận” để lưu vào KetQua với tên = mã hồ sơ, gắn vào hồ sơ và cập nhật tình trạng (Đã trả kết quả / Bị trả). Sổ đọc mã in trong PDF để đối chiếu, khác mã thì không gắn. Có nút “Tải về máy” dự phòng.
 - Nút ⚡ cần kéo lại vào thanh dấu trang sau khi cập nhật.
+
+## Phiên bản 2.6 · 18/12/2026
+- Sửa nút ⚡: trên trang Quản lý hồ sơ DVC (trang có form nộp nằm ẩn) nút nhầm sang chế độ điền form. Nay nút chọn chế độ theo dữ liệu đã chép (📥 Lấy KQ → lấy kết quả; 📤 Chép để nộp → điền form). Cần kéo lại nút ⚡.
