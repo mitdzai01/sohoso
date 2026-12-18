@@ -333,6 +333,12 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
   .grid,.drops{grid-template-columns:1fr}
 }
 @media print{.side,.tools,.stats,.selbar,.pager,.acts,.attach,.page-h .row{display:none!important}body{background:#fff}.item{break-inside:avoid}}
+.kq-rg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.kq-rg .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;height:auto}
+.kq-rg .btn small{font-weight:400;font-size:12px;opacity:.85}
+.kq-warn{background:#fff8e1;border:1px solid #f0c36d;color:#7a5200;border-radius:8px;padding:10px 12px;max-height:40vh;overflow:auto}
+.kq-warn .tbl{margin-top:8px;background:#fff;width:100%}
+@media(max-width:600px){.kq-rg{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -372,7 +378,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
     <button class="nav" data-page="set">⚙️ Cài đặt mặc định</button>
     <a class="nav" href="dien-thoai.html" onclick="try{localStorage.setItem('qlhs-mode','phone')}catch(e){}" style="text-decoration:none;font-size:14px;opacity:.85">📱 Giao diện điện thoại</a>
     <div class="undo-row"><button id="btnUndo" onclick="doUndo()" disabled title="Hoàn tác (Ctrl + Z)">↶ Hoàn tác</button><button id="btnRedo" onclick="doRedo()" disabled title="Làm lại (Ctrl + Y)">↷ Làm lại</button></div>
-    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.6 · 18/12/2026</div></div>
+    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.7 · 18/12/2026</div></div>
   </aside>
 
   <main class="main">
@@ -1432,13 +1438,40 @@ async function viewKqFile(name){
 }
 // ================= LẤY KẾT QUẢ TỪ CỔNG DVC (dùng với nút ⚡ trên trang Quản lý hồ sơ DVC) =================
 const maKey = m => String(m || '').trim().toUpperCase();
-async function kqPortalCopy(){
-  const rs = db.records.filter(r => isRealCode(r.ma) && !(r.ketQua || []).length && r.tinhTrang !== 'Khác');
-  if(!rs.length) return toast('Không có hồ sơ nào có mã mà chưa có kết quả PDF');
+// Lấy KQ từ cổng: chọn 1 trong 4 mốc thời gian, lọc theo ngày nộp (r.ngay, dạng yyyy-mm-dd)
+const KQ_RANGES = [{k:'1w', t:'1 tuần', d:7}, {k:'2w', t:'2 tuần', d:14}, {k:'1m', t:'1 tháng', m:1}, {k:'2m', t:'2 tháng', m:2}];
+function kqFrom(g){ // ngày bắt đầu (ISO) của mốc thời gian, tính đến hôm nay
+  const d = new Date(); d.setHours(0,0,0,0);
+  if(g.d) d.setDate(d.getDate() - g.d);
+  else { const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() - g.m); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate())); }
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+const kqWaiting = () => db.records.filter(r => isRealCode(r.ma) && !(r.ketQua || []).length && r.tinhTrang !== 'Khác');
+const kqHasDate = r => /^\d{4}-\d{2}-\d{2}/.test(r.ngay || '');
+function kqPortalCopy(){
+  const all = kqWaiting();
+  if(!all.length) return toast('Không có hồ sơ nào có mã mà chưa có kết quả PDF');
+  const dated = all.filter(kqHasDate), noDate = all.filter(r => !kqHasDate(r)), last = cfg.kqRange || '2w';
+  $('impTitle').textContent = 'Lấy kết quả từ cổng – chọn thời gian';
+  $('impBody').innerHTML = `<p>Lấy các hồ sơ có mã, chưa có file kết quả, <b>Ngày ĐK</b> trong khoảng:</p>
+    <div class="kq-rg">${KQ_RANGES.map(g => { const from = kqFrom(g), n = dated.filter(r => r.ngay.slice(0,10) >= from).length;
+      return `<button class="btn${g.k === last ? ' pri' : ''}" ${n ? '' : 'disabled'} onclick="kqCopyRange('${g.k}')"><b>${g.t}</b><small>${n} hồ sơ · từ ${fmtDate(from)}</small></button>`; }).join('')}</div>
+    ${noDate.length ? `<div class="kq-warn">⚠ <b>${noDate.length} hồ sơ thiếu Ngày ĐK</b> – chưa được lấy kết quả. Hãy bổ sung Ngày ĐK.
+      <table class="tbl"><tbody>${noDate.map(r => `<tr><td style="white-space:nowrap">${esc(r.ma)}</td><td>${esc(r.ten || '—')}</td><td style="text-align:right"><button class="btn" onclick="kqFixDate('${r.id}')">✏ Bổ sung</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Hủy</button>`;
+  openModal();
+}
+function kqFixDate(id){ closeModal(); showPage('so'); openSoForm(id); setTimeout(() => { const el = document.querySelector('#soForm [data-k="ngay"]'); if(el){ el.focus(); try{ el.showPicker && el.showPicker(); }catch(e){} } }, 120); }
+async function kqCopyRange(k){
+  const g = KQ_RANGES.find(x => x.k === k), from = kqFrom(g);
+  const rs = kqWaiting().filter(r => kqHasDate(r) && r.ngay.slice(0,10) >= from);
+  if(!rs.length) return toast('Không có hồ sơ nào trong khoảng này');
+  closeModal();
+  if(cfg.kqRange !== k){ cfg.kqRange = k; writeSettingsRaw(); }
   const d = {v:1, ma: rs.map(r => String(r.ma).trim()), so: location.href.split('#')[0]};
   const txt = 'QLHS2:' + btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   try{ await navigator.clipboard.writeText(txt); }catch(e){ prompt('Không chép tự động được – hãy bấm Ctrl + C để chép đoạn dưới:', txt); }
-  toast(`Đã chép ${rs.length} mã hồ sơ chưa có kết quả – mở trang “Quản lý hồ sơ DVC” trên cổng (đã đăng nhập) rồi bấm ⚡ Điền nhanh`, 7000);
+  toast(`Đã chép ${rs.length} mã hồ sơ (${g.t} gần nhất) – mở trang “Quản lý hồ sơ DVC” trên cổng (đã đăng nhập) rồi bấm ⚡ Điền nhanh`, 7000);
 }
 let kqInbox = null, kqSeen = '';
 const kqBC = ('BroadcastChannel' in window) ? new BroadcastChannel('so-ho-so-a5') : null;

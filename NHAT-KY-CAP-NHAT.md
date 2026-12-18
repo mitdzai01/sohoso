@@ -60,3 +60,7 @@
 
 ## Phiên bản 2.6 · 18/12/2026
 - Sửa nút ⚡: trên trang Quản lý hồ sơ DVC (trang có form nộp nằm ẩn) nút nhầm sang chế độ điền form. Nay nút chọn chế độ theo dữ liệu đã chép (📥 Lấy KQ → lấy kết quả; 📤 Chép để nộp → điền form). Cần kéo lại nút ⚡.
+
+## Phiên bản 2.7 · 18/12/2026
+- Nút "📥 Lấy KQ từ cổng": chọn khoảng thời gian theo Ngày ĐK (1 tuần, 2 tuần, 1 tháng, 2 tháng), mỗi nút ghi sẵn số hồ sơ sẽ lấy; nhớ lựa chọn lần trước.
+- Hồ sơ có mã nhưng thiếu Ngày ĐK: cảnh báo vàng kèm danh sách, nút "✏ Bổ sung" mở đúng hồ sơ tại ô Ngày ĐK; chưa bổ sung thì không chép sang cổng.
