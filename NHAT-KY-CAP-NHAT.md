@@ -64,3 +64,6 @@
 ## Phiên bản 2.7 · 18/12/2026
 - Nút "📥 Lấy KQ từ cổng": chọn khoảng thời gian theo Ngày ĐK (1 tuần, 2 tuần, 1 tháng, 2 tháng), mỗi nút ghi sẵn số hồ sơ sẽ lấy; nhớ lựa chọn lần trước.
 - Hồ sơ có mã nhưng thiếu Ngày ĐK: cảnh báo vàng kèm danh sách, nút "✏ Bổ sung" mở đúng hồ sơ tại ô Ngày ĐK; chưa bổ sung thì không chép sang cổng.
+
+## Phiên bản 2.8 · 18/12/2026
+- Nút ⚡ bản 4: nhận ra ô tìm mã hồ sơ ở mọi mục của cổng (kể cả "Hồ sơ đã xử lý", nơi ô tìm kiếm ghi chữ gợi ý khác), không còn báo nhầm "Hãy mở trang Quản lý hồ sơ". Cần kéo lại nút ⚡ từ Cài đặt.
