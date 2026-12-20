@@ -72,3 +72,8 @@
 - Nộp nhiều hồ sơ một lượt: ở Hồ sơ dịch vụ công tích chọn nhiều hồ sơ → nút "📤 Chép để nộp (nhiều)" (tối đa 10 hồ sơ/lượt; hồ sơ vượt quá vẫn được giữ chọn để chép lượt sau; báo hồ sơ thiếu thông tin và hồ sơ thủ tục chưa hỗ trợ).
 - Nút ⚡ Điền nhanh bản 5: trên cổng (trang nào cũng được) bấm ⚡ → mỗi hồ sơ mở 1 tab đúng form thủ tục và điền sẵn; khung tổng hợp ở tab ban đầu báo tab nào điền xong / cần chọn Trường hợp / lỗi; tab bị Chrome chặn có nút "Mở tiếp". Chỉ điền, không bấm Lưu/Nộp.
 - Cần kéo lại nút ⚡ từ trang Cài đặt lên thanh dấu trang.
+
+## Phiên bản 2.10 · 20/12/2026
+- Sổ theo dõi có nút mới **🔖 Nhận mã từ cổng**: điền mã hồ sơ cho các hồ sơ chưa có mã. Sổ ghép theo số định danh và thủ tục; hồ sơ thiếu số định danh thì ghép theo họ tên và gắn nhãn "cần kiểm tra". Bảng xác nhận cho biết từng mã được ghép với hồ sơ nào; bạn bấm Xác nhận thì Sổ mới ghi. Hồ sơ còn ở mục Hồ sơ dịch vụ công được điền mã và chuyển sang Sổ theo dõi. Sổ không ghi đè hồ sơ đã có mã. Có thể hoàn tác bằng Ctrl + Z.
+- Nút ⚡ bản 6: ở trang **Hồ sơ → Mới đăng ký / Đang xử lý** trên cổng, ⚡ mở xem từng hồ sơ để đọc mã, thủ tục, ngày nộp, họ tên và số định danh, rồi đóng lại. Bấm **📋 Chép mã** để mang dữ liệu sang Sổ. ⚡ chỉ xem, không bấm Sửa, Xóa, Lưu hay Nộp.
+- Cần kéo lại nút ⚡ trong Cài đặt.
