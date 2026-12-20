@@ -67,3 +67,8 @@
 
 ## Phiên bản 2.8 · 18/12/2026
 - Nút ⚡ bản 4: nhận ra ô tìm mã hồ sơ ở mọi mục của cổng (kể cả "Hồ sơ đã xử lý", nơi ô tìm kiếm ghi chữ gợi ý khác), không còn báo nhầm "Hãy mở trang Quản lý hồ sơ". Cần kéo lại nút ⚡ từ Cài đặt.
+
+## Phiên bản 2.9 · 20/12/2026
+- Nộp nhiều hồ sơ một lượt: ở Hồ sơ dịch vụ công tích chọn nhiều hồ sơ → nút "📤 Chép để nộp (nhiều)" (tối đa 10 hồ sơ/lượt; hồ sơ vượt quá vẫn được giữ chọn để chép lượt sau; báo hồ sơ thiếu thông tin và hồ sơ thủ tục chưa hỗ trợ).
+- Nút ⚡ Điền nhanh bản 5: trên cổng (trang nào cũng được) bấm ⚡ → mỗi hồ sơ mở 1 tab đúng form thủ tục và điền sẵn; khung tổng hợp ở tab ban đầu báo tab nào điền xong / cần chọn Trường hợp / lỗi; tab bị Chrome chặn có nút "Mở tiếp". Chỉ điền, không bấm Lưu/Nộp.
+- Cần kéo lại nút ⚡ từ trang Cài đặt lên thanh dấu trang.
