@@ -457,7 +457,7 @@ function renderSettings(){
       <button class="it red" data-a="wipe"><span class="ic">🗑</span><span class="tx">Xoá toàn bộ dữ liệu trên iPhone<small>Không ảnh hưởng dữ liệu trên máy tính</small></span></button>
     </div>
     <p class="note">Mở ứng dụng từ biểu tượng ngoài Màn hình chính để iPhone không tự xoá dữ liệu khi lâu không dùng.</p>
-    <p class="note" style="text-align:center;margin-top:14px">Phiên bản 2.10.2 · 21/12/2026</p>`;
+    <p class="note" style="text-align:center;margin-top:14px">Phiên bản 2.10.3 · 21/12/2026</p>`;
   if(navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(q => { const el = $('quota'); if(el) el.textContent = `Đang dùng ${(q.usage/1048576).toFixed(1)} MB`; });
   const lm = $('lockMin'); if(lm) lm.onchange = () => { S.lockMin = +lm.value; saveS(); };
 }
