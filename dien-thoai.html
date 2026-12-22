@@ -51,6 +51,21 @@ button,input,select{font:inherit;color:inherit}
 .pad .ghost{background:none;font-size:16px}
 .lk-btn{border:none;border-radius:999px;padding:12px 22px;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-weight:600;font-size:16px}
 .lk-hint{font-size:14px;opacity:.85;text-align:center;min-height:20px}
+/* rãnh "Mở sổ" (bản 2.12): mỗi số nhập vào, nút tiến dần tới ổ cắm; đúng mã thì cắm vào ổ */
+.lk-dock{position:relative;width:100%;height:62px;border-radius:999px;isolation:isolate}
+.lk-dock::before{content:"";position:absolute;inset:-1.5px;border-radius:999px;z-index:-1;background:conic-gradient(from var(--lka,0deg),rgba(233,196,106,0) 0deg,rgba(233,196,106,.95) 50deg,rgba(233,196,106,0) 110deg,rgba(233,196,106,0) 180deg,rgba(143,208,196,.9) 230deg,rgba(143,208,196,0) 290deg);animation:lkSpin 6s linear infinite}
+.lk-dock::after{content:"";position:absolute;inset:0;border-radius:999px;z-index:-1;background:#1b3133}
+@property --lka{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes lkSpin{to{--lka:360deg}}
+.lk-dock svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.lk-dock line{stroke:#8fd0c4;stroke-width:2;stroke-linecap:round;opacity:.8}
+.lk-dock circle{fill:#8fd0c4}
+.lk-sock{position:absolute;right:9px;top:50%;width:44px;height:44px;transform:translateY(-50%);border-radius:50%;border:1.5px dashed rgba(143,208,196,.6)}
+.lk-cta{position:absolute;top:8px;left:8px;height:46px;width:108px;border-radius:999px;display:grid;place-items:center;background:#45605f;color:#eef3f2;font-weight:600;font-size:15.5px;transition:left .3s cubic-bezier(.3,1.4,.5,1),background .25s,box-shadow .25s}
+.lk-cta.ok{background:var(--gold);color:var(--side);box-shadow:0 0 0 4px rgba(233,196,106,.22),0 0 24px rgba(233,196,106,.5)}
+.lk-dock.shake{animation:shake .35s}
+.pad.wait button{opacity:.35}
+@media (prefers-reduced-motion: reduce){.lk-dock::before{animation:none}.lk-cta{transition:none}}
 
 /* ---------- thanh trên ---------- */
 .top{position:sticky;top:0;z-index:10;padding:calc(var(--st) + 10px) 16px 10px;background:rgba(47,74,76,.96);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -142,8 +157,9 @@ select.inline{border:1px solid var(--line);border-radius:8px;padding:4px 8px;bac
   <div class="lk-time" id="lkTime"></div>
   <div class="lk-app"><i>A5</i>Sổ hồ sơ</div>
   <div class="lk-bottom">
-    <div class="lk-hint" id="lkHint"></div>
+    <div class="lk-hint" id="lkHint" aria-live="polite"></div>
     <div class="dots" id="dots" hidden></div>
+    <div class="lk-dock" id="lkDock" hidden aria-hidden="true"><svg><line id="lkLine"/><circle id="lkAnchor" r="4"/></svg><span class="lk-sock"></span><span class="lk-cta" id="lkCta">Mở sổ</span></div>
     <div class="pad" id="pad" hidden></div>
     <button class="lk-btn" id="lkFace" hidden>Mở bằng Face ID / Touch ID</button>
     <button class="lk-btn" id="lkTap" hidden>Chạm để mở</button>
@@ -243,23 +259,61 @@ setInterval(clock, 10000); clock();
 function showLock(){
   locked = true; pinBuf = ''; $('lock').hidden = false;
   const hasPin = !!S.pinHash;
-  $('pad').hidden = !hasPin; $('dots').hidden = !hasPin; $('lkTap').hidden = hasPin;
+  $('pad').hidden = !hasPin; $('dots').hidden = !hasPin; $('lkDock').hidden = !hasPin; $('lkTap').hidden = hasPin;
   $('lkFace').hidden = !(hasPin && S.cred);
   $('lkHint').textContent = hasPin ? (S.cred ? 'Dùng Face ID / Touch ID hoặc nhập mã PIN' : 'Nhập mã PIN') : '';
-  drawDots();
-  if(hasPin && S.cred) setTimeout(faceUnlock, 350);
+  dockOk(false); drawDots(); waitTick();
+  if(hasPin && S.cred && !waitLeft()) setTimeout(faceUnlock, 350);
 }
 function unlock(){ locked = false; $('lock').hidden = true; render(); }
-function drawDots(){ $('dots').innerHTML = Array.from({length: S.pinLen || 4}, (_, i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join(''); }
+// mở có hiệu ứng: nút cắm vào ổ rồi mới mở (giảm chuyển động → mở ngay)
+function unlockAnim(){
+  if($('lkDock').hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return unlock();
+  dockOk(true); dockDraw(); setTimeout(unlock, 380);
+}
+function drawDots(){ $('dots').innerHTML = Array.from({length: S.pinLen || 4}, (_, i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join(''); dockDraw(); }
+// nút "Mở sổ" tiến dần theo số chữ số đã nhập; đúng mã → cắm hẳn vào ổ
+let dockIsOk = false;
+function dockOk(ok){ dockIsOk = ok; $('lkCta').classList.toggle('ok', ok); $('lkCta').textContent = ok ? 'Mở sổ ✓' : 'Mở sổ'; }
+function dockDraw(){
+  const d = $('lkDock'); if(d.hidden) return;
+  const W = d.clientWidth, H = d.clientHeight, b = $('lkCta'), bw = b.offsetWidth, n = S.pinLen || 4;
+  const xEnd = W - 9 - bw, xMax = W - 9 - 44 - 10 - bw;
+  const x = dockIsOk ? xEnd : 8 + (xMax - 8) * Math.min(pinBuf.length, n) / n;
+  b.style.left = x + 'px';
+  const ax = W - 9 - 22, ay = H / 2, l = $('lkLine'), c = $('lkAnchor');
+  l.setAttribute('x1', x + bw); l.setAttribute('y1', ay); l.setAttribute('x2', ax); l.setAttribute('y2', ay);
+  c.setAttribute('cx', ax); c.setAttribute('cy', ay);
+  l.style.display = c.style.display = dockIsOk ? 'none' : '';
+}
+window.addEventListener('resize', dockDraw);
+// ---- giới hạn nhập sai (bản 2.12): sai 5 lần liên tiếp → chờ 30 giây; lưu trong máy nên tải lại trang vẫn phải chờ ----
+const LK_MAX_SAI = 5, LK_CHO = 30;
+const waitLeft = () => Math.max(0, Math.ceil(((S.lkCho || 0) - Date.now()) / 1000));
+let waitT = 0;
+function waitTick(){
+  clearTimeout(waitT); const left = waitLeft();
+  $('pad').classList.toggle('wait', left > 0);
+  if(left > 0){ $('lkHint').textContent = `Sai ${LK_MAX_SAI} lần liên tiếp. Thử lại sau ${left} giây`; waitT = setTimeout(waitTick, 1000); }
+  else if(S.lkCho){ S.lkCho = 0; saveS(); $('lkHint').textContent = S.cred ? 'Dùng Face ID / Touch ID hoặc nhập mã PIN' : 'Nhập mã PIN'; }
+}
 $('pad').innerHTML = ['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" class="${k==='⌫'?'ghost':''}">${k}</button>`).join('');
 $('pad').addEventListener('click', async e => {
   const b = e.target.closest('[data-k]'); if(!b) return;
+  if(waitLeft()) return waitTick();
   if(b.dataset.k === '⌫'){ pinBuf = pinBuf.slice(0, -1); return drawDots(); }
   if(pinBuf.length >= (S.pinLen || 4)) return;
   pinBuf += b.dataset.k; drawDots();
   if(pinBuf.length === (S.pinLen || 4)){
-    if(await sha(S.pinSalt + pinBuf) === S.pinHash){ unlock(); }
-    else { $('dots').classList.add('shake'); setTimeout(() => { $('dots').classList.remove('shake'); pinBuf = ''; drawDots(); }, 380); $('lkHint').textContent = 'Sai mã PIN'; }
+    if(await sha(S.pinSalt + pinBuf) === S.pinHash){ if(S.lkSai){ S.lkSai = 0; saveS(); } unlockAnim(); }
+    else {
+      S.lkSai = (S.lkSai || 0) + 1;
+      if(S.lkSai >= LK_MAX_SAI){ S.lkSai = 0; S.lkCho = Date.now() + LK_CHO * 1000; }
+      saveS();
+      $('dots').classList.add('shake'); $('lkDock').classList.add('shake');
+      setTimeout(() => { $('dots').classList.remove('shake'); $('lkDock').classList.remove('shake'); pinBuf = ''; drawDots(); }, 380);
+      if(waitLeft()) waitTick(); else $('lkHint').textContent = `Sai mã PIN (còn ${LK_MAX_SAI - S.lkSai} lần thử)`;
+    }
   }
 });
 $('lkTap').onclick = unlock;
@@ -268,7 +322,8 @@ async function faceUnlock(){
   if(!S.cred || !window.PublicKeyCredential) return;
   try{
     await navigator.credentials.get({publicKey:{challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials:[{type:'public-key', id: unb64u(S.cred)}], userVerification:'required', timeout:60000}});
-    unlock();
+    if(S.lkSai || S.lkCho){ S.lkSai = 0; S.lkCho = 0; saveS(); waitTick(); }
+    unlockAnim();
   }catch(e){ $('lkHint').textContent = 'Chưa mở được bằng Face ID / Touch ID – bấm nút để thử lại hoặc nhập mã PIN'; }
 }
 async function faceRegister(){
@@ -457,7 +512,7 @@ function renderSettings(){
       <button class="it red" data-a="wipe"><span class="ic">🗑</span><span class="tx">Xoá toàn bộ dữ liệu trên iPhone<small>Không ảnh hưởng dữ liệu trên máy tính</small></span></button>
     </div>
     <p class="note">Mở ứng dụng từ biểu tượng ngoài Màn hình chính để iPhone không tự xoá dữ liệu khi lâu không dùng.</p>
-    <p class="note" style="text-align:center;margin-top:14px">Phiên bản 2.10.3 · 21/12/2026</p>`;
+    <p class="note" style="text-align:center;margin-top:14px">Phiên bản 2.12.1 · 21/12/2026</p>`;
   if(navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(q => { const el = $('quota'); if(el) el.textContent = `Đang dùng ${(q.usage/1048576).toFixed(1)} MB`; });
   const lm = $('lockMin'); if(lm) lm.onchange = () => { S.lockMin = +lm.value; saveS(); };
 }

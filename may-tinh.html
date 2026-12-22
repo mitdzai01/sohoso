@@ -32,6 +32,42 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.sm{height:32px;padding:0 12px;font-size:13.5px}
 .btn.danger{color:var(--red)}
 .btn:disabled{opacity:.5;cursor:default}
+/* ---------- menu thả xuống (▾) – gom các nút cùng việc ---------- */
+.dd{position:relative;display:inline-block}
+.dd-m{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px;box-shadow:0 10px 28px rgba(30,40,40,.16)}
+.dd-m.dd-r{left:auto;right:0}
+.dd.up .dd-m{top:auto;bottom:calc(100% + 6px)}
+.dd.open .dd-m{display:block}
+.dd-m button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;font-size:14px;padding:9px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.dd-m button:hover,.dd-m button:focus-visible{background:var(--pri-soft)}
+.selbar .btn.del{background:none;border-color:rgba(255,255,255,.25);color:#ffc9c0;margin-left:8px}
+.selbar .btn.del:hover{background:rgba(255,120,100,.18)}
+/* ---------- bảng "Việc hôm nay" ---------- */
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 18px}
+.td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,#b9b0a2);border-radius:0 10px 10px 0;padding:10px 14px;cursor:pointer;font:inherit;color:var(--text)}
+.td:hover{border-color:#d8cfc0;border-left-color:var(--c)}
+.td.on{background:var(--pri-soft);outline:2px solid var(--pri)}
+.td.zero{opacity:.55}
+.td b{font-size:24px;line-height:1.15;color:var(--c)}
+.td span{font-size:14px;font-weight:600}
+.td small{font-size:12.5px;color:var(--muted)}
+.td .lk{margin-top:4px;font-size:12.5px;color:var(--pri);text-decoration:underline}
+.today-h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:var(--muted)}
+.today-h b{color:var(--text);font-size:15px}
+/* ---------- ô lệnh nhanh (Ctrl + K) ---------- */
+.cmdk-open{display:flex;align-items:center;justify-content:space-between;gap:6px;width:calc(100% - 8px);margin:12px 4px 0;height:36px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#d7e3e1;font:inherit;font-size:13px;cursor:pointer}
+.cmdk-open:hover{background:rgba(255,255,255,.12)}
+.cmdk-open kbd,.ck-i kbd{font:inherit;font-size:11.5px;opacity:.75;border:1px solid currentColor;border-radius:5px;padding:0 5px}
+.ck-bg{position:fixed;inset:0;z-index:90;background:rgba(30,40,40,.35);display:none;align-items:flex-start;justify-content:center;padding-top:12vh}
+.ck-bg.show{display:flex}
+.ck{width:min(560px,92vw);background:var(--card);border-radius:14px;box-shadow:0 20px 50px rgba(20,30,30,.3);overflow:hidden}
+.ck input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font:inherit;font-size:16px;background:none;color:var(--text);outline:none}
+.ck-l{max-height:52vh;overflow:auto;padding:6px}
+.ck-i{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14.5px;color:var(--text);padding:10px 12px;border-radius:8px;cursor:pointer}
+.ck-i small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.ck-i.on{background:var(--pri-soft)}
+.ck-empty{padding:14px 12px;color:var(--muted);font-size:14px}
+.ck-f{border-top:1px solid var(--line);padding:8px 14px;font-size:12px;color:var(--muted)}
 .inp{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff}
 textarea.inp{height:auto;padding:10px 12px;resize:vertical}
 .inp:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
@@ -70,7 +106,6 @@ select.inp{cursor:pointer}
 .noma{border:1px dashed #e8913a;background:#fff4e6;color:#c8741a;border-radius:8px;padding:2px 8px;font-size:12.5px;font-style:italic;cursor:pointer;font-family:inherit}
 .noma:hover{background:#ffe9cc}
 .noma-in{width:215px;height:28px;border:1.5px solid #e8913a;border-radius:8px;padding:0 8px;font-size:12.5px;font-family:inherit;position:relative;z-index:3;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.nomabar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff4e0;border:1px solid #f0c98a;color:#8a5a12;border-radius:12px;padding:10px 14px;margin-bottom:14px}
 .nbadge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#e5533d;color:#fff;font-size:11.5px;font-weight:700;line-height:20px;text-align:center}
 .dn-steps{display:flex;flex-direction:column;gap:10px;margin-top:10px;line-height:1.6}
 .dn-steps #bmLink{display:inline-flex;margin-left:6px;cursor:grab}
@@ -332,7 +367,44 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
   .side{display:none}.main{padding:20px 16px}
   .grid,.drops{grid-template-columns:1fr}
 }
-@media print{.side,.tools,.stats,.selbar,.pager,.acts,.attach,.page-h .row{display:none!important}body{background:#fff}.item{break-inside:avoid}}
+/* ---------- màn hình khóa (bản 2.12) – theo màu của app ---------- */
+.lk-bg{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background-color:#22393b;background-image:radial-gradient(rgba(233,196,106,.14) 1px,transparent 1px);background-size:22px 22px}
+.lk-bg[hidden]{display:none}
+.lk-bg.out{animation:lkOut .45s ease forwards}
+@keyframes lkOut{to{opacity:0;transform:scale(1.02)}}
+.lk-card{position:relative;width:min(400px,100%);background:#2b4446;color:#eef3f2;border-radius:18px;padding:28px 28px 18px;isolation:isolate}
+/* viền sáng chạy quanh khung */
+.lk-card::before{content:"";position:absolute;inset:-1.5px;border-radius:19.5px;z-index:-1;background:conic-gradient(from var(--lka,0deg),rgba(233,196,106,0) 0deg,rgba(233,196,106,.95) 40deg,rgba(233,196,106,0) 90deg,rgba(233,196,106,0) 180deg,rgba(143,208,196,.9) 220deg,rgba(143,208,196,0) 270deg);animation:lkSpin 6s linear infinite}
+.lk-card::after{content:"";position:absolute;inset:0;border-radius:18px;z-index:-1;background:#2b4446}
+@property --lka{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes lkSpin{to{--lka:360deg}}
+.lk-logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;color:#c9d8d6;margin-bottom:18px}
+.lk-logo span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--gold);color:var(--side);font-weight:700;font-size:13px}
+.lk-card h2{margin:0;font-size:24px;font-weight:600;color:#fff}
+.lk-sub{margin:6px 0 20px;font-size:13.5px;color:#a9bfbc;line-height:1.5}
+.lk-lbl{display:block;font-size:13px;font-weight:600;color:#c9d8d6;margin-bottom:6px}
+.lk-in{display:flex;align-items:center;gap:8px;height:48px;padding:0 6px 0 14px;border-radius:12px;background:#1f3436;border:1px solid rgba(255,255,255,.1)}
+.lk-in:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,196,106,.2)}
+.lk-in input{flex:1;min-width:0;border:0;background:none;color:#fff;font:inherit;font-size:20px;letter-spacing:.3em;outline:none}
+.lk-in input::placeholder{letter-spacing:0;font-size:14px;color:#7f9794}
+.lk-eye{border:0;background:none;color:#a9bfbc;font-size:16px;width:36px;height:36px;border-radius:8px;cursor:pointer}
+.lk-eye:hover{background:rgba(255,255,255,.08)}
+.lk-dock{position:relative;height:70px;margin:20px 0 4px;border-radius:999px;background:#1f3436;border:1px solid rgba(255,255,255,.08)}
+.lk-teth{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.lk-teth line{stroke:#8fd0c4;stroke-width:2;stroke-linecap:round;opacity:.75}
+.lk-teth circle{fill:#8fd0c4}
+.lk-sock{position:absolute;right:12px;top:50%;width:46px;height:46px;transform:translateY(-50%);border-radius:50%;border:1.5px dashed rgba(143,208,196,.55)}
+.lk-cta{position:absolute;left:12px;top:12px;width:120px;height:46px;border-radius:999px;border:0;background:#45605f;color:#eef3f2;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:left .28s cubic-bezier(.3,1.4,.5,1),top .28s cubic-bezier(.3,1.4,.5,1),background .25s,box-shadow .25s}
+.lk-cta.ok{background:var(--gold);color:var(--side);box-shadow:0 0 0 4px rgba(233,196,106,.22),0 0 24px rgba(233,196,106,.45)}
+.lk-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lk-cta.shake{animation:lkShake .4s}
+@keyframes lkShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.lk-msg{min-height:20px;margin:8px 0 0;font-size:13px;color:#ffc9c0}
+.lk-msg.good{color:#bfe6cd}
+.lk-foot{margin:10px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);text-align:center}
+.lk-link{border:0;background:none;color:var(--gold);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+@media (prefers-reduced-motion: reduce){.lk-card::before{animation:none}.lk-cta{transition:none}.lk-bg.out{animation:none;opacity:0}}
+@media print{.side,.tools,.stats,.today,.ck-bg,.selbar,.pager,.acts,.attach,.page-h .row{display:none!important}body{background:#fff}.item{break-inside:avoid}}
 .kq-rg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
 .kq-rg .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;height:auto}
 .kq-rg .btn small{font-weight:400;font-size:12px;opacity:.85}
@@ -377,8 +449,9 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
     <button class="nav" data-page="vb">📝 Văn bản, biểu mẫu</button>
     <button class="nav" data-page="set">⚙️ Cài đặt mặc định</button>
     <a class="nav" href="dien-thoai.html" onclick="try{localStorage.setItem('qlhs-mode','phone')}catch(e){}" style="text-decoration:none;font-size:14px;opacity:.85">📱 Giao diện điện thoại</a>
+    <button class="cmdk-open" type="button" onclick="cmdOpen()" title="Gõ tên việc cần làm rồi Enter">🔎 Lệnh nhanh <kbd>Ctrl + K</kbd></button>
     <div class="undo-row"><button id="btnUndo" onclick="doUndo()" disabled title="Hoàn tác (Ctrl + Z)">↶ Hoàn tác</button><button id="btnRedo" onclick="doRedo()" disabled title="Làm lại (Ctrl + Y)">↷ Làm lại</button></div>
-    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.10.3 · 21/12/2026</div></div>
+    <div class="side-foot"><span class="dot" id="saveDot"></span><span id="saveText">Chưa mở thư mục</span><br><b id="dirName"></b><br><a href="#" id="changeDir" style="color:#9fb6b4">Đổi thư mục</a><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.12.1 · 21/12/2026</div></div>
   </aside>
 
   <main class="main">
@@ -388,18 +461,27 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
       <div class="page-h">
         <div><h1>Sổ theo dõi hồ sơ</h1><p id="soSub"></p></div>
         <div class="row">
-          <button class="btn" onclick="openPhone()" title="Đồng bộ với ứng dụng trên iPhone">📱 iPhone</button>
-          <button class="btn" onclick="kqPortalCopy()" title="Chép các mã chưa có kết quả, rồi bấm ⚡ trên trang Quản lý hồ sơ DVC để lấy kết quả về">📥 Lấy KQ từ cổng</button>
-          <button class="btn" onclick="maPortalReceive()" title="Điền mã hồ sơ cho các hồ sơ chưa có mã (đọc bằng ⚡ ở trang Mới đăng ký / Đang xử lý trên cổng) và chuyển hồ sơ DVC sang Sổ theo dõi">🔖 Nhận mã từ cổng</button>
-          <button class="btn pri" id="btnSync" onclick="syncKq()" title="Quét thư mục kết quả, tự gắn các PDF mới đã đặt tên theo mã hồ sơ">🔄 Đồng bộ kết quả</button>
-          <button class="btn" onclick="renameScans()" title="Đổi tên ảnh scan CT01 / Hợp đồng theo tên người trong ảnh">✏️ Đổi tên</button>
-          <button class="btn" onclick="bulkPdf()">Gắn PDF hàng loạt</button>
-          <button class="btn" onclick="pickImport('so')">Nhập từ Excel</button>
-          <button class="btn" onclick="exportSo()">Xuất Excel</button>
-          <button class="btn" onclick="openSoForm()">＋ Thêm hồ sơ</button>
+          <button class="btn pri" onclick="openSoForm()">＋ Thêm hồ sơ</button>
+          <div class="dd"><button class="btn" type="button" data-dd aria-haspopup="true" aria-expanded="false">🌐 Cổng DVC ▾</button>
+            <div class="dd-m" role="menu">
+              <button type="button" role="menuitem" onclick="maPortalReceive()" title="Điền mã hồ sơ cho các hồ sơ chưa có mã (đọc bằng ⚡ ở trang Mới đăng ký / Đang xử lý trên cổng) và chuyển hồ sơ DVC sang Sổ theo dõi">🔖 Nhận mã từ cổng</button>
+              <button type="button" role="menuitem" onclick="kqPortalCopy()" title="Chép các mã chưa có kết quả, rồi bấm ⚡ trên trang Quản lý hồ sơ DVC để lấy kết quả về">📥 Lấy KQ từ cổng</button>
+            </div></div>
+          <div class="dd"><button class="btn" type="button" id="btnKqMenu" data-dd aria-haspopup="true" aria-expanded="false">📄 Kết quả ▾</button>
+            <div class="dd-m" role="menu">
+              <button type="button" role="menuitem" id="btnSync" onclick="syncKq()" title="Quét thư mục kết quả, tự gắn các PDF mới đã đặt tên theo mã hồ sơ">🔄 Đồng bộ kết quả</button>
+              <button type="button" role="menuitem" onclick="bulkPdf()">📎 Gắn PDF hàng loạt</button>
+              <button type="button" role="menuitem" onclick="renameScans()" title="Đổi tên ảnh scan CT01 / Hợp đồng theo tên người trong ảnh">✏️ Đổi tên ảnh scan</button>
+            </div></div>
+          <div class="dd"><button class="btn" type="button" data-dd aria-haspopup="true" aria-expanded="false">📊 Excel ▾</button>
+            <div class="dd-m dd-r" role="menu">
+              <button type="button" role="menuitem" onclick="pickImport('so')">⬆ Nhập từ Excel</button>
+              <button type="button" role="menuitem" onclick="exportSo()">⬇ Xuất Excel</button>
+            </div></div>
+          <button class="btn" onclick="openPhone()" title="Đồng bộ với ứng dụng trên iPhone" aria-label="iPhone">📱</button>
         </div>
       </div>
-      <div class="nomabar" id="soNoMaBar" hidden></div>
+      <div class="today" id="soToday" hidden></div>
       <div class="flt-h"><span><b>Lọc theo tình trạng hồ sơ</b><span class="note"> · bấm để lọc, bấm lại để bỏ, chọn được nhiều</span></span><button class="clear" id="soClrTT" hidden>Bỏ lọc tình trạng</button></div>
       <div class="stats" id="soStats"></div>
       <div class="flt-h"><span><b>Lọc theo khu vực</b></span><button class="clear" id="soClrKV" hidden>Bỏ lọc khu vực</button></div>
@@ -417,13 +499,13 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
       <div class="selbar" id="soSelbar" hidden>
         <b id="soSelN"></b>
         <select class="btn sm" id="soBulkTT" title="Đổi tình trạng"><option value="">Đổi tình trạng…</option></select>
-        <button class="btn sm" data-bulk="pay1">Đã thanh toán</button>
-        <button class="btn sm" data-bulk="pay0">Chưa thanh toán</button>
+        <div class="dd up"><button class="btn sm" type="button" data-dd aria-haspopup="true" aria-expanded="false">💳 Thanh toán ▾</button>
+          <div class="dd-m" role="menu"><button type="button" role="menuitem" data-bulk="pay1">Đã thanh toán</button><button type="button" role="menuitem" data-bulk="pay0">Chưa thanh toán</button></div></div>
         <select class="btn sm" id="soBulkTK" title="Đặt TK"><option value="">Đặt TK…</option><option value="1">TK 1</option><option value="2">TK 2</option><option value="-">Bỏ TK</option></select>
         <button class="btn sm pri" data-bulk="share">📤 Chia sẻ PDF</button>
         <button class="btn sm pri" data-bulk="xls">Xuất Excel</button>
-        <button class="btn sm" data-bulk="del">Xoá</button>
         <button class="btn sm" data-bulk="clear">Bỏ chọn</button>
+        <button class="btn sm del" data-bulk="del">Xoá</button>
       </div>
     </section>
 
@@ -451,14 +533,13 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
       <div class="pager" id="dvcPager"></div>
       <div class="selbar" id="selbar" hidden>
         <b id="selN"></b>
-        <button class="btn sm" onclick="bulkPrint('hd')">In hợp đồng</button>
-        <button class="btn sm" onclick="bulkPrint('ct')">In CT01</button>
-        <button class="btn sm pri" onclick="bulkPrint('both')">In CT01 + Hợp đồng</button>
         <button class="btn sm pri" onclick="copyManyForPortal()" title="Chép các hồ sơ đã chọn – trên cổng bấm ⚡ để mở mỗi hồ sơ một tab và điền sẵn">📤 Chép để nộp (nhiều)</button>
+        <div class="dd up"><button class="btn sm" type="button" data-dd aria-haspopup="true" aria-expanded="false">🖨 In ▾</button>
+          <div class="dd-m" role="menu"><button type="button" role="menuitem" onclick="bulkPrint('both')">In CT01 + Hợp đồng</button><button type="button" role="menuitem" onclick="bulkPrint('ct')">In CT01</button><button type="button" role="menuitem" onclick="bulkPrint('hd')">In hợp đồng</button></div></div>
         <button class="btn sm" onclick="transferToSo(db.dvc.filter(r => dvcSel.has(r.id)))">Chuyển vào Sổ theo dõi</button>
         <button class="btn sm pri" onclick="exportDvc()">Xuất Excel</button>
-        <button class="btn sm" onclick="bulkDelDvc()">Xoá</button>
         <button class="btn sm" onclick="dvcSel.clear();renderDvc()">Bỏ chọn</button>
+        <button class="btn sm del" onclick="bulkDelDvc()">Xoá</button>
       </div>
     </section>
 
@@ -511,6 +592,18 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
         </div>
         <table class="kvt" style="margin-top:12px"><thead><tr><th>Thủ tục</th><th style="width:150px">Trạng thái</th><th style="width:190px"></th><th style="width:40px"></th></tr></thead><tbody id="dnRows"></tbody></table>
         <div class="row" style="margin-top:8px"><input class="inp" id="dnNew" placeholder="Thêm thủ tục khác…" style="max-width:320px"><button class="btn sm" type="button" onclick="dnAdd()">＋ Thêm</button></div>
+      </div>
+      <div class="box" style="margin-bottom:18px">
+        <h3>🔒 Khóa màn hình</h3>
+        <p class="d">Khóa Sổ hồ sơ bằng mã PIN khi mở app và khi rời máy. Mã PIN chỉ lưu dạng đã mã hoá trong file cai-dat.json ở thư mục dữ liệu. Đây là lớp chặn người khác xem khi bạn rời bàn – vẫn cần đặt mật khẩu cho tài khoản Windows.</p>
+        <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
+          <b id="lkState">Đang tắt</b>
+          <button class="btn sm pri" type="button" id="lkSetBtn" onclick="lockSetDialog()">Đặt mã PIN</button>
+          <button class="btn sm" type="button" id="lkNowBtn" onclick="lockNow()" hidden>🔒 Khóa ngay</button>
+          <button class="btn sm danger" type="button" id="lkOffBtn" onclick="lockOffDialog()" hidden>Tắt khóa</button>
+          <label class="row" style="gap:8px;margin-left:auto">Tự khóa khi không thao tác
+            <select class="inp" id="lkMin" style="width:auto"><option value="0">Không tự khóa</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="15">15 phút</option><option value="30">30 phút</option></select></label>
+        </div>
       </div>
       <div class="box" style="margin-bottom:18px">
         <h3>Vị trí lưu</h3>
@@ -629,6 +722,23 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 <input type="file" id="phoneIn" accept=".json,application/json" hidden>
 <input type="file" id="pdfIn" accept="application/pdf,.pdf" multiple hidden>
 <input type="file" id="imgIn" accept="image/*" hidden>
+<!-- ===================== MÀN HÌNH KHÓA (bản 2.12) ===================== -->
+<div class="lk-bg" id="lockScr" hidden role="dialog" aria-modal="true" aria-labelledby="lkTitle">
+  <form class="lk-card" id="lkForm" autocomplete="off" onsubmit="return false">
+    <div class="lk-logo"><span>A5</span> Sổ hồ sơ</div>
+    <h2 id="lkTitle">Chào bạn quay lại</h2>
+    <p class="lk-sub" id="lkSub">Nhập mã PIN để mở sổ. Chưa đúng mã thì nút “Mở sổ” sẽ chạy mất đấy.</p>
+    <label class="lk-lbl" for="lkPin">Mã PIN</label>
+    <div class="lk-in"><span aria-hidden="true">🔒</span><input id="lkPin" type="password" inputmode="numeric" maxlength="8" placeholder="4 – 8 chữ số" autocomplete="off" aria-describedby="lkMsg"><button type="button" class="lk-eye" id="lkEye" aria-label="Hiện mã PIN" title="Hiện / ẩn mã PIN">👁</button></div>
+    <div class="lk-dock" id="lkDock">
+      <svg class="lk-teth" aria-hidden="true"><line id="lkLine"/><circle id="lkAnchor" r="4"/></svg>
+      <span class="lk-sock" id="lkSock" aria-hidden="true"></span>
+      <button type="button" class="lk-cta" id="lkCta">Mở sổ</button>
+    </div>
+    <p class="lk-msg" id="lkMsg" aria-live="polite" aria-atomic="true"></p>
+    <p class="lk-foot"><button type="button" class="lk-link" onclick="lockForgot()">Quên mã PIN?</button></p>
+  </form>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -817,6 +927,7 @@ async function openDir(h){
     cfg.folders = Object.assign(structuredClone(DEFAULT_SET.folders), cfg.folders || {});
     cfg.autoSync = Object.assign(structuredClone(DEFAULT_SET.autoSync), cfg.autoSync || {});
     if(!cfg.coQuan) cfg.coQuan = DEFAULT_SET.coQuan;
+    if(lockHas()) lockShow();   // có mã PIN → khóa trước khi dữ liệu hiện ra
     if(!d) await writeData();
     if(!s) await writeSettings();
   }catch(e){
@@ -908,6 +1019,275 @@ function showPage(p){
   fillLists();
 }
 document.querySelectorAll('.nav').forEach(n => n.onclick = () => showPage(n.dataset.page));
+
+// ===================== MÀN HÌNH KHÓA BẰNG MÃ PIN (bản 2.12) =====================
+// - cfg.khoa = {salt, hash, phut}: chỉ lưu bản mã hoá một chiều (PBKDF2-SHA256) của mã PIN, không lưu mã PIN.
+// - Lưu trong cai-dat.json ở thư mục dữ liệu trên máy; KHÔNG lưu trên trình duyệt, KHÔNG đưa lên GitHub.
+// - Đây là lớp khóa màn hình (chặn người khác xem khi rời máy), không thay cho mật khẩu Windows.
+// - Nút "Mở sổ" chạy né chuột khi mã PIN chưa đúng; gõ đúng thì nút tự cắm vào ổ. Bàn phím: Enter để mở.
+const LK_ITER = 100000, LK_MAX_SAI = 5, LK_CHO = 30;   // 5 lần sai liên tiếp → chờ 30 giây
+let lkLocked = false, lkOk = false, lkSeq = 0, lkSai = 0, lkChoDen = 0, lkLastAct = Date.now(), lkPos = {x:0, y:0};
+const lockHas = () => !!(cfg.khoa && cfg.khoa.hash && cfg.khoa.salt);
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function lockHash(pin, saltB64){
+  if(!(window.crypto && crypto.subtle)) throw new Error('Trình duyệt không hỗ trợ mã hoá (cần mở bằng Chrome/Edge bản mới, qua địa chỉ https).');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt: unb64(saltB64), iterations: LK_ITER}, key, 256);
+  return b64(new Uint8Array(bits));
+}
+async function lockCheck(pin){ return lockHas() && /^\d{4,8}$/.test(pin) && (await lockHash(pin, cfg.khoa.salt)) === cfg.khoa.hash; }
+const pinValid = p => /^\d{4,8}$/.test(p);
+
+// ---- hiện / ẩn màn hình khóa ----
+function lockSetInert(on){ [...document.body.children].forEach(el => { if(el.id !== 'lockScr' && el.tagName !== 'SCRIPT') el.inert = on; }); }
+function lockShow(){
+  if(!lockHas() || lkLocked) return;
+  lkLocked = true; lkOk = false;
+  ddCloseAll(null); if(typeof cmdClose === 'function') cmdClose();
+  const scr = $('lockScr'); scr.classList.remove('out'); scr.hidden = false; lockSetInert(true);
+  $('lkPin').value = ''; $('lkPin').type = 'password'; lockMsg('');
+  lockCtaState(false); lockPlace(null);
+  setTimeout(() => $('lkPin').focus(), 30);
+}
+function lockOpen(){
+  const scr = $('lockScr'); lkLocked = false; lkOk = false; lkSai = 0; lockSetInert(false);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scr.classList.add('out');
+  setTimeout(() => { scr.hidden = true; scr.classList.remove('out'); $('lkPin').value = ''; }, reduce ? 0 : 450);
+  lkLastAct = Date.now();
+}
+function lockNow(){ if(!lockHas()) return toast('Chưa đặt mã PIN. Vào Cài đặt mặc định → Khóa màn hình → Đặt mã PIN.'); lockShow(); }
+function lockMsg(t, good){ const m = $('lkMsg'); m.textContent = t; m.classList.toggle('good', !!good); }
+
+// ---- nút "Mở sổ" và sợi dây nối ----
+function lockCtaState(ok){ lkOk = ok; const b = $('lkCta'); b.classList.toggle('ok', ok); b.textContent = ok ? 'Mở sổ ✓' : 'Mở sổ'; }
+function lockPlace(pos){
+  // pos = null → vị trí đầu (bên trái); 'sock' → cắm vào ổ (bên phải); {x,y} → chỗ né tới
+  const dock = $('lkDock'), b = $('lkCta'), W = dock.clientWidth, H = dock.clientHeight, bw = b.offsetWidth, bh = b.offsetHeight;
+  const xMax = W - 12 - 46 - 10 - bw;                       // khi chưa đúng mã, nút không được chạm vào ổ cắm
+  if(pos === 'sock') pos = {x: W - 12 - bw, y: (H - bh) / 2};
+  else { if(!pos) pos = {x: 12, y: (H - bh) / 2}; pos.x = Math.max(6, Math.min(xMax, pos.x)); }
+  pos.y = Math.max(3, Math.min(H - bh - 3, pos.y));
+  lkPos = pos; b.style.left = pos.x + 'px'; b.style.top = pos.y + 'px';
+  lockTether();
+}
+function lockTether(){
+  const W = $('lkDock').clientWidth, H = $('lkDock').clientHeight, b = $('lkCta');
+  const ax = W - 12 - 23, ay = H / 2;                       // tâm ổ cắm
+  const bx = lkPos.x + b.offsetWidth, by = lkPos.y + b.offsetHeight / 2;  // mép phải của nút
+  const l = $('lkLine'), c = $('lkAnchor');
+  l.setAttribute('x1', bx); l.setAttribute('y1', by); l.setAttribute('x2', ax); l.setAttribute('y2', ay);
+  c.setAttribute('cx', ax); c.setAttribute('cy', ay);
+  l.style.display = c.style.display = lkOk ? 'none' : '';
+}
+// nút né chuột: chỉ khi mã PIN chưa đúng, chỉ với chuột (không né khi dùng cảm ứng hoặc bàn phím)
+function lockDodge(e){
+  if(!lkLocked || lkOk || e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(Date.now() - (lockDodge.t || 0) < 320) return;          // đang chạy dở → chờ chạy xong mới né tiếp
+  const r = $('lkCta').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  if(Math.hypot(e.clientX - cx, e.clientY - cy) > 85) return;
+  const d = $('lkDock').getBoundingClientRect(), W = d.width, bw = r.width, xMax = W - 12 - 46 - 10 - bw;
+  const px = e.clientX - d.left;                              // vị trí chuột trong rãnh
+  // chạy về phía xa con trỏ nhất, lệch ngẫu nhiên một chút cho khó đoán
+  const nx = px < W / 2 ? xMax - Math.random() * 25 : 6 + Math.random() * 25;
+  lockDodge.t = Date.now();
+  lockPlace({x: nx, y: lkPos.y + (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 6)});
+}
+async function lockTry(){
+  if(!lkLocked) return;
+  const left = Math.ceil((lkChoDen - Date.now()) / 1000);
+  if(left > 0) return lockMsg(`Nhập sai nhiều lần. Thử lại sau ${left} giây.`);
+  const pin = $('lkPin').value.trim();
+  if(!pin) return lockMsg('Hãy nhập mã PIN.');
+  if(!pinValid(pin)) return lockMsg('Mã PIN gồm 4 đến 8 chữ số.');
+  let ok = false; try{ ok = await lockCheck(pin); }catch(err){ return lockMsg(err.message); }
+  if(ok){ lockCtaState(true); lockPlace('sock'); lockMsg('Đã mở khóa.', true); return setTimeout(lockOpen, 220); }
+  lkSai++; $('lkCta').classList.remove('shake'); void $('lkCta').offsetWidth; $('lkCta').classList.add('shake');
+  if(lkSai >= LK_MAX_SAI){ lkSai = 0; lkChoDen = Date.now() + LK_CHO * 1000; lockMsg(`Sai ${LK_MAX_SAI} lần liên tiếp. Chờ ${LK_CHO} giây rồi thử lại.`); }
+  else lockMsg(`Mã PIN chưa đúng (còn ${LK_MAX_SAI - lkSai} lần thử).`);
+  $('lkPin').select();
+}
+$('lkPin').addEventListener('input', async () => {
+  const el = $('lkPin'); el.value = el.value.replace(/\D/g, '').slice(0, 8);
+  const pin = el.value, seq = ++lkSeq; if(lkChoDen > Date.now()) return;
+  let ok = false; if(pin.length >= 4){ try{ ok = await lockCheck(pin); }catch(e){} }
+  if(seq !== lkSeq || !lkLocked) return;            // đã gõ tiếp → bỏ kết quả cũ
+  if(ok !== lkOk){ lockCtaState(ok); lockPlace(ok ? 'sock' : null); lockMsg(ok ? 'Đúng mã PIN – bấm “Mở sổ” hoặc Enter.' : '', ok); }
+});
+$('lkPin').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); lockTry(); } });
+$('lkCta').addEventListener('click', e => { if(lkOk || e.detail === 0) lockTry(); else lockDodge({clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse'}); });
+$('lkEye').addEventListener('click', () => { const i = $('lkPin'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('lkEye').setAttribute('aria-label', show ? 'Ẩn mã PIN' : 'Hiện mã PIN'); i.focus(); });
+$('lockScr').addEventListener('pointermove', lockDodge);
+window.addEventListener('resize', () => { if(lkLocked) lockPlace(lkOk ? 'sock' : null); });
+// đang khóa: chặn mọi phím tắt của app (Ctrl+K, Ctrl+Z, Esc…) và giữ con trỏ trong màn hình khóa
+window.addEventListener('keydown', e => {
+  if(!lkLocked) return;
+  if(!$('lockScr').contains(e.target)){ e.preventDefault(); e.stopImmediatePropagation(); $('lkPin').focus(); return; }
+  if(e.ctrlKey || e.metaKey || e.key === 'Escape'){ if(!/^[acvx]$/i.test(e.key) || e.key === 'Escape'){ e.stopImmediatePropagation(); if(e.key !== 'Escape' && !/^[acvx]$/i.test(e.key)) e.preventDefault(); } }
+}, true);
+
+// ---- tự khóa khi không thao tác ----
+['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(t => window.addEventListener(t, () => { if(!lkLocked) lkLastAct = Date.now(); }, {passive: true, capture: true}));
+setInterval(() => {
+  const m = lockHas() ? +cfg.khoa.phut || 0 : 0;
+  if(m && dir && !lkLocked && Date.now() - lkLastAct > m * 60000) lockShow();
+}, 15000);
+
+// ---- Quên mã PIN: chọn lại đúng thư mục dữ liệu để chứng minh là chủ máy, rồi xoá mã PIN ----
+async function lockForgot(){
+  if(!confirm('Quên mã PIN?\n\nBạn cần chọn lại đúng thư mục dữ liệu đang dùng (thư mục có file cai-dat.json). Nếu đúng, mã PIN sẽ bị xoá và Sổ hồ sơ mở ra; sau đó vào Cài đặt để đặt mã mới.')) return;
+  let h; try{ h = await window.showDirectoryPicker({mode:'readwrite'}); }catch(e){ return; }
+  let same = false; try{ same = dir && await dir.isSameEntry(h); }catch(e){}
+  if(!same) return lockMsg('Thư mục vừa chọn không phải thư mục dữ liệu đang mở. Mã PIN chưa bị xoá.');
+  const phut = cfg.khoa.phut; delete cfg.khoa; await writeSettingsRaw();
+  lockOpen(); toast(`Đã xoá mã PIN${phut ? '' : ''}. Vào Cài đặt mặc định → Khóa màn hình để đặt mã mới.`, 5000);
+  if(!$('pg-set').hidden) lockRenderSet();
+}
+
+// ---- Cài đặt: đặt / đổi / tắt mã PIN ----
+function lockRenderSet(){
+  const on = lockHas();
+  $('lkState').textContent = on ? '🔒 Đang bật' : 'Đang tắt';
+  $('lkSetBtn').textContent = on ? 'Đổi mã PIN' : 'Đặt mã PIN';
+  $('lkNowBtn').hidden = $('lkOffBtn').hidden = !on;
+  $('lkMin').value = String(on ? (cfg.khoa.phut ?? 10) : 10); $('lkMin').disabled = !on;
+}
+$('lkMin').addEventListener('change', async () => { if(!lockHas()) return; cfg.khoa.phut = +$('lkMin').value; await writeSettingsRaw(); toast(+$('lkMin').value ? `Sẽ tự khóa sau ${$('lkMin').value} phút không thao tác` : 'Đã tắt tự khóa (vẫn khóa khi mở app)'); });
+function lockPinField(id, label){ return `<div class="fld"><label class="lbl" for="${id}">${label}</label><input class="inp" id="${id}" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4 – 8 chữ số" style="max-width:220px;letter-spacing:.2em"></div>`; }
+function lockSetDialog(){
+  const on = lockHas();
+  $('impTitle').textContent = on ? 'Đổi mã PIN' : 'Đặt mã PIN khóa màn hình';
+  $('impBody').innerHTML = (on ? lockPinField('pinOld', 'Mã PIN hiện tại') : '<p class="note" style="margin-top:0">Mã PIN gồm 4 đến 8 chữ số. Không dùng ngày sinh, số điện thoại hay dãy dễ đoán (1234, 0000…). Nếu quên, bạn mở lại được bằng cách chọn lại đúng thư mục dữ liệu.</p>')
+    + lockPinField('pinNew', on ? 'Mã PIN mới' : 'Mã PIN') + lockPinField('pinNew2', 'Nhập lại mã PIN') + '<p class="note" id="pinErr" style="color:var(--red);min-height:20px" aria-live="polite"></p>';
+  $('impFoot').innerHTML = '<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn pri" id="pinGo" onclick="lockSetSave()">Lưu mã PIN</button>';
+  openModal();
+  $('impBody').querySelectorAll('input').forEach(i => { i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 8); $('pinErr').textContent = ''; }); i.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); lockSetSave(); } }); });
+  setTimeout(() => $(on ? 'pinOld' : 'pinNew').focus(), 50);
+}
+async function lockSetSave(){
+  const err = t => { $('pinErr').textContent = t; };
+  const on = lockHas(), a = $('pinNew').value, b2 = $('pinNew2').value;
+  try{
+    if(on && !(await lockCheck($('pinOld').value))) return err('Mã PIN hiện tại chưa đúng.');
+    if(!pinValid(a)) return err('Mã PIN phải gồm 4 đến 8 chữ số.');
+    if(/^(\d)\1+$/.test(a) || '0123456789'.includes(a) || '9876543210'.includes(a)) return err('Mã PIN quá dễ đoán (số lặp lại hoặc dãy liên tiếp). Hãy chọn mã khác.');
+    if(a !== b2) return err('Hai lần nhập mã PIN chưa khớp nhau.');
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    cfg.khoa = {salt, hash: await lockHash(a, salt), phut: on ? (cfg.khoa.phut ?? 10) : 10};
+    await writeSettingsRaw(); closeModal(); lockRenderSet();
+    toast(on ? 'Đã đổi mã PIN' : 'Đã bật khóa màn hình. Sẽ tự khóa sau 10 phút không thao tác.', 4000);
+  }catch(e){ err(e.message); }
+}
+function lockOffDialog(){
+  $('impTitle').textContent = 'Tắt khóa màn hình';
+  $('impBody').innerHTML = lockPinField('pinOld', 'Nhập mã PIN hiện tại để tắt') + '<p class="note" id="pinErr" style="color:var(--red);min-height:20px" aria-live="polite"></p>';
+  $('impFoot').innerHTML = '<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn danger" onclick="lockOffSave()">Tắt khóa</button>';
+  openModal(); const i = $('pinOld');
+  i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 8); });
+  i.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); lockOffSave(); } });
+  setTimeout(() => i.focus(), 50);
+}
+async function lockOffSave(){
+  if(!(await lockCheck($('pinOld').value))){ $('pinErr').textContent = 'Mã PIN chưa đúng.'; return; }
+  delete cfg.khoa; await writeSettingsRaw(); closeModal(); lockRenderSet(); toast('Đã tắt khóa màn hình');
+}
+
+// ===================== MENU THẢ XUỐNG ▾ (bản 2.11) =====================
+// Gom các nút cùng việc vào một nút; bấm để mở, bấm ra ngoài hoặc Esc để đóng.
+function ddCloseAll(except){
+  document.querySelectorAll('.dd.open').forEach(d => { if(d !== except){ d.classList.remove('open'); const b = d.querySelector('[data-dd]'); if(b) b.setAttribute('aria-expanded','false'); } });
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-dd]');
+  if(t){ const d = t.closest('.dd'), open = !d.classList.contains('open'); ddCloseAll(d); d.classList.toggle('open', open); t.setAttribute('aria-expanded', String(open));
+    if(open){ const f = d.querySelector('.dd-m button'); if(f && e.detail === 0) f.focus(); } return; }
+  // chọn một mục trong menu hoặc bấm ra ngoài → đóng menu (mục vẫn chạy việc của nó)
+  ddCloseAll(null);
+});
+document.addEventListener('keydown', e => {
+  const d = document.querySelector('.dd.open'); if(!d) return;
+  if(e.key === 'Escape'){ e.stopPropagation(); ddCloseAll(null); const b = d.querySelector('[data-dd]'); if(b) b.focus(); return; }
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    const it = [...d.querySelectorAll('.dd-m button')]; if(!it.length) return; e.preventDefault();
+    const i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length].focus();
+  }
+}, true);
+
+// ===================== Ô LỆNH NHANH – Ctrl + K (bản 2.11) =====================
+// Gõ vài chữ (có dấu hoặc không dấu) tên việc cần làm → Enter. Chỉ mở chức năng sẵn có, không tự lưu/xoá gì.
+const goSo = () => showPage('so');
+function cmdList(){
+  const viec = k => () => { goSo(); soSel.viec = k; soSel.noMa = false; soPage = 1; renderSo(); };
+  return [
+    {i:'＋', t:'Thêm hồ sơ vào Sổ theo dõi', k:'them moi so', run:() => { goSo(); openSoForm(); }},
+    {i:'＋', t:'Thêm hồ sơ dịch vụ công', k:'them moi dvc tam tru thuong tru', run:() => { showPage('dvc'); openDvcForm(); }},
+    {i:'＋', t:'Thêm hồ sơ văn bản', k:'them moi van ban bien ban word', run:() => { showPage('vb'); openVbForm(); }},
+    {i:'🔖', t:'Nhận mã từ cổng', k:'ma ho so cong dan', run:() => { goSo(); maPortalReceive(); }},
+    {i:'✏️', t:'Nhập mã nhanh (hồ sơ chưa có mã)', k:'go ma tay', run:() => { goSo(); quickMa(); }},
+    {i:'📥', t:'Lấy kết quả từ cổng', k:'kq lay ket qua cong', run:() => { goSo(); kqPortalCopy(); }},
+    {i:'🔄', t:'Đồng bộ kết quả (quét thư mục KetQua)', k:'kq pdf quet', run:() => { goSo(); syncKq(); }},
+    {i:'📎', t:'Gắn PDF hàng loạt', k:'kq ket qua file', run:() => { goSo(); bulkPdf(); }},
+    {i:'✏️', t:'Đổi tên ảnh scan CT01 / Hợp đồng', k:'doi ten anh scan', run:() => renameScans()},
+    {i:'⏰', t:'Xem hồ sơ sắp đến hạn / quá hạn', k:'han tre viec hom nay', run:viec('han')},
+    {i:'⏳', t:'Xem hồ sơ đang chờ kết quả', k:'cho kq viec hom nay', run:viec('choKq')},
+    {i:'💳', t:'Xem hồ sơ chưa thanh toán', k:'thanh toan tien le phi viec hom nay', run:viec('chuaTT')},
+    {i:'⚠', t:'Xem hồ sơ chưa có mã', k:'loc chua ma viec hom nay', run:() => { goSo(); soSel.viec = ''; soSel.noMa = true; soPage = 1; renderSo(); }},
+    {i:'⬆', t:'Nhập Sổ theo dõi từ Excel', k:'nhap excel import so', run:() => { goSo(); pickImport('so'); }},
+    {i:'⬇', t:'Xuất Sổ theo dõi ra Excel', k:'xuat excel export so', run:() => { goSo(); exportSo(); }},
+    {i:'⬆', t:'Nhập hồ sơ DVC từ Excel', k:'nhap excel import dvc', run:() => { showPage('dvc'); pickImport('dvc'); }},
+    {i:'⬇', t:'Xuất hồ sơ DVC ra Excel', k:'xuat excel export dvc', run:() => { showPage('dvc'); exportDvc(); }},
+    {i:'📱', t:'Đồng bộ với iPhone', k:'dien thoai phone', run:() => openPhone()},
+    {i:'📒', t:'Mở Sổ theo dõi hồ sơ', k:'trang so', run:goSo},
+    {i:'🏠', t:'Mở Hồ sơ dịch vụ công', k:'trang dvc', run:() => showPage('dvc')},
+    {i:'📝', t:'Mở Văn bản, biểu mẫu', k:'trang van ban', run:() => showPage('vb')},
+    {i:'⚙️', t:'Mở Cài đặt mặc định', k:'trang cai dat thiet lap', run:() => showPage('set')},
+    {i:'🔒', t:'Khóa màn hình ngay', k:'khoa lock pin roi may', run:() => lockNow()},
+    {i:'↶', t:'Hoàn tác thao tác vừa làm', k:'undo ctrl z', run:() => doUndo()}
+  ];
+}
+let ckItems = [], ckSel = 0;
+function cmdOpen(){
+  let bg = $('ckBg');
+  if(!bg){
+    bg = document.createElement('div'); bg.className = 'ck-bg'; bg.id = 'ckBg';
+    bg.innerHTML = '<div class="ck" role="dialog" aria-modal="true" aria-label="Lệnh nhanh"><input id="ckQ" type="text" autocomplete="off" spellcheck="false" placeholder="Gõ việc cần làm, ví dụ: nhan ma, xuat excel, sap han…" aria-label="Tìm lệnh"><div class="ck-l" id="ckL" role="listbox"></div><div class="ck-f">↑ ↓ để chọn · Enter để chạy · Esc để đóng</div></div>';
+    document.body.appendChild(bg);
+    bg.addEventListener('mousedown', e => { if(e.target === bg) cmdClose(); });
+    $('ckQ').addEventListener('input', () => { ckSel = 0; cmdRender(); });
+    $('ckQ').addEventListener('keydown', e => {
+      if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); return cmdClose(); }
+      if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(ckItems.length){ ckSel = (ckSel + (e.key === 'ArrowDown' ? 1 : -1) + ckItems.length) % ckItems.length; cmdRender(); } }
+      if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); cmdRun(ckSel); }
+    });
+    $('ckL').addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if(b) cmdRun(+b.dataset.ck); });
+  }
+  if($('impModal').classList.contains('show')) closeModal();
+  ddCloseAll(null);
+  bg.classList.add('show'); $('ckQ').value = ''; ckSel = 0; cmdRender(); $('ckQ').focus();
+}
+function cmdClose(){ const bg = $('ckBg'); if(bg) bg.classList.remove('show'); }
+function cmdRender(){
+  // tìm không dấu: mọi từ gõ vào đều phải có trong tên lệnh hoặc từ khoá
+  const words = norm($('ckQ').value).split(' ').filter(Boolean);
+  ckItems = cmdList().filter(c => { const h = norm(c.t + ' ' + c.k); return words.every(w => h.includes(w)); });
+  $('ckL').innerHTML = ckItems.length
+    ? ckItems.map((c, i) => `<button type="button" class="ck-i ${i === ckSel ? 'on' : ''}" role="option" aria-selected="${i === ckSel}" data-ck="${i}"><span aria-hidden="true">${c.i}</span>${esc(c.t)}${i === ckSel ? '<small>Enter</small>' : ''}</button>`).join('')
+    : '<div class="ck-empty">Không có lệnh nào khớp. Thử gõ ngắn hơn, ví dụ “excel”, “ma”, “han”.</div>';
+  const on = $('ckL').querySelector('.on'); if(on) on.scrollIntoView({block:'nearest'});
+}
+function cmdRun(i){
+  const c = ckItems[i]; if(!c) return;
+  cmdClose();
+  try { const r = c.run(); if(r && r.catch) r.catch(err => toast('Không chạy được lệnh: ' + err.message)); }
+  catch(err){ toast('Không chạy được lệnh: ' + err.message); }
+}
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')){
+    e.preventDefault(); e.stopPropagation();
+    const bg = $('ckBg'); bg && bg.classList.contains('show') ? cmdClose() : cmdOpen();
+  }
+}, true);
 function fillLists(){
   const kv = [...new Set([...cfg.khuVuc.map(k=>k.ten), ...db.records.map(r=>r.khuVuc), ...db.dvc.map(r=>r.khuVuc)].filter(Boolean))];
   const cq = [...new Set([cfg.coQuan, ...db.records.map(r=>r.coQuan), ...db.dvc.map(r=>r.coQuan)].filter(Boolean))];
@@ -957,7 +1337,7 @@ const stCls = s => ST_CLS[s] || 's-other';
 const BLANK = '(Trống)';
 // mã thật (G01.000.000.000-250101-0001…) khác với nội dung gõ tay ("Khai báo tạm trú NNN", "Cấm ĐKNCT"…)
 const isRealCode = ma => { const t = String(ma||'').trim(); return /^[A-Za-z]\d{2}\.\d{3}/.test(t) || (t.match(/\d/g)||[]).length >= 8; };
-const soSel = {tt:new Set(), kv:new Set(), noMa:false};
+const soSel = {tt:new Set(), kv:new Set(), noMa:false, viec:''};
 let soPage = 1; const PAGE = 60;
 
 const soPick = new Set();
@@ -976,14 +1356,69 @@ function soFiltered(){
   const q = norm($('soQ').value), fp = $('soPay').value, ftk = $('soTK').value;
   return db.records.filter(r => {
     if(soSel.noMa && String(r.ma || '').trim()) return false;
+    if(soSel.viec && VIEC[soSel.viec] && !VIEC[soSel.viec].test(r)) return false;
     if(soSel.tt.size && !soSel.tt.has(r.tinhTrang || BLANK)) return false;
     if(soSel.kv.size && !soSel.kv.has(r.khuVuc || BLANK)) return false;
     if(fp && String(+!!r.thanhToan) !== fp) return false;
     if(ftk === '-' ? !!r.tk : (ftk && r.tk !== ftk)) return false;
     if(q && !norm([r.ma,r.ten,r.diaChi,r.coQuan,r.khuVuc,r.ghiChu].join(' ')).includes(q)) return false;
     return true;
-  }).sort(soSortFn($('soSort').value));
+  }).sort(soSel.viec === 'han' ? (a,b) => hanOf(a).localeCompare(hanOf(b)) : soSortFn($('soSort').value));
 }
+// ===================== BẢNG "VIỆC HÔM NAY" (bản 2.11) =====================
+// Thời hạn giải quyết (ngày làm việc), tính từ ngày đăng ký ghi trong Sổ:
+//  - Đăng ký thường trú: 07 ngày làm việc – Luật Cư trú 2020, Điều 22 khoản 3.
+//  - Đăng ký tạm trú, gia hạn tạm trú: 03 ngày làm việc – Luật Cư trú 2020, Điều 28 khoản 3, 4.
+//  - Các thủ tục khác (xóa, xác nhận, khai báo người nước ngoài…): chưa tính hạn.
+// Chỉ bỏ qua Thứ Bảy, Chủ nhật; CHƯA trừ ngày lễ, Tết → gần ngày lễ cần tự xem lại.
+// Khi luật thay đổi thời hạn: sửa con số trong HAN_NGAY.
+const HAN_NGAY = r => {
+  const n = norm(r.ghiChu || '');
+  if(!n || /NNN|NUOC NGOAI|KHAI BAO|LUU TRU|XOA|XAC NHAN|TACH HO|DIEU CHINH/.test(n)) return 0;
+  if(/THUONG TRU/.test(n)) return 7;
+  if(/TAM TRU|GIA HAN/.test(n)) return 3;
+  return 0;
+};
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function addWorkDays(iso, n){
+  const d = new Date(iso + 'T00:00:00'); if(isNaN(d)) return '';
+  while(n > 0){ d.setDate(d.getDate() + 1); const w = d.getDay(); if(w !== 0 && w !== 6) n--; }
+  return isoOf(d);
+}
+// hồ sơ còn đang giải quyết (chưa trả, chưa bị trả)
+const dangGiaiQuyet = r => ['', 'Mới đăng ký', 'Đang xử lý'].includes(r.tinhTrang || '');
+const hanOf = r => { const n = HAN_NGAY(r); return n && dangGiaiQuyet(r) && /^\d{4}-\d{2}-\d{2}/.test(r.ngay || '') ? addWorkDays(r.ngay.slice(0,10), n) : ''; };
+const VIEC = {
+  // sắp đến hạn = hạn rơi vào hôm nay hoặc ngày làm việc kế tiếp; quá hạn cũng tính vào đây
+  han:   {c:'#b5483c', t:'Sắp đến hạn / quá hạn', test: r => { const h = hanOf(r); return !!h && h <= addWorkDays(todayISO(), 1); }},
+  choKq: {c:'#3e66ad', t:'Đang chờ kết quả',      test: r => dangGiaiQuyet(r) && isRealCode(r.ma)},
+  chuaTT:{c:'#a0701c', t:'Chưa thanh toán',       test: r => dangGiaiQuyet(r) && !r.thanhToan}
+};
+const THU = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+function renderToday(){
+  const el = $('soToday'), all = db.records; el.hidden = !all.length; if(!all.length) return;
+  const t = todayISO(), d = new Date();
+  const noMa = all.filter(r => !String(r.ma || '').trim()).length;
+  const han = all.filter(VIEC.han.test), qua = han.filter(r => hanOf(r) < t).length;
+  const n = k => all.filter(VIEC[k].test).length;
+  const tile = (attr, on, c, num, title, sub, extra = '') =>
+    `<div class="td ${on ? 'on' : ''} ${num ? '' : 'zero'}" role="button" tabindex="0" aria-pressed="${on}" ${attr} style="--c:${c}"><b>${num}</b><span>${title}</span><small>${sub}</small>${extra}</div>`;
+  const loc = soSel.noMa || soSel.viec;
+  el.innerHTML = `<div class="today-h"><span><b>Việc hôm nay</b> · ${THU[d.getDay()]}, ${fmtDate(t)}</span>${loc ? '<a href="#" data-viecclr="1">Hiện tất cả hồ sơ</a>' : '<span>Bấm vào ô để lọc danh sách</span>'}</div>`
+    + tile('data-nomaf="1"', soSel.noMa, '#c8741a', noMa, 'Chưa có mã hồ sơ', 'Cần nhận mã từ cổng', noMa ? '<span class="lk" data-quickma="1">✏️ Nhập mã nhanh</span>' : '')
+    + tile('data-viec="han"', soSel.viec === 'han', VIEC.han.c, han.length, VIEC.han.t, qua ? `${qua} hồ sơ đã quá hạn` : 'Hạn hôm nay hoặc ngày làm việc tới')
+    + tile('data-viec="choKq"', soSel.viec === 'choKq', VIEC.choKq.c, n('choKq'), VIEC.choKq.t, 'Đã có mã, chưa trả kết quả')
+    + tile('data-viec="chuaTT"', soSel.viec === 'chuaTT', VIEC.chuaTT.c, n('chuaTT'), VIEC.chuaTT.t, 'Hồ sơ đang giải quyết');
+}
+function setViec(k){ soSel.viec = soSel.viec === k ? '' : k; if(soSel.viec) soSel.noMa = false; soPage = 1; renderSo(); }
+$('soToday').addEventListener('click', e => {
+  if(e.target.closest('[data-quickma]')){ e.stopPropagation(); return quickMa(); }
+  if(e.target.closest('[data-viecclr]')){ e.preventDefault(); e.stopPropagation(); soSel.viec = ''; soSel.noMa = false; soPage = 1; return renderSo(); }
+  const v = e.target.closest('[data-viec]'); if(v){ e.stopPropagation(); return setViec(v.dataset.viec); }
+  if(e.target.closest('[data-nomaf]')) soSel.viec = '';   // để handler chung của trang Sổ bật/tắt lọc "chưa có mã"
+});
+$('soToday').addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('td')){ e.preventDefault(); e.target.click(); } });
+
 function codeHTML(ma, id){
   const m = String(ma||'').match(/^(.*?)-(\d{6})-(\d+)$/);
   if(!String(ma||'').trim()) return id ? `<button type="button" class="noma" data-noma="${id}" title="Bấm để dán mã hồ sơ">Chưa có mã</button>` : `<span class="code" style="color:var(--faint);font-style:italic">Chưa có mã</span>`;
@@ -1000,9 +1435,8 @@ function renderSo(){
     return `<button class="st ${on?'on':''} ${off?'off':''}" data-tt="${esc(s)}"><b>${c}</b><span>${esc(s)}</span><div class="bar"><i style="width:${total?c/total*100:0}%;background:${ST_BAR[stCls(s)]}"></i></div></button>`;
   }).join('') + (() => { const n = all.filter(r => !String(r.ma || '').trim()).length;
       return `<button class="st ${soSel.noMa?'on':''}" data-nomaf="1" title="Hồ sơ để trống mã"><b style="color:#c8741a">${n}</b><span>Chưa có mã hồ sơ</span><div class="bar"><i style="width:${total?n/total*100:0}%;background:#e8913a"></i></div></button>`; })();
-  { const n = all.filter(r => !String(r.ma || '').trim()).length, bar = $('soNoMaBar'), bd = $('soBadge');
-    bar.hidden = !n; bd.hidden = !n; bd.textContent = n;
-    if(n) bar.innerHTML = `<span>⚠ Có <b>${n}</b> hồ sơ chưa có mã hồ sơ</span><span class="row"><button class="btn sm" type="button" data-nomaf="1">${soSel.noMa ? 'Hiện tất cả' : 'Xem ngay'}</button><button class="btn sm pri" type="button" onclick="quickMa()">✏️ Nhập mã nhanh</button></span>`; }
+  { const n = all.filter(r => !String(r.ma || '').trim()).length, bd = $('soBadge'); bd.hidden = !n; bd.textContent = n; }
+  renderToday();
   // khu vực
   const kv = {}; all.forEach(r => { const v = r.khuVuc || BLANK; kv[v] = (kv[v]||0)+1; });
   const keys = Object.keys(kv).sort((a,b) => a===BLANK ? 1 : b===BLANK ? -1 : a.localeCompare(b,'vi'));
@@ -1369,7 +1803,11 @@ function bpMatch(fileName, ix){
   return {recs:[], how:''};
 }
 let kqPending = 0, syncWarned = false;
-function updSyncBtn(){ const b = $('btnSync'); if(b) b.textContent = '🔄 Đồng bộ kết quả' + (kqPending ? ` · ${kqPending}` : ''); }
+function updSyncBtn(){
+  const b = $('btnSync'); if(b) b.textContent = '🔄 Đồng bộ kết quả' + (kqPending ? ` · ${kqPending}` : '');
+  // nút menu "Kết quả" hiện số file chờ đồng bộ để không bị khuất trong menu
+  const m = $('btnKqMenu'); if(m){ m.textContent = '📄 Kết quả' + (kqPending ? ` · ${kqPending}` : '') + ' ▾'; m.classList.toggle('pri', !!kqPending); }
+}
 // ---- đọc mã hồ sơ trong PDF thông báo (chữ thật, không cần thư viện ngoài) ----
 const MA_RE = /[A-Z]\d{2}\.\d{3}\.\d{3}-\d{6}-\d{6}/;
 async function inflateZ(u8){
@@ -2920,6 +3358,7 @@ function addSyncTime(){ const t = readSyncTimes(); t.push('12:00'); renderSyncTi
 $('asTimes').addEventListener('click', e => { const b = e.target.closest('[data-asdel]'); if(!b) return; const t = readSyncTimes(); t.splice(+b.dataset.asdel, 1); renderSyncTimes(t); });
 function renderSettings(){
   try{ renderDn(); }catch(e){}
+  lockRenderSet();
   renderFolders();
   $('s_asOn').checked = !!cfg.autoSync.on; renderSyncTimes(cfg.autoSync.times || []);
   SET_INPUTS.forEach(k => $('s_'+k).value = cfg[k] || '');

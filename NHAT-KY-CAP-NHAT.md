@@ -77,3 +77,32 @@
 - Sổ theo dõi có nút mới **🔖 Nhận mã từ cổng**: điền mã hồ sơ cho các hồ sơ chưa có mã. Sổ ghép theo số định danh và thủ tục; hồ sơ thiếu số định danh thì ghép theo họ tên và gắn nhãn "cần kiểm tra". Bảng xác nhận cho biết từng mã được ghép với hồ sơ nào; bạn bấm Xác nhận thì Sổ mới ghi. Hồ sơ còn ở mục Hồ sơ dịch vụ công được điền mã và chuyển sang Sổ theo dõi. Sổ không ghi đè hồ sơ đã có mã. Có thể hoàn tác bằng Ctrl + Z.
 - Nút ⚡ bản 6: ở trang **Hồ sơ → Mới đăng ký / Đang xử lý** trên cổng, ⚡ mở xem từng hồ sơ để đọc mã, thủ tục, ngày nộp, họ tên và số định danh, rồi đóng lại. Bấm **📋 Chép mã** để mang dữ liệu sang Sổ. ⚡ chỉ xem, không bấm Sửa, Xóa, Lưu hay Nộp.
 - Cần kéo lại nút ⚡ trong Cài đặt.
+
+## Phiên bản 2.10.1 · 21/12/2026
+- Sửa lỗi ⚡ báo "không mở được chi tiết" ở một số hồ sơ. Lỗi xảy ra khi cổng vẽ lại danh sách sau mỗi lần đóng hộp, hoặc khi dòng "SỐ HỒ SƠ" trình bày khác. Bây giờ ⚡ tìm lại dòng mã ngay trước khi bấm, và bấm lại 1 lần nếu hộp chưa mở.
+- Cần kéo lại nút ⚡ trong Cài đặt.
+
+## Phiên bản 2.10.2 · 21/12/2026
+- ⚡ đọc được hộp chi tiết hồ sơ tạm trú: dòng đầu chỉ ghi mã (không có chữ "SỐ HỒ SƠ"), nhãn ghi "Họ và tên", có nhãn đánh số như "4.Số định danh…". ⚡ đọc theo mã ô của form cổng trước, không được thì đọc theo nhãn.
+- Cần kéo lại nút ⚡ trong Cài đặt.
+
+## 2.10.3 – 21/12/2026
+- ⚡ Đọc mã hồ sơ: đóng hộp chi tiết bằng nút **Quay lại** ở cuối hộp (mẫu tạm trú không có nút ×), trước đây ⚡ dừng sau 1 hồ sơ với lời báo "không đóng được hộp chi tiết". ⚡ không bao giờ bấm In CT01, Lưu, Nộp, Sửa, Xóa.
+
+## 2.11 – 21/12/2026
+- Gọn nút ở Sổ theo dõi: còn 5 nút (＋ Thêm hồ sơ · 🌐 Cổng DVC ▾ · 📄 Kết quả ▾ · 📊 Excel ▾ · 📱). Không bỏ chức năng nào. Nút “Kết quả” hiện số file chờ đồng bộ.
+- Thanh chọn nhiều: Sổ gộp “Đã/Chưa thanh toán” thành 💳 Thanh toán ▾; Hồ sơ DVC gộp 3 nút in thành 🖨 In ▾. Nút Xoá chuyển về cuối, màu đỏ nhạt.
+- Bảng “Việc hôm nay” ở đầu Sổ (thay dải vàng “chưa có mã”): Chưa có mã · Sắp đến hạn / quá hạn · Đang chờ kết quả · Chưa thanh toán. Bấm ô để lọc.
+  Hạn: thường trú 07 ngày làm việc (Luật Cư trú 2020, Điều 22 khoản 3); tạm trú, gia hạn tạm trú 03 ngày làm việc (Điều 28). Chỉ trừ Thứ Bảy, Chủ nhật, chưa trừ ngày lễ. Thủ tục khác chưa tính hạn.
+- Ô lệnh nhanh: Ctrl + K (hoặc nút 🔎 Lệnh nhanh ở thanh bên) → gõ tên việc, có dấu hay không dấu đều được → Enter.
+
+## 2.12 – 21/12/2026
+- Màn hình khóa bằng mã PIN (theo mẫu “nút đăng nhập chạy trốn”, dùng màu của app): khi chưa đúng mã, nút “Mở sổ” chạy né chuột; gõ đúng mã thì nút cắm vào ổ, bấm hoặc Enter để mở.
+- Bật trong Cài đặt mặc định → 🔒 Khóa màn hình: đặt / đổi / tắt mã PIN (4–8 chữ số), tự khóa sau 5/10/15/30 phút không thao tác (mặc định 10), nút “Khóa ngay”. Ctrl + K → “Khóa màn hình ngay”.
+- Khóa ngay khi mở thư mục dữ liệu. Sai 5 lần liên tiếp → chờ 30 giây. Đang khóa thì mọi phím tắt của app bị chặn.
+- Mã PIN chỉ lưu dạng mã hoá một chiều trong cai-dat.json; không lưu trên trình duyệt. Quên mã: bấm “Quên mã PIN?” và chọn lại đúng thư mục dữ liệu.
+- Chưa áp dụng cho giao diện điện thoại.
+
+## 2.12.1 – 21/12/2026
+- Điện thoại: màn hình khóa thêm rãnh “Mở sổ” có viền sáng chạy quanh; mỗi số nhập vào, nút tiến dần tới ổ cắm, đúng mã (hoặc Face ID / Touch ID) thì nút cắm vào ổ rồi mở. Bàn phím số và Face ID giữ nguyên.
+- Điện thoại: nhập sai mã PIN 5 lần liên tiếp → chờ 30 giây (tải lại trang vẫn phải chờ). Face ID / Touch ID vẫn mở được.
