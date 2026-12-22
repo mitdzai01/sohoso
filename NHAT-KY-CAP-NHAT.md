@@ -106,3 +106,14 @@
 ## 2.12.1 – 21/12/2026
 - Điện thoại: màn hình khóa thêm rãnh “Mở sổ” có viền sáng chạy quanh; mỗi số nhập vào, nút tiến dần tới ổ cắm, đúng mã (hoặc Face ID / Touch ID) thì nút cắm vào ổ rồi mở. Bàn phím số và Face ID giữ nguyên.
 - Điện thoại: nhập sai mã PIN 5 lần liên tiếp → chờ 30 giây (tải lại trang vẫn phải chờ). Face ID / Touch ID vẫn mở được.
+
+## 2.12.2 · 22/12/2026
+- Tự dọn bản sao lưu cũ trong thư mục SaoLuu: giữ các bản 30 ngày gần nhất + bản sớm nhất của mỗi tháng (giữ lâu dài); các bản khác tự xoá. Chạy 1 lần/ngày khi app lưu dữ liệu.
+- Chỉ xét file đúng mẫu `du-lieu-yyyy-mm-dd.json`; file khác trong SaoLuu không bị đụng tới.
+- Ứng dụng điện thoại không đổi (vẫn 2.12.1).
+
+## 2.12.3 · 22/12/2026 – nút ⚡ bản 7
+- Sửa lỗi ⚡ "Đọc mã hồ sơ" dừng sau 1 hồ sơ, báo "không đóng được hộp chi tiết" (mẫu chi tiết tạm trú).
+  Nguyên nhân: ⚡ bấm nhầm dấu × của ô chọn Tỉnh/Thành phố thay vì nút "Quay lại" ở cuối trang.
+- ⚡ bản 7: ưu tiên nút có chữ "Quay lại"/"Đóng"; bỏ qua dấu × của ô chọn; vẫn không bao giờ bấm In CT01/Lưu/Nộp/Sửa/Xóa.
+- Cần cài lại nút ⚡ trên thanh dấu trang (kéo nút mới từ Sổ hồ sơ).
