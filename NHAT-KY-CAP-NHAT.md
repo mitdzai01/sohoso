@@ -141,3 +141,12 @@
 - Mỗi trường chọn được loại dữ liệu; mỗi vị trí chọn riêng cách in (CHỮ HOA, Viết Hoa Đầu Từ, chữ thường, các kiểu ngày, số).
 - Sửa được mẫu đã nạp và file Word bất kỳ trên máy ("📂 Mở file Word trên máy"); lưu đè có giữ bản cũ trong DaXoa 30 ngày.
 - Sửa bộ văn bản có bảng "Tổng hợp trường": gõ số, kéo thả, chuyển nhiều trường cùng lúc, đổi tên và loại trường.
+
+## 2.14.1 · 26/12/2026 – nút ⚡ bản 8
+- Sửa lỗi: chép nhiều hồ sơ, ở trang thường trú (hoặc xác nhận cư trú) chọn Trường hợp rồi bấm ⚡ lần 2 thì mở lại tất cả các trang. Nay ⚡ điền tiếp đúng hồ sơ của trang đang đứng.
+- Trang bị tải lại: ⚡ hỏi điền hồ sơ nào. Bấm lại ở trang ban đầu: hỏi trước khi mở lại.
+- Cần kéo lại nút ⚡ lên thanh dấu trang.
+
+## 2.14.2 · 26/12/2026 – nút ⚡ bản 9
+- Trang thường trú, xác nhận cư trú: hộp xanh góc phải có nút "Điền tiếp". Chọn xong Trường hợp (và kiểu lập hộ nếu có) thì bấm, không phải bấm lại ⚡ trên thanh dấu trang.
+- Cần kéo lại nút ⚡ lên thanh dấu trang.
