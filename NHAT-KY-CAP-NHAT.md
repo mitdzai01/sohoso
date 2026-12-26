@@ -117,3 +117,27 @@
   Nguyên nhân: ⚡ bấm nhầm dấu × của ô chọn Tỉnh/Thành phố thay vì nút "Quay lại" ở cuối trang.
 - ⚡ bản 7: ưu tiên nút có chữ "Quay lại"/"Đóng"; bỏ qua dấu × của ô chọn; vẫn không bao giờ bấm In CT01/Lưu/Nộp/Sửa/Xóa.
 - Cần cài lại nút ⚡ trên thanh dấu trang (kéo nút mới từ Sổ hồ sơ).
+
+## 2.13 · 24/12/2026 – giao diện mới
+- Thanh bên kính mờ, bo tròn. Dưới "Sổ theo dõi hồ sơ" có 4 nhánh việc hôm nay kèm số lượng, bấm để lọc ngay từ trang bất kỳ.
+- Nút tròn ‹ để thu gọn / mở rộng thanh bên; rê chuột vào biểu tượng để xem tên mục.
+- Chế độ tối cho mọi trang và hộp thoại. Khi in, trang luôn nền trắng.
+- Thêm nút "Khóa màn hình" ở thanh bên.
+- Sửa: nút Sửa/Xóa của hồ sơ bị tràn ra ngoài khung ở màn hình 1366px.
+- Sửa: bấm "Giao diện điện thoại" rồi mở lại bản máy tính có thể gặp trang trắng.
+- Trình duyệt chỉ nhớ 2 lựa chọn giao diện (thu gọn, chế độ tối), không lưu dữ liệu hồ sơ.
+- Nút ⚡ vẫn là bản 7, ứng dụng điện thoại không đổi (2.12.1).
+
+## 2.14 · 26/12/2026 – Văn bản đến, đi · Quét giấy tờ · Nạp file
+- Máy tính: mục "Văn bản đến, đi" (sổ riêng, hạn xử lý, xuất Excel) và "Nạp file" (gói .enc từ iPhone, PDF, ảnh, Word).
+- iPhone: thanh bên mới, "Quét giấy tờ" bằng camera, "Tài liệu", "Gửi máy tính" (gói gửi đi được mã hoá, phải ghép mã một lần).
+- Dữ liệu nằm riêng: van-ban-den-di.json, khoa-ghep-iphone.json, thư mục VanBanDenDi. KHÔNG đưa các mục này lên GitHub.
+- Có bản sao lưu hằng ngày SaoLuu/van-ban-<ngày>.json, tự dọn như bản sao lưu của Sổ.
+- Lệnh nhanh Ctrl + K có thêm 2 mục mới. Thanh bên gọn hơn trên màn hình laptop thấp.
+- Thêm file mới trên GitHub: van-ban.js (bắt buộc tải lên cùng lúc).
+- Nút ⚡ không đổi (bản 7).
+- Cơ quan: chọn Tỉnh/Thành phố + Phường/Xã ngay trong hồ sơ, gõ không dấu, tìm cả nước (34 tỉnh, 3.321 đơn vị; cập nhật theo nghị quyết hiệu lực đến 20/9/2026). Mặc định vẫn Phường Gò Vấp. Đổi được hàng loạt bằng "📍 Đổi cơ quan".
+- Văn bản, biểu mẫu: nạp file Word bình thường rồi bấm "✎ Tạo trường" để chọn vị trí điền (bấm chỗ "……" hoặc bôi đen chữ).
+- Mỗi trường chọn được loại dữ liệu; mỗi vị trí chọn riêng cách in (CHỮ HOA, Viết Hoa Đầu Từ, chữ thường, các kiểu ngày, số).
+- Sửa được mẫu đã nạp và file Word bất kỳ trên máy ("📂 Mở file Word trên máy"); lưu đè có giữ bản cũ trong DaXoa 30 ngày.
+- Sửa bộ văn bản có bảng "Tổng hợp trường": gõ số, kéo thả, chuyển nhiều trường cùng lúc, đổi tên và loại trường.

@@ -112,12 +112,6 @@ select.inp{cursor:pointer}
 .prevreg span{font-size:13px}
 .fwarn{color:var(--red,#c0392b);font-size:12.5px;margin-top:4px;min-height:0}
 .fwarn:empty{display:none}
-.ord-list{display:flex;flex-direction:column;gap:6px}
-.ord-row{display:grid;grid-template-columns:20px 30px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:grab;user-select:none}
-.ord-row.drag{opacity:.4}.ord-row.over{border-color:var(--pri);box-shadow:0 -3px 0 var(--pri) inset}
-.ord-row .no{width:26px;height:26px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-weight:700;display:grid;place-items:center;font-size:13px}
-.ord-row .hd{color:#9a9a9a;font-size:16px;letter-spacing:-2px}
-.ord-row .mv{display:flex;gap:4px}.ord-row .mv button{width:30px;height:28px;border:1px solid var(--line);background:var(--field);border-radius:6px;cursor:pointer}.ord-row .mv button:disabled{opacity:.3;cursor:default}
 .vb-sortbtn{float:right;margin-top:-2px}
 .nkbox{background:var(--soft);border-radius:12px;padding:12px;margin-top:-4px}
 .nkrow{display:grid;grid-template-columns:1fr 90px 150px;gap:8px;margin-top:8px}
@@ -458,7 +452,7 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 .mini .undo-row{flex-direction:column}.mini .undo-row button{flex:none;width:34px}
 .mini .side-foot{padding:9px 0 0}.mini .side-tg svg{transform:rotate(180deg)}
 /* màn hình laptop thấp: thu nhỏ khoảng cách, thiếu nữa thì thanh bên cuộn được */
-@media (max-height:780px){.side-in{padding-top:9px;padding-bottom:9px;gap:1px}.side .logo{padding-bottom:7px}.side .nav,.side .cmdk-open{height:35px}.side-k button{height:26px}.side-k button::before{top:3px}.side-k::before{bottom:13px}.side-h{padding:6px 14px 2px}.undo-row{padding-bottom:6px}.undo-row button{height:30px}.side-foot{padding-top:6px}.mini .side .nav,.mini .cmdk-open{width:38px;height:38px}.mini .side-h{margin:5px 0}.mini .undo-row{flex-direction:row;gap:2px;padding-left:0;padding-right:0}.mini .undo-row button{width:27px;height:27px}}
+@media (max-height:780px){.side-in{padding-top:9px;padding-bottom:9px;gap:1px}.side .logo{padding-bottom:7px}.side .nav,.side .cmdk-open{height:32px}.side .logo i{width:36px;height:36px}.side-k button{height:24px}.side-k button::before{top:2px}.side-k::before{bottom:13px}.side-h{padding:6px 14px 2px}.undo-row{padding-bottom:6px}.undo-row button{height:30px}.side-foot{padding-top:6px}.mini .side .nav,.mini .cmdk-open{width:38px;height:38px}.mini .side-h{margin:5px 0}.mini .undo-row{flex-direction:row;gap:2px;padding-left:0;padding-right:0}.mini .undo-row button{width:27px;height:27px}}
 /* thanh bên mở rộng trên màn hình hẹp: thu các cột để nút Sửa/Xóa không tràn ra ngoài */
 @media (min-width:1181px) and (max-width:1560px){
   html:not(.mini) .main{padding-left:26px;padding-right:26px}
@@ -470,6 +464,33 @@ select.btn{appearance:auto;-webkit-appearance:auto;padding:0 8px}
 @media (min-width:1181px) and (max-width:1340px){.mini .dvc-item{gap:10px;grid-template-columns:22px 40px minmax(170px,1.4fr) minmax(140px,1.4fr) minmax(96px,.8fr) 140px minmax(110px,.9fr) 132px}}
 @media (max-width:760px){.side{display:none}.main{margin:0;border-radius:0;padding:20px 16px}}
 @media (prefers-reduced-motion:reduce){.side,.side-tg svg,.sw::after{transition:none}}
+/* chọn cơ quan */
+.cq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px}.cq-w{position:relative}.cq-n{grid-column:1/-1;color:#8a5200}
+.cq.khac .cq-p,.cq.khac .cq-t{border-color:#e0a23c;background:#fff7e3}
+.cq-l{position:absolute;z-index:12;right:0;top:calc(100% + 4px);width:max(100%,340px);max-width:80vw;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--line-3);border-radius:12px;box-shadow:0 14px 34px rgba(30,40,40,.22);padding:6px}
+.cq-l h5{margin:8px 10px 3px;font-size:12.5px;font-weight:500;color:var(--muted)}.cq-l p{margin:8px 10px;font-size:13.5px;color:var(--muted)}
+.cq-l button{display:flex;gap:10px;align-items:baseline;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}.cq-l button span{flex:1}.cq-l button small{color:var(--muted)}
+.cq-l button:hover,.cq-l button.on{background:var(--pri-soft)}.cq-o{color:#8a5200}
+/* tạo trường trong file Word */
+#te{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#te[hidden]{display:none}
+#te>header{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--card)}#te .tt{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline}#te .tt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.te-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px}.te-doc{overflow:auto;padding:22px;background:var(--line-2)}
+.te-pg{max-width:820px;margin:0 auto 16px;padding:38px 54px;background:#fff;color:#222;border-radius:4px;box-shadow:0 2px 12px rgba(30,40,40,.14);font:16px/1.55 "Times New Roman",Tinos,serif}
+.te-k{font:12.5px/1.4 "Be Vietnam Pro",sans-serif;color:#666;margin:-22px 0 10px}.te-p{min-height:1.55em;white-space:pre-wrap;tab-size:6;overflow-wrap:anywhere;cursor:text;border-radius:4px}.te-p:hover{background:#f2f7f6}.te-p.te-on{background:#fdf3d8}
+.te-t{width:100%;border-collapse:collapse;margin:4px 0}.te-t td{border:1px dashed #cfc8bb;padding:3px 7px;vertical-align:top}.te-box{border:1px dashed #b9b0a2;padding:4px 8px;margin:4px 0}
+.te-f{font:inherit;padding:0 4px;border:1px solid #6aa8a3;border-radius:5px;background:#dcefec;color:#17524e;cursor:pointer}.te-f:hover,.te-f.te-on{background:#f5d98a;border-color:#c99a2e;color:#3d2f08}.te-g{font:inherit;border:0;background:#eee;color:#555;border-radius:4px;padding:0 3px}
+::highlight(te-sel){background:#f3cd62;color:#222}
+#teSide{overflow:auto;padding:18px;border-left:1px solid var(--line);background:var(--card)}#teSide h3{margin:0 0 8px;font-size:16px}#teSide .lbl{margin-top:14px}#teSide .note+h3{margin-top:22px}
+.te-q{margin:0;padding:8px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow-wrap:anywhere}.te-v{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--pri-soft);white-space:pre-wrap;overflow-wrap:anywhere}.te-v small{color:var(--muted)}
+.te-c{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;cursor:pointer}.te-c .chk{flex:none}
+.te-i{display:flex;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;border:0;border-bottom:1px solid var(--line-2);background:none;color:var(--text);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}.te-i:hover{background:var(--pri-soft)}.te-i small{color:var(--muted);white-space:nowrap}
+.te-d{width:min(440px,92vw);border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card);color:var(--text)}.te-d::backdrop{background:rgba(20,32,32,.5)}.te-d h3{margin:0 0 14px;font-size:17px;overflow-wrap:anywhere}.te-d .btn{width:100%;justify-content:center}.te-d .inp{margin-top:8px}.te-d .note{margin:6px 0 16px}
+/* bảng tổng hợp trường */
+.ot-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:22px 0 8px}.ot-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:38px;margin-bottom:6px}
+.ot-w{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px}.ot{width:100%;border-collapse:collapse;font-size:14px}.ot th{position:sticky;top:0;z-index:1;background:var(--soft);text-align:left;font-weight:600;font-size:13px;padding:8px}.ot td{padding:5px 8px;border-top:1px solid var(--line-2);vertical-align:middle}
+.ot .inp,.ot-b .inp{height:34px;padding:4px 9px}.inp.n{width:54px;text-align:center}.ot .h{cursor:grab;color:var(--faint);letter-spacing:-2px;user-select:none}.ot tr.on td{background:var(--pri-soft)}.ot tr.drag{opacity:.4}.ot tr.over td{box-shadow:0 3px 0 var(--pri) inset}
+.te-m1{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--text);font:inherit;font-size:12.5px}button.te-m1{cursor:pointer}button.te-m1:hover{border-color:var(--pri)}
+@media (max-width:900px){.te-m{grid-template-columns:1fr;grid-template-rows:1fr auto}#teSide{max-height:46vh;border-left:0;border-top:1px solid var(--line)}.te-pg{padding:20px}}
 /* ===================== CHẾ ĐỘ TỐI (bản 2.13) – chỉ trên màn hình; khi in luôn nền trắng ===================== */
 @media screen{
 html.dark{color-scheme:dark;
@@ -487,6 +508,7 @@ html.dark{color-scheme:dark;
 .dark .noma{background:#4a3520;border-color:#a8743c;color:#f5bd80}.dark .noma:hover{background:#5a4127}
 .dark .warn,.dark .permbar,.dark .kq-warn{background:#453a1f;border-color:#6b5a2e;color:#f3d999}
 .dark .drop.err{background:#4a2b29;border-color:#8a504a}
+.dark .cq.khac .cq-p,.dark .cq.khac .cq-t{background:#453a1f;border-color:#a8843c}.dark .cq-n,.dark .cq-o{color:#f2cd85}
 .dark .start-card p{color:var(--muted)}
 .dark .selbar,.dark .toast{background:#35575a}
 .dark .modal,.dark .drawer,.dark .ck,.dark .dd-m{border:1px solid var(--line)}
@@ -551,7 +573,7 @@ html.dark{color-scheme:dark;
     <div class="side-sp"></div>
     <button class="nav" type="button" id="sideDark" role="switch" aria-checked="false" data-tip="Chế độ tối"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg><span class="st-x">Chế độ tối</span><span class="sw st-x"></span></button>
     <div class="undo-row"><button id="btnUndo" onclick="doUndo()" disabled title="Hoàn tác (Ctrl + Z)" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg><span class="st-x">Hoàn tác</span></button><button id="btnRedo" onclick="doRedo()" disabled title="Làm lại (Ctrl + Y)" aria-label="Làm lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l4 4-4 4M20 9H10a5.5 5.5 0 0 0 0 11h3"/></svg><span class="st-x">Làm lại</span></button></div>
-    <div class="side-foot" data-tip="save"><span class="side-av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4L11 8h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span class="dot" id="saveDot"></span></span><div class="st-x"><span id="saveText">Chưa mở thư mục</span><div class="side-dir"><b id="dirName"></b> <a href="#" id="changeDir">Đổi thư mục</a></div><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.13 · 24/12/2026</div></div></div>
+    <div class="side-foot" data-tip="save"><span class="side-av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4L11 8h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span class="dot" id="saveDot"></span></span><div class="st-x"><span id="saveText">Chưa mở thư mục</span><div class="side-dir"><b id="dirName"></b> <a href="#" id="changeDir">Đổi thư mục</a></div><div class="ver" title="Sau khi cập nhật lên GitHub và Ctrl + F5, số này phải đổi theo bản mới">Phiên bản 2.14 · 26/12/2026</div></div></div>
     </div>
   </aside>
 
@@ -603,6 +625,7 @@ html.dark{color-scheme:dark;
         <div class="dd up"><button class="btn sm" type="button" data-dd aria-haspopup="true" aria-expanded="false">💳 Thanh toán ▾</button>
           <div class="dd-m" role="menu"><button type="button" role="menuitem" data-bulk="pay1">Đã thanh toán</button><button type="button" role="menuitem" data-bulk="pay0">Chưa thanh toán</button></div></div>
         <select class="btn sm" id="soBulkTK" title="Đặt TK"><option value="">Đặt TK…</option><option value="1">TK 1</option><option value="2">TK 2</option><option value="-">Bỏ TK</option></select>
+        <button class="btn sm" type="button" onclick="cqBulk('so')">📍 Đổi cơ quan</button>
         <button class="btn sm pri" data-bulk="share">📤 Chia sẻ PDF</button>
         <button class="btn sm pri" data-bulk="xls">Xuất Excel</button>
         <button class="btn sm" data-bulk="clear">Bỏ chọn</button>
@@ -637,6 +660,7 @@ html.dark{color-scheme:dark;
         <button class="btn sm pri" onclick="copyManyForPortal()" title="Chép các hồ sơ đã chọn – trên cổng bấm ⚡ để mở mỗi hồ sơ một tab và điền sẵn">📤 Chép để nộp (nhiều)</button>
         <div class="dd up"><button class="btn sm" type="button" data-dd aria-haspopup="true" aria-expanded="false">🖨 In ▾</button>
           <div class="dd-m" role="menu"><button type="button" role="menuitem" onclick="bulkPrint('both')">In CT01 + Hợp đồng</button><button type="button" role="menuitem" onclick="bulkPrint('ct')">In CT01</button><button type="button" role="menuitem" onclick="bulkPrint('hd')">In hợp đồng</button></div></div>
+        <button class="btn sm" onclick="cqBulk('dvc')">📍 Đổi cơ quan</button>
         <button class="btn sm" onclick="transferToSo(db.dvc.filter(r => dvcSel.has(r.id)))">Chuyển vào Sổ theo dõi</button>
         <button class="btn sm pri" onclick="exportDvc()">Xuất Excel</button>
         <button class="btn sm" onclick="dvcSel.clear();renderDvc()">Bỏ chọn</button>
@@ -649,6 +673,7 @@ html.dark{color-scheme:dark;
       <div class="page-h">
         <div><h1>Văn bản, biểu mẫu</h1><p id="vbSub"></p></div>
         <div class="row">
+          <button class="btn" onclick="teOpenFile()" title="Mở file Word bất kỳ trên máy để tạo trường mail merge">📂 Mở file Word trên máy</button>
           <button class="btn" onclick="vbPickExcel()">Nhập từ Excel</button>
           <button class="btn" onclick="vbExportXlsx()">Xuất Excel</button>
           <button class="btn pri" onclick="openVbForm()">＋ Thêm hồ sơ</button>
@@ -786,7 +811,7 @@ html.dark{color-scheme:dark;
       <div class="sec-t">Người đăng ký</div>
       <div><label class="lbl">Họ và tên *</label><input class="inp" data-k="ten" required list="dlTen"></div>
       <div><label class="lbl">Địa chỉ</label><input class="inp" data-k="diaChi" list="dlDC"></div>
-      <div class="full"><label class="lbl">Cơ quan</label><input class="inp" data-k="coQuan" list="dlCQ"></div>
+      <div class="full"><label class="lbl">Cơ quan</label><input class="inp" data-k="coQuan"></div>
       <div class="sec-t">Theo dõi</div>
       <div><label class="lbl">Khu vực</label><input class="inp" data-k="khuVuc" list="dlKV"></div>
       <div><label class="lbl">TK</label><select class="inp" data-k="tk"><option value="">Chưa chọn</option><option>1</option><option>2</option></select></div>
@@ -1071,7 +1096,7 @@ function stampSo(){
 }
 // ---- tự dọn bản sao lưu cũ trong SaoLuu ----
 // Giữ: các bản trong 30 ngày gần nhất + bản sớm nhất của mỗi tháng (giữ lâu dài).
-// Chỉ xét file đúng mẫu du-lieu-yyyy-mm-dd.json; file khác trong SaoLuu không đụng tới.
+// Chỉ xét file đúng mẫu du-lieu-yyyy-mm-dd.json và van-ban-yyyy-mm-dd.json (mỗi loại giữ riêng bản đầu tháng); file khác trong SaoLuu không đụng tới.
 // Chạy tối đa 1 lần/ngày mỗi phiên làm việc.
 const BAK_KEEP_DAYS = 30;
 let bakPrunedDay = '';
@@ -1080,8 +1105,8 @@ async function bakPrune(bd){
   try{
     const files = [];
     for await (const [name, h] of bd.entries()){
-      const m = h.kind === 'file' && /^du-lieu-(\d{4})-(\d{2})-(\d{2})\.json$/.exec(name);
-      if(m) files.push({name, day:`${m[1]}-${m[2]}-${m[3]}`, month:`${m[1]}-${m[2]}`});
+      const m = h.kind === 'file' && /^(?:du-lieu|van-ban)-(\d{4})-(\d{2})-(\d{2})\.json$/.exec(name);
+      if(m) files.push({name, day:`${m[1]}-${m[2]}-${m[3]}`, month:`${name.slice(0, 7)}${m[1]}-${m[2]}`});
     }
     if(files.length <= BAK_KEEP_DAYS) return;
     const c = new Date(); c.setDate(c.getDate() - BAK_KEEP_DAYS);
@@ -1148,6 +1173,170 @@ function showPage(p){
 }
 document.querySelectorAll('.nav[data-page]').forEach(n => n.onclick = () => showPage(n.dataset.page));
 
+/* =========================================================
+   DANH MỤC ĐƠN VỊ HÀNH CHÍNH 2 CẤP (tỉnh/thành phố – xã/phường/đặc khu)
+   34 tỉnh, thành phố · 3.321 xã, phường, đặc khu.
+   Căn cứ: Quyết định 19/2025/QĐ-TTg (danh mục, mã số từ 01/7/2025) và các nghị quyết năm 2026:
+     30/2026/QH16, 237/NQ-UBTVQH16 (Đồng Nai, từ 30/4/2026) · 36/2026/QH16 (Quảng Ninh, từ 01/9/2026)
+     39/2026/QH16, 388/NQ-UBTVQH16 (Bắc Ninh, từ 20/9/2026).
+   Nguồn dữ liệu: github.com/thanglequoc/vietnamese-provinces-database v5.2.0 (giấy phép MIT).
+   KHI ĐỊA GIỚI THAY ĐỔI: sửa trực tiếp ở đây. Mỗi dòng: Tỉnh|các phường|các xã|các đặc khu, tên cách nhau bằng dấu ;
+   ========================================================= */
+const DVHC_RAW = `Thành phố Hà Nội|Ba Đình;Ngọc Hà;Giảng Võ;Hoàn Kiếm;Cửa Nam;Phú Thượng;Hồng Hà;Tây Hồ;Bồ Đề;Việt Hưng;Phúc Lợi;Long Biên;Nghĩa Đô;Cầu Giấy;Yên Hoà;Ô Chợ Dừa;Láng;Văn Miếu - Quốc Tử Giám;Kim Liên;Đống Đa;Hai Bà Trưng;Vĩnh Tuy;Bạch Mai;Vĩnh Hưng;Định Công;Tương Mai;Lĩnh Nam;Hoàng Mai;Hoàng Liệt;Yên Sở;Phương Liệt;Khương Đình;Thanh Xuân;Từ Liêm;Thượng Cát;Đông Ngạc;Xuân Đỉnh;Tây Tựu;Phú Diễn;Xuân Phương;Tây Mỗ;Đại Mỗ;Thanh Liệt;Kiến Hưng;Hà Đông;Yên Nghĩa;Phú Lương;Sơn Tây;Tùng Thiện;Dương Nội;Chương Mỹ|Sóc Sơn;Kim Anh;Trung Giã;Đa Phúc;Nội Bài;Đông Anh;Phúc Thịnh;Thư Lâm;Thiên Lộc;Vĩnh Thanh;Phù Đổng;Thuận An;Gia Lâm;Bát Tràng;Thanh Trì;Đại Thanh;Ngọc Hồi;Nam Phù;Yên Xuân;Quang Minh;Yên Lãng;Tiến Thắng;Mê Linh;Đoài Phương;Quảng Oai;Cổ Đô;Minh Châu;Vật Lại;Bất Bạt;Suối Hai;Ba Vì;Yên Bài;Phúc Thọ;Phúc Lộc;Hát Môn;Đan Phượng;Liên Minh;Ô Diên;Hoài Đức;Dương Hoà;Sơn Đồng;An Khánh;Quốc Oai;Kiều Phú;Hưng Đạo;Phú Cát;Thạch Thất;Hạ Bằng;Hoà Lạc;Tây Phương;Phú Nghĩa;Xuân Mai;Quảng Bị;Trần Phú;Hoà Phú;Thanh Oai;Bình Minh;Tam Hưng;Dân Hoà;Thường Tín;Hồng Vân;Thượng Phúc;Chương Dương;Phú Xuyên;Phượng Dực;Chuyên Mỹ;Đại Xuyên;Vân Đình;Ứng Thiên;Ứng Hoà;Hoà Xá;Mỹ Đức;Phúc Sơn;Hồng Sơn;Hương Sơn|
+Tỉnh Cao Bằng|Thục Phán;Nùng Trí Cao;Tân Giang|Bảo Lâm;Lý Bôn;Nam Quang;Quảng Lâm;Yên Thổ;Bảo Lạc;Cốc Pàng;Cô Ba;Khánh Xuân;Xuân Trường;Hưng Đạo;Huy Giáp;Sơn Lộ;Thông Nông;Cần Yên;Thanh Long;Trường Hà;Lũng Nặm;Tổng Cọt;Hà Quảng;Trà Lĩnh;Quang Hán;Quang Trung;Trùng Khánh;Đình Phong;Đàm Thuỷ;Đoài Dương;Lý Quốc;Quang Long;Hạ Lang;Vinh Quý;Quảng Uyên;Độc Lập;Hạnh Phúc;Bế Văn Đàn;Phục Hoà;Hoà An;Nam Tuấn;Nguyễn Huệ;Bạch Đằng;Nguyên Bình;Tĩnh Túc;Ca Thành;Minh Tâm;Phan Thanh;Tam Kim;Thành Công;Đông Khê;Canh Tân;Kim Đồng;Minh Khai;Thạch An;Đức Long|
+Tỉnh Tuyên Quang|Hà Giang 2;Hà Giang 1;Nông Tiến;Minh Xuân;Mỹ Lâm;An Tường;Bình Thuận|Ngọc Đường;Phú Linh;Lũng Cú;Đồng Văn;Sà Phìn;Phố Bảng;Lũng Phìn;Mèo Vạc;Sơn Vĩ;Sủng Máng;Khâu Vai;Tát Ngà;Niêm Sơn;Yên Minh;Thắng Mố;Bạch Đích;Mậu Duệ;Ngọc Long;Đường Thượng;Du Già;Quản Bạ;Cán Tỷ;Nghĩa Thuận;Tùng Vài;Lùng Tám;Vị Xuyên;Minh Tân;Thuận Hoà;Tùng Bá;Thanh Thuỷ;Lao Chải;Cao Bồ;Thượng Sơn;Việt Lâm;Linh Hồ;Bạch Ngọc;Minh Sơn;Giáp Trung;Bắc Mê;Minh Ngọc;Yên Cường;Đường Hồng;Hoàng Su Phì;Bản Máy;Thàng Tín;Tân Tiến;Pờ Ly Ngài;Nậm Dịch;Hồ Thầu;Thông Nguyên;Pà Vầy Sủ;Xín Mần;Trung Thịnh;Nấm Dẩn;Quảng Nguyên;Khuôn Lùng;Bắc Quang;Vĩnh Tuy;Đồng Tâm;Tân Quang;Bằng Hành;Liên Hiệp;Hùng An;Đồng Yên;Tiên Nguyên;Yên Thành;Quang Bình;Tân Trịnh;Bằng Lang;Xuân Giang;Tiên Yên;Nà Hang;Thượng Nông;Côn Lôn;Yên Hoa;Hồng Thái;Lâm Bình;Thượng Lâm;Chiêm Hoá;Bình An;Minh Quang;Trung Hà;Tân Mỹ;Yên Lập;Tân An;Kiên Đài;Kim Bình;Hoà An;Tri Phú;Yên Nguyên;Hàm Yên;Bạch Xa;Phù Lưu;Yên Phú;Bình Xa;Thái Sơn;Thái Hoà;Hùng Đức;Lực Hành;Kiến Thiết;Xuân Vân;Hùng Lợi;Trung Sơn;Tân Long;Yên Sơn;Thái Bình;Nhữ Khê;Sơn Dương;Tân Trào;Bình Ca;Minh Thanh;Đông Thọ;Tân Thanh;Hồng Sơn;Phú Lương;Sơn Thuỷ;Trường Sinh|
+Tỉnh Điện Biên|Điện Biên Phủ;Mường Lay;Mường Thanh|Sín Thầu;Mường Nhé;Nậm Kè;Mường Toong;Quảng Lâm;Mường Chà;Nà Hỳ;Na Sang;Chà Tở;Nà Bủng;Mường Tùng;Pa Ham;Nậm Nèn;Si Pa Phìn;Mường Pồn;Na Son;Xa Dung;Mường Luân;Tủa Chùa;Tủa Thàng;Sín Chải;Sính Phình;Sáng Nhè;Tuần Giáo;Mường Ảng;Pú Nhung;Mường Mùn;Chiềng Sinh;Quài Tở;Búng Lao;Mường Lạn;Nà Tấu;Mường Phăng;Thanh Nưa;Thanh Yên;Thanh An;Sam Mứn;Núa Ngam;Mường Nhà;Pu Nhi;Phình Giàng;Tìa Dình|
+Tỉnh Lai Châu|Đoàn Kết;Tân Phong|Bình Lư;Sin Suối Hồ;Tả Lèng;Bản Bo;Khun Há;Bum Tở;Nậm Hàng;Thu Lũm;Pa Ủ;Mường Tè;Mù Cả;Hua Bum;Tà Tổng;Bum Nưa;Mường Mô;Sìn Hồ;Lê Lợi;Pa Tần;Hồng Thu;Nậm Tăm;Tủa Sín Chải;Pu Sam Cáp;Nậm Mạ;Nậm Cuổi;Phong Thổ;Sì Lở Lầu;Dào San;Khổng Lào;Than Uyên;Tân Uyên;Mường Khoa;Nậm Sỏ;Pắc Ta;Mường Than;Mường Kim;Khoen On|
+Tỉnh Sơn La|Tô Hiệu;Chiềng An;Chiềng Cơi;Chiềng Sinh;Mộc Sơn;Mộc Châu;Thảo Nguyên;Vân Sơn|Mường Chiên;Mường Giôn;Quỳnh Nhai;Mường Sại;Thuận Châu;Bình Thuận;Mường É;Chiềng La;Mường Khiêng;Mường Bám;Long Hẹ;Co Mạ;Nậm Lầu;Muổi Nọi;Mường La;Chiềng Lao;Ngọc Chiến;Mường Bú;Chiềng Hoa;Bắc Yên;Xím Vàng;Tà Xùa;Pắc Ngà;Tạ Khoa;Chiềng Sại;Suối Tọ;Mường Cơi;Phù Yên;Gia Phù;Mường Bang;Tường Hạ;Kim Bon;Tân Phong;Chiềng Sơn;Tân Yên;Đoàn Kết;Song Khủa;Tô Múa;Lóng Sập;Vân Hồ;Xuân Nha;Yên Châu;Chiềng Hặc;Yên Sơn;Lóng Phiêng;Phiêng Khoài;Mai Sơn;Chiềng Sung;Mường Chanh;Chiềng Mung;Chiềng Mai;Tà Hộc;Phiêng Cằm;Phiêng Pằn;Sông Mã;Bó Sinh;Mường Lầm;Nậm Ty;Chiềng Sơ;Chiềng Khoong;Huổi Một;Mường Hung;Chiềng Khương;Púng Bánh;Sốp Cộp;Mường Lèo;Mường Lạn|
+Tỉnh Lào Cai|Lào Cai;Cam Đường;Sa Pa;Yên Bái;Nam Cường;Văn Phú;Nghĩa Lộ;Âu Lâu;Trung Tâm;Cầu Thia|Hợp Thành;Bát Xát;A Mú Sung;Trịnh Tường;Y Tý;Dền Sáng;Bản Xèo;Mường Hum;Cốc San;Pha Long;Mường Khương;Cao Sơn;Bản Lầu;Si Ma Cai;Sín Chéng;Bắc Hà;Tả Củ Tỷ;Lùng Phình;Bản Liền;Bảo Nhai;Cốc Lầu;Phong Hải;Bảo Thắng;Tằng Loỏng;Gia Phú;Xuân Quang;Bảo Yên;Nghĩa Đô;Xuân Hoà;Thượng Hà;Bảo Hà;Phúc Khánh;Ngũ Chỉ Sơn;Tả Phìn;Tả Van;Mường Bo;Bản Hồ;Võ Lao;Nậm Chày;Văn Bàn;Nậm Xé;Chiềng Ken;Khánh Yên;Dương Quỳ;Minh Lương;Lục Yên;Lâm Thượng;Tân Lĩnh;Khánh Hoà;Mường Lai;Phúc Lợi;Mậu A;Lâm Giang;Châu Quế;Đông Cuông;Phong Dụ Hạ;Phong Dụ Thượng;Tân Hợp;Xuân Ái;Mỏ Vàng;Mù Cang Chải;Nậm Có;Khao Mang;Lao Chải;Chế Tạo;Púng Luông;Trấn Yên;Quy Mông;Lương Thịnh;Việt Hồng;Hưng Khánh;Hạnh Phúc;Tà Xi Láng;Trạm Tấu;Phình Hồ;Tú Lệ;Gia Hội;Sơn Lương;Liên Sơn;Văn Chấn;Cát Thịnh;Chấn Thịnh;Thượng Bằng La;Nghĩa Tâm;Yên Bình;Thác Bà;Cảm Nhân;Yên Thành;Bảo Ái|
+Tỉnh Thái Nguyên|Đức Xuân;Bắc Kạn;Phan Đình Phùng;Quyết Thắng;Gia Sàng;Quan Triều;Tích Lương;Sông Công;Bách Quang;Bá Xuyên;Linh Sơn;Phúc Thuận;Phổ Yên;Vạn Xuân;Trung Thành|Phong Quang;Bằng Thành;Cao Minh;Nghiên Loan;Phúc Lộc;Ba Bể;Chợ Rã;Thượng Minh;Đồng Phúc;Nà Phặc;Bằng Vân;Ngân Sơn;Thượng Quan;Hiệp Lực;Phủ Thông;Vĩnh Thông;Cẩm Giàng;Bạch Thông;Chợ Đồn;Nam Cường;Quảng Bạch;Yên Thịnh;Nghĩa Tá;Yên Phong;Chợ Mới;Thanh Mai;Tân Kỳ;Thanh Thịnh;Yên Bình;Văn Lang;Cường Lợi;Na Rì;Trần Phú;Côn Minh;Xuân Dương;Đại Phúc;Tân Cương;Lam Vỹ;Kim Phượng;Phượng Tiến;Định Hoá;Trung Hội;Bình Yên;Phú Đình;Bình Thành;Phú Lương;Yên Trạch;Hợp Thành;Vô Tranh;Trại Cau;Văn Lăng;Quang Sơn;Văn Hán;Đồng Hỷ;Nam Hoà;Võ Nhai;Sảng Mộc;Nghinh Tường;Thần Sa;La Hiên;Tràng Xá;Dân Tiến;Phú Xuyên;Đức Lương;Phú Lạc;Phú Thịnh;An Khánh;La Bằng;Đại Từ;Vạn Phú;Quân Chu;Thành Công;Phú Bình;Tân Khánh;Tân Thành;Điềm Thuỵ;Kha Sơn|
+Tỉnh Lạng Sơn|Đông Kinh;Lương Văn Tri;Tam Thanh;Kỳ Lừa|Đoàn Kết;Quốc Khánh;Tân Tiến;Kháng Chiến;Thất Khê;Tràng Định;Quốc Việt;Hoa Thám;Quý Hoà;Hồng Phong;Thiện Hoà;Thiện Thuật;Thiện Long;Bình Gia;Tân Văn;Na Sầm;Thuỵ Hùng;Hội Hoan;Văn Lãng;Hoàng Văn Thụ;Đồng Đăng;Ba Sơn;Cao Lộc;Công Sơn;Văn Quan;Điềm He;Khánh Khê;Yên Phúc;Tri Lễ;Tân Đoàn;Bắc Sơn;Tân Tri;Hưng Vũ;Vũ Lễ;Vũ Lăng;Nhất Hoà;Hữu Lũng;Yên Bình;Hữu Liên;Vân Nham;Cai Kinh;Thiện Tân;Tân Thành;Tuấn Sơn;Chi Lăng;Bằng Mạc;Chiến Thắng;Nhân Lý;Vạn Linh;Quan Sơn;Na Dương;Lộc Bình;Mẫu Sơn;Khuất Xá;Thống Nhất;Lợi Bác;Xuân Dương;Đình Lập;Thái Bình;Kiên Mộc;Châu Sơn|
+Thành phố Quảng Ninh|Hà Tu;Cao Xanh;Việt Hưng;Bãi Cháy;Hà Lầm;Hồng Gai;Hạ Long;Tuần Châu;Móng Cái 2;Móng Cái 1;Móng Cái 3;Mông Dương;Quang Hanh;Cửa Ông;Cẩm Phả;Uông Bí;Vàng Danh;Yên Tử;Hoành Bồ;Mạo Khê;Bình Khê;An Sinh;Đông Triều;Hoàng Quế;Quảng Yên;Đông Mai;Hiệp Hoà;Hà An;Liên Hoà;Phong Cốc|Hải Sơn;Hải Ninh;Vĩnh Thực;Hải Hoà;Bình Liêu;Hoành Mô;Lục Hồn;Tiên Yên;Điền Xá;Đông Ngũ;Hải Lạng;Đầm Hà;Quảng Tân;Quảng Hà;Quảng Đức;Đường Hoa;Cái Chiên;Ba Chẽ;Kỳ Thượng;Lương Minh;Quảng La;Thống Nhất|Vân Đồn;Cô Tô
+Thành phố Bắc Ninh|Bắc Giang;Đa Mai;Bố Hạ;Lạng Giang;Kép;Lục Nam;Chũ;Phượng Sơn;Yên Dũng;Tân An;Tiền Phong;Tân Tiến;Cảnh Thuỵ;Tự Lạn;Việt Yên;Nếnh;Vân Hà;Hiệp Hoà;Vũ Ninh;Kinh Bắc;Võ Cường;Yên Phong;Quế Võ;Nhân Hoà;Phương Liễu;Nam Sơn;Phù Lãng;Bồng Lai;Đào Viên;Chi Lăng;Tiên Du;Hạp Lĩnh;Từ Sơn;Tam Sơn;Phù Khê;Đồng Nguyên;Thuận Thành;Mão Điền;Trí Quả;Trạm Lộ;Song Liễu;Ninh Xá;Gia Bình;Nhân Thắng;Lương Tài|Xuân Lương;Tam Tiến;Đồng Kỳ;Yên Thế;Nhã Nam;Phúc Hoà;Quang Trung;Tân Yên;Ngọc Thiện;Tiên Lục;Mỹ Thái;Tân Dĩnh;Đông Phú;Bảo Đài;Nghĩa Phương;Trường Sơn;Lục Sơn;Bắc Lũng;Cẩm Lý;Tân Sơn;Sa Lý;Biên Sơn;Sơn Hải;Kiên Lao;Biển Động;Lục Ngạn;Đèo Gia;Nam Dương;Sơn Động;Tây Yên Tử;Vân Sơn;Đại Sơn;Yên Định;An Lạc;Tuấn Đạo;Dương Hưu;Đồng Việt;Hoàng Vân;Hợp Thịnh;Xuân Cẩm;Tam Giang;Yên Trung;Tam Đa;Văn Môn;Liên Bão;Đại Đồng;Tân Chi;Phật Tích;Cao Đức;Đại Lai;Đông Cứu;Trung Kênh;Trung Chính;Lâm Thao|
+Tỉnh Phú Thọ|Tân Hoà;Hoà Bình;Thống Nhất;Kỳ Sơn;Nông Trang;Việt Trì;Thanh Miếu;Vân Phú;Phú Thọ;Âu Cơ;Phong Châu;Vĩnh Yên;Vĩnh Phúc;Phúc Yên;Xuân Hoà|Đà Bắc;Đức Nhàn;Tân Pheo;Quy Đức;Cao Sơn;Tiền Phong;Thịnh Minh;Lương Sơn;Liên Sơn;Kim Bôi;Nật Sơn;Mường Động;Cao Dương;Hợp Kim;Dũng Tiến;Cao Phong;Thung Nai;Mường Thàng;Tân Lạc;Mường Hoa;Vân Sơn;Mường Bi;Toàn Thắng;Mai Châu;Tân Mai;Pà Cò;Bao La;Mai Hạ;Lạc Sơn;Mường Vang;Nhân Nghĩa;Thượng Cốc;Yên Phú;Quyết Thắng;Ngọc Sơn;Đại Đồng;Yên Thuỷ;Lạc Lương;Yên Trị;Lạc Thuỷ;An Nghĩa;An Bình;Đoan Hùng;Bằng Luân;Chí Đám;Tây Cốc;Chân Mộng;Hạ Hoà;Đan Thượng;Hiền Lương;Yên Kỳ;Văn Lang;Vĩnh Chân;Thanh Ba;Quảng Yên;Hoàng Cương;Đông Thành;Chí Tiên;Liên Minh;Phù Ninh;Phú Mỹ;Trạm Thản;Dân Chủ;Bình Phú;Yên Lập;Sơn Lương;Xuân Viên;Trung Sơn;Thượng Long;Minh Hoà;Cẩm Khê;Tiên Lương;Vân Bán;Phú Khê;Hùng Việt;Đồng Lương;Tam Nông;Hiền Quan;Vạn Xuân;Thọ Văn;Lâm Thao;Xuân Lũng;Hy Cương;Phùng Nguyên;Bản Nguyên;Thanh Sơn;Thu Cúc;Lai Đồng;Tân Sơn;Võ Miếu;Xuân Đài;Minh Đài;Văn Miếu;Cự Đồng;Long Cốc;Hương Cần;Khả Cửu;Yên Sơn;Đào Xá;Thanh Thuỷ;Tu Vũ;Lập Thạch;Hợp Lý;Yên Lãng;Hải Lựu;Thái Hoà;Liên Hoà;Tam Sơn;Tiên Lữ;Sông Lô;Sơn Đông;Tam Dương;Tam Dương Bắc;Hoàng An;Hội Thịnh;Tam Đảo;Đạo Trù;Đại Đình;Bình Nguyên;Bình Tuyền;Bình Xuyên;Xuân Lãng;Yên Lạc;Tề Lỗ;Tam Hồng;Nguyệt Đức;Liên Châu;Vĩnh Tường;Vĩnh An;Vĩnh Hưng;Vĩnh Thành;Thổ Tang;Vĩnh Phú|
+Thành phố Hải Phòng|Thành Đông;Hải Dương;Lê Thanh Nghị;Tân Hưng;Việt Hoà;Chí Linh;Chu Văn An;Nguyễn Trãi;Trần Hưng Đạo;Trần Nhân Tông;Lê Đại Hành;Ái Quốc;Kinh Môn;Bắc An Phụ;Nhị Chiểu;Phạm Sư Mạnh;Trần Liễu;Nguyễn Đại Năng;Nam Đồng;Tứ Minh;Thạch Khôi;Hồng Bàng;Ngô Quyền;Gia Viên;Lê Chân;An Biên;Đông Hải;Hải An;Kiến An;Phù Liễn;Đồ Sơn;Bạch Đằng;Lưu Kiếm;Lê Ích Mộc;Hoà Bình;Nam Triệu;Thiên Hương;Thuỷ Nguyên;An Dương;An Phong;Hồng An;An Hải;Hưng Đạo;Dương Kinh;Nam Đồ Sơn|Nam Sách;Hợp Tiến;Trần Phú;Thái Tân;An Phú;Nam An Phụ;Phú Thái;Lai Khê;An Thành;Kim Thành;Thanh Hà;Hà Bắc;Hà Nam;Hà Tây;Hà Đông;Cẩm Giang;Cẩm Giàng;Tuệ Tĩnh;Mao Điền;Kẻ Sặt;Bình Giang;Đường An;Thượng Hồng;Gia Lộc;Yết Kiêu;Gia Phúc;Trường Tân;Tứ Kỳ;Đại Sơn;Tân Kỳ;Chí Minh;Lạc Phượng;Nguyên Giáp;Vĩnh Lại;Tân An;Ninh Giang;Hồng Châu;Khúc Thừa Dụ;Thanh Miện;Nguyễn Lương Bằng;Bắc Thanh Miện;Hải Hưng;Nam Thanh Miện;Việt Khê;An Lão;An Trường;An Quang;An Khánh;An Hưng;Kiến Thuỵ;Nghi Dương;Kiến Minh;Kiến Hưng;Kiến Hải;Tiên Lãng;Quyết Thắng;Tân Minh;Tiên Minh;Chấn Hưng;Hùng Thắng;Vĩnh Bảo;Vĩnh Thịnh;Vĩnh Thuận;Vĩnh Hoà;Vĩnh Hải;Vĩnh Am;Nguyễn Bỉnh Khiêm|Cát Hải;Bạch Long Vĩ
+Tỉnh Hưng Yên|Phố Hiến;Hồng Châu;Sơn Nam;Mỹ Hào;Thượng Hồng;Đường Hào;Trần Hưng Đạo;Trần Lãm;Vũ Phúc;Trà Lý;Thái Bình|Tân Hưng;Lạc Đạo;Đại Đồng;Như Quỳnh;Văn Giang;Phụng Công;Nghĩa Trụ;Mễ Sở;Nguyễn Văn Linh;Hoàn Long;Yên Mỹ;Việt Yên;Ân Thi;Phạm Ngũ Lão;Xuân Trúc;Nguyễn Trãi;Hồng Quang;Khoái Châu;Triệu Việt Vương;Việt Tiến;Châu Ninh;Chí Minh;Lương Bằng;Nghĩa Dân;Đức Hợp;Hiệp Cường;Hoàng Hoa Thám;Tiên Hoa;Tiên Lữ;Quang Hưng;Đoàn Đào;Tiên Tiến;Tống Trân;Quỳnh Phụ;A Sào;Minh Thọ;Ngọc Lâm;Phụ Dực;Đồng Bằng;Nguyễn Du;Quỳnh An;Tân Tiến;Hưng Hà;Ngự Thiên;Long Hưng;Diên Hà;Thần Khê;Tiên La;Lê Quý Đôn;Hồng Minh;Đông Hưng;Bắc Đông Hưng;Bắc Tiên Hưng;Đông Tiên Hưng;Bắc Đông Quan;Tiên Hưng;Nam Tiên Hưng;Nam Đông Hưng;Đông Quan;Thái Thuỵ;Tây Thuỵ Anh;Bắc Thuỵ Anh;Đông Thuỵ Anh;Thuỵ Anh;Nam Thuỵ Anh;Bắc Thái Ninh;Tây Thái Ninh;Thái Ninh;Đông Thái Ninh;Nam Thái Ninh;Tiền Hải;Đông Tiền Hải;Đồng Châu;Ái Quốc;Tây Tiền Hải;Nam Cường;Nam Tiền Hải;Hưng Phú;Kiến Xương;Trà Giang;Bình Nguyên;Lê Lợi;Quang Lịch;Vũ Quý;Hồng Vũ;Bình Thanh;Bình Định;Vũ Thư;Vạn Xuân;Thư Trì;Tân Thuận;Thư Vũ;Vũ Tiên|
+Tỉnh Ninh Bình|Phủ Lý;Phù Vân;Châu Sơn;Duy Tiên;Duy Tân;Duy Hà;Đồng Văn;Tiên Sơn;Hà Nam;Kim Bảng;Lê Hồ;Nguyễn Úy;Kim Thanh;Tam Chúc;Lý Thường Kiệt;Liêm Tuyền;Nam Định;Thiên Trường;Đông A;Thành Nam;Mỹ Lộc;Trường Thi;Vị Khê;Hồng Quang;Hoa Lư;Nam Hoa Lư;Tam Điệp;Trung Sơn;Yên Sơn;Tây Hoa Lư;Đông Hoa Lư;Yên Thắng|Liêm Hà;Tân Thanh;Thanh Bình;Thanh Lâm;Thanh Liêm;Bình Mỹ;Bình Lục;Bình Giang;Bình An;Bình Sơn;Lý Nhân;Bắc Lý;Nam Xang;Trần Thương;Vĩnh Trụ;Nhân Hà;Nam Lý;Vụ Bản;Minh Tân;Hiển Khánh;Liên Minh;Ý Yên;Tân Minh;Phong Doanh;Vũ Dương;Vạn Thắng;Yên Cường;Yên Đồng;Nghĩa Hưng;Rạng Đông;Đồng Thịnh;Nghĩa Sơn;Hồng Phong;Quỹ Nhất;Nghĩa Lâm;Nam Trực;Nam Hồng;Nam Ninh;Nam Minh;Nam Đồng;Cổ Lễ;Ninh Giang;Trực Ninh;Cát Thành;Quang Hưng;Minh Thái;Ninh Cường;Xuân Trường;Xuân Hồng;Xuân Giang;Xuân Hưng;Giao Minh;Giao Thuỷ;Giao Hưng;Giao Hoà;Giao Bình;Giao Phúc;Giao Ninh;Hải Hậu;Hải Tiến;Hải Thịnh;Hải Anh;Hải Hưng;Hải An;Hải Quang;Hải Xuân;Gia Lâm;Gia Tường;Cúc Phương;Phú Sơn;Nho Quan;Thanh Sơn;Quỳnh Lưu;Phú Long;Gia Viễn;Gia Hưng;Gia Vân;Gia Trấn;Đại Hoàng;Gia Phong;Yên Khánh;Khánh Thiện;Khánh Trung;Khánh Nhạc;Khánh Hội;Phát Diệm;Bình Minh;Kim Sơn;Quang Thiện;Chất Bình;Lai Thành;Định Hoá;Kim Đông;Yên Mô;Yên Từ;Yên Mạc;Đồng Thái|
+Tỉnh Thanh Hóa|Hàm Rồng;Hạc Thành;Bỉm Sơn;Quang Trung;Đông Tiến;Nguyệt Viên;Đông Sơn;Đông Quang;Nam Sầm Sơn;Quảng Phú;Sầm Sơn;Tĩnh Gia;Ngọc Sơn;Tân Dân;Hải Lĩnh;Đào Duy Từ;Trúc Lâm;Hải Bình;Nghi Sơn|Mường Lát;Tam Chung;Mường Lý;Trung Lý;Quang Chiểu;Pù Nhi;Nhi Sơn;Mường Chanh;Hồi Xuân;Trung Thành;Trung Sơn;Phú Lệ;Phú Xuân;Hiền Kiệt;Nam Xuân;Thiên Phủ;Bá Thước;Điền Quang;Điền Lư;Quý Lương;Pù Luông;Cổ Lũng;Văn Nho;Thiết Ống;Trung Hạ;Tam Thanh;Sơn Thuỷ;Na Mèo;Quan Sơn;Tam Lư;Sơn Điện;Mường Mìn;Yên Khương;Yên Thắng;Giao An;Văn Phú;Linh Sơn;Đồng Lương;Ngọc Lặc;Thạch Lập;Ngọc Liên;Nguyệt Ấn;Kiên Thọ;Minh Sơn;Cẩm Thuỷ;Cẩm Thạch;Cẩm Tú;Cẩm Vân;Cẩm Tân;Kim Tân;Vân Du;Thạch Quảng;Thạch Bình;Thành Vinh;Ngọc Trạo;Hà Trung;Hà Long;Hoạt Giang;Lĩnh Toại;Tống Sơn;Vĩnh Lộc;Tây Đô;Biện Thượng;Yên Phú;Quý Lộc;Yên Trường;Yên Ninh;Định Hoà;Định Tân;Yên Định;Thọ Xuân;Thọ Long;Xuân Hoà;Lam Sơn;Sao Vàng;Thọ Lập;Xuân Tín;Xuân Lập;Bát Mọt;Yên Nhân;Vạn Xuân;Lương Sơn;Luận Thành;Thắng Lộc;Thường Xuân;Xuân Chinh;Tân Thành;Triệu Sơn;Thọ Bình;Hợp Tiến;Tân Ninh;Đồng Tiến;Thọ Ngọc;Thọ Phú;An Nông;Thiệu Hoá;Thiệu Tiến;Thiệu Quang;Thiệu Toán;Thiệu Trung;Hoằng Hoá;Hoằng Giang;Hoằng Phú;Hoằng Sơn;Hoằng Lộc;Hoằng Châu;Hoằng Tiến;Hoằng Thanh;Hậu Lộc;Triệu Lộc;Đông Thành;Hoa Lộc;Vạn Lộc;Nga Sơn;Tân Tiến;Nga Thắng;Hồ Vương;Nga An;Ba Đình;Như Xuân;Xuân Bình;Hoá Quỳ;Thanh Phong;Thanh Quân;Thượng Ninh;Như Thanh;Xuân Du;Mậu Lâm;Xuân Thái;Yên Thọ;Thanh Kỳ;Nông Cống;Trung Chính;Thắng Lợi;Thăng Bình;Trường Văn;Tượng Lĩnh;Công Chính;Lưu Vệ;Quảng Yên;Quảng Chính;Quảng Ngọc;Quảng Ninh;Quảng Bình;Tiên Trang;Các Sơn;Trường Lâm|
+Tỉnh Nghệ An|Thành Vinh;Trường Vinh;Vinh Phú;Vinh Lộc;Cửa Lò;Thái Hoà;Tây Hiếu;Hoàng Mai;Quỳnh Mai;Tân Mai;Vinh Hưng|Quế Phong;Thông Thụ;Tiền Phong;Tri Lễ;Mường Quàng;Quỳ Châu;Châu Tiến;Hùng Chân;Châu Bình;Mường Xén;Mỹ Lý;Bắc Lý;Keng Đu;Huồi Tụ;Mường Lống;Na Loi;Nậm Cắn;Hữu Kiệm;Chiêu Lưu;Mường Típ;Na Ngoi;Tương Dương;Nhôn Mai;Hữu Khuông;Nga My;Lượng Minh;Yên Hoà;Yên Na;Tam Quang;Tam Thái;Nghĩa Đàn;Nghĩa Lâm;Nghĩa Thọ;Nghĩa Hưng;Nghĩa Mai;Đông Hiếu;Nghĩa Lộc;Nghĩa Khánh;Quỳ Hợp;Châu Hồng;Châu Lộc;Tam Hợp;Minh Hợp;Mường Ham;Mường Chọng;Quỳnh Văn;Quỳnh Tam;Quỳnh Sơn;Quỳnh Anh;Quỳnh Lưu;Quỳnh Phú;Quỳnh Thắng;Bình Chuẩn;Mậu Thạch;Cam Phục;Châu Khê;Con Cuông;Môn Sơn;Tân Kỳ;Tân Phú;Giai Xuân;Nghĩa Đồng;Tiên Đồng;Tân An;Nghĩa Hành;Anh Sơn;Thành Bình Thọ;Nhân Hoà;Vĩnh Tường;Anh Sơn Đông;Yên Xuân;Hùng Châu;Đức Châu;Hải Châu;Quảng Châu;Diễn Châu;Minh Châu;An Châu;Tân Châu;Yên Thành;Bình Minh;Quang Đồng;Giai Lạc;Đông Thành;Vân Du;Quan Thành;Hợp Minh;Vân Tụ;Bạch Ngọc;Lương Sơn;Đô Lương;Văn Hiến;Thuần Trung;Bạch Hà;Đại Đồng;Hạnh Lâm;Cát Ngạn;Tam Đồng;Sơn Lâm;Hoa Quân;Xuân Lâm;Kim Bảng;Bích Hào;Nghi Lộc;Hải Lộc;Thần Lĩnh;Văn Kiều;Phúc Lộc;Trung Lộc;Đông Lộc;Nam Đàn;Đại Huệ;Vạn An;Kim Liên;Thiên Nhẫn;Hưng Nguyên;Yên Trung;Hưng Nguyên Nam;Lam Thành|
+Tỉnh Hà Tĩnh|Thành Sen;Trần Phú;Bắc Hồng Lĩnh;Nam Hồng Lĩnh;Hà Huy Tập;Sông Trí;Hải Ninh;Vũng Áng;Hoành Sơn|Hương Sơn;Sơn Hồng;Sơn Tiến;Sơn Tây;Sơn Giang;Sơn Kim 1;Sơn Kim 2;Tứ Mỹ;Kim Hoa;Đức Thọ;Đức Minh;Đức Quang;Đức Thịnh;Đức Đồng;Vũ Quang;Mai Hoa;Thượng Đức;Nghi Xuân;Đan Hải;Tiên Điền;Cổ Đạm;Can Lộc;Hồng Lộc;Tùng Lộc;Trường Lưu;Gia Hanh;Xuân Lộc;Đồng Lộc;Hương Khê;Hà Linh;Hương Bình;Hương Phố;Hương Xuân;Phúc Trạch;Hương Đô;Thạch Hà;Lộc Hà;Mai Phụ;Đông Kinh;Việt Xuyên;Thạch Khê;Đồng Tiến;Thạch Lạc;Toàn Lưu;Thạch Xuân;Cẩm Xuyên;Thiên Cầm;Yên Hoà;Cẩm Bình;Cẩm Hưng;Cẩm Duệ;Cẩm Trung;Cẩm Lạc;Kỳ Xuân;Kỳ Anh;Kỳ Văn;Kỳ Khang;Kỳ Hoa;Kỳ Lạc;Kỳ Thượng|
+Tỉnh Quảng Trị|Đồng Thuận;Đồng Sơn;Đồng Hới;Ba Đồn;Bắc Gianh;Đông Hà;Nam Đông Hà;Quảng Trị|Minh Hoá;Dân Hoá;Tân Thành;Kim Điền;Kim Phú;Đồng Lê;Tuyên Sơn;Tuyên Lâm;Tuyên Phú;Tuyên Bình;Tuyên Hoá;Phú Trạch;Trung Thuần;Hoà Trạch;Tân Gianh;Quảng Trạch;Nam Ba Đồn;Nam Gianh;Hoàn Lão;Bắc Trạch;Phong Nha;Bố Trạch;Thượng Trạch;Đông Trạch;Nam Trạch;Trường Sơn;Quảng Ninh;Ninh Châu;Trường Ninh;Lệ Ninh;Lệ Thuỷ;Cam Hồng;Sen Ngư;Tân Mỹ;Trường Phú;Kim Ngân;Vĩnh Linh;Bến Quan;Vĩnh Hoàng;Vĩnh Thuỷ;Cửa Tùng;Khe Sanh;Lao Bảo;Hướng Lập;Hướng Phùng;Tân Lập;A Dơi;Lìa;Gio Linh;Cửa Việt;Bến Hải;Cồn Tiên;Hướng Hiệp;Đakrông;Ba Lòng;Tà Rụt;La Lay;Cam Lộ;Hiếu Giang;Triệu Phong;Nam Cửa Việt;Triệu Bình;Triệu Cơ;Ái Tử;Diên Sanh;Vĩnh Định;Hải Lăng;Nam Hải Lăng;Mỹ Thuỷ|Cồn Cỏ
+Thành phố Huế|Phú Xuân;Kim Long;Vỹ Dạ;Thuận Hoá;Hương An;Thuỷ Xuân;An Cựu;Phong Điền;Phong Phú;Phong Dinh;Phong Thái;Phong Quảng;Thuận An;Dương Nỗ;Mỹ Thượng;Phú Bài;Thanh Thuỷ;Hương Thuỷ;Hương Trà;Hoá Châu;Kim Trà|Quảng Điền;Đan Điền;Phú Hồ;Phú Vang;Phú Vinh;Bình Điền;A Lưới 2;A Lưới 5;A Lưới 1;A Lưới 3;A Lưới 4;Phú Lộc;Vinh Lộc;Hưng Lộc;Chân Mây - Lăng Cô;Lộc An;Khe Tre;Nam Đông;Long Quảng|
+Thành phố Đà Nẵng|Hải Vân;Liên Chiểu;Hoà Khánh;Thanh Khê;Hải Châu;Hoà Cường;Cẩm Lệ;Sơn Trà;An Hải;Ngũ Hành Sơn;An Khê;Hoà Xuân;Bàn Thạch;Tam Kỳ;Hương Trà;Quảng Phú;Hội An Tây;Hội An;Hội An Đông;Điện Bàn;Điện Bàn Bắc;An Thắng;Điện Bàn Đông|Bà Nà;Hoà Vang;Hoà Tiến;Chiên Đàn;Tây Hồ;Phú Ninh;Tân Hiệp;Hùng Sơn;Tây Giang;Avương;Đông Giang;Sông Kôn;Sông Vàng;Bến Hiên;Đại Lộc;Thượng Đức;Hà Nha;Vu Gia;Phú Thuận;Điện Bàn Tây;Gò Nổi;Nam Phước;Thu Bồn;Duy Xuyên;Duy Nghĩa;Quế Sơn;Xuân Phú;Nông Sơn;Quế Sơn Trung;Quế Phước;Thạnh Mỹ;La Êê;La Dêê;Nam Giang;Bến Giằng;Đắc Pring;Khâm Đức;Phước Hiệp;Phước Năng;Phước Chánh;Phước Thành;Việt An;Phước Trà;Hiệp Đức;Thăng Bình;Thăng An;Đồng Dương;Thăng Phú;Thăng Trường;Thăng Điền;Tiên Phước;Sơn Cẩm Hà;Lãnh Ngọc;Thạnh Bình;Trà My;Trà Liên;Trà Đốc;Trà Tân;Trà Giáp;Trà Leng;Trà Tập;Nam Trà My;Trà Linh;Trà Vân;Núi Thành;Tam Xuân;Đức Phú;Tam Anh;Tam Hải;Tam Mỹ|Hoàng Sa
+Tỉnh Quảng Ngãi|Cẩm Thành;Nghĩa Lộ;Trương Quang Trọng;Đức Phổ;Trà Câu;Sa Huỳnh;Đăk Cấm;Kon Tum;Đăk Bla|An Phú;Bình Sơn;Vạn Tường;Bình Minh;Bình Chương;Đông Sơn;Trà Bồng;Thanh Bồng;Đông Trà Bồng;Cà Đam;Tây Trà;Tây Trà Bồng;Thọ Phong;Trường Giang;Ba Gia;Tịnh Khê;Sơn Tịnh;Tư Nghĩa;Vệ Giang;Trà Giang;Nghĩa Giang;Sơn Hà;Sơn Hạ;Sơn Linh;Sơn Thuỷ;Sơn Kỳ;Sơn Tây Thượng;Sơn Tây;Sơn Tây Hạ;Sơn Mai;Minh Long;Nghĩa Hành;Phước Giang;Đình Cương;Thiện Tín;Mộ Đức;Long Phụng;Mỏ Cày;Lân Phong;Nguyễn Nghiêm;Khánh Cường;Ba Tơ;Ba Vinh;Ba Động;Ba Dinh;Đặng Thuỳ Trâm;Ba Tô;Ba Vì;Ba Xa;Ngọk Bay;Ia Chim;Đăk Rơ Wa;Đăk Pék;Đăk Plô;Xốp;Ngọc Linh;Đăk Long;Đăk Môn;Bờ Y;Dục Nông;Sa Loong;Đăk Tô;Đăk Sao;Đăk Tờ Kan;Tu Mơ Rông;Ngọk Tụ;Kon Đào;Măng Ri;Măng Bút;Măng Đen;Kon Plông;Đăk Rve;Đăk Kôi;Kon Braih;Đăk Hà;Đăk Pxi;Đăk Ui;Đăk Mar;Ngọk Réo;Sa Thầy;Rờ Kơi;Sa Bình;Ia Đal;Mô Rai;Ia Tơi;Ya Ly|Lý Sơn
+Tỉnh Gia Lai|Quy Nhơn Bắc;Quy Nhơn;Quy Nhơn Tây;Quy Nhơn Nam;Quy Nhơn Đông;Tam Quan;Bồng Sơn;Hoài Nhơn Bắc;Hoài Nhơn Tây;Hoài Nhơn;Hoài Nhơn Đông;Hoài Nhơn Nam;Bình Định;An Nhơn;An Nhơn Bắc;An Nhơn Đông;An Nhơn Nam;Diên Hồng;Pleiku;Thống Nhất;Hội Phú;An Phú;An Bình;An Khê;Ayun Pa|Nhơn Châu;An Lão;An Vinh;An Toàn;An Hoà;Hoài Ân;Ân Hảo;Vạn Đức;Ân Tường;Kim Sơn;Phù Mỹ;Bình Dương;Phù Mỹ Bắc;Phù Mỹ Đông;Phù Mỹ Tây;An Lương;Phù Mỹ Nam;Vĩnh Thạnh;Vĩnh Sơn;Vĩnh Thịnh;Vĩnh Quang;Tây Sơn;Bình Hiệp;Bình Khê;Bình An;Bình Phú;Phù Cát;Đề Gi;Hội Sơn;Hoà Hội;Cát Tiến;Xuân An;Ngô Mây;An Nhơn Tây;Tuy Phước;Tuy Phước Bắc;Tuy Phước Đông;Tuy Phước Tây;Vân Canh;Canh Liên;Canh Vinh;Biển Hồ;Gào;Cửu An;Kbang;Đak Rong;Sơn Lang;Krong;Tơ Tung;Kông Bơ La;Đak Đoa;Đak Sơmei;Kon Gang;Ia Băng;KDang;Chư Păh;Ia Khươl;Ia Ly;Ia Phí;Ia Grai;Ia Hrung;Ia Krái;Ia O;Ia Chia;Mang Yang;Ayun;Hra;Lơ Pang;Kon Chiêng;Kông Chro;Chư Krey;Ya Ma;SRó;Đăk Song;Chơ Long;Đức Cơ;Ia Krêl;Ia Dơk;Ia Dom;Ia Pnôn;Ia Nan;Chư Prông;Bàu Cạn;Ia Tôr;Ia Boòng;Ia Púch;Ia Pia;Ia Lâu;Ia Mơ;Chư Sê;Chư Pưh;Bờ Ngoong;Al Bá;Ia Hrú;Ia Ko;Ia Le;Đak Pơ;Ya Hội;Pờ Tó;Ia Pa;Ia Tul;Phú Thiện;Chư A Thai;Ia Hiao;Ia Rbol;Ia Sao;Phú Túc;Ia Dreh;Uar;Ia Rsai|
+Tỉnh Khánh Hòa|Bắc Nha Trang;Nha Trang;Tây Nha Trang;Nam Nha Trang;Bắc Cam Ranh;Cam Ranh;Ba Ngòi;Cam Linh;Ninh Hoà;Đông Ninh Hoà;Hoà Thắng;Đô Vinh;Bảo An;Phan Rang;Đông Hải;Ninh Chử|Cam Hiệp;Cam Lâm;Cam An;Nam Cam Ranh;Vạn Ninh;Tu Bông;Đại Lãnh;Vạn Thắng;Vạn Hưng;Bắc Ninh Hoà;Tây Ninh Hoà;Hoà Trí;Tân Định;Nam Ninh Hoà;Khánh Vĩnh;Trung Khánh Vĩnh;Bắc Khánh Vĩnh;Tây Khánh Vĩnh;Nam Khánh Vĩnh;Diên Khánh;Diên Điền;Diên Lâm;Diên Thọ;Diên Lạc;Suối Hiệp;Suối Dầu;Khánh Sơn;Tây Khánh Sơn;Đông Khánh Sơn;Bác Ái Tây;Bác Ái;Bác Ái Đông;Ninh Sơn;Lâm Sơn;Mỹ Sơn;Anh Dũng;Công Hải;Vĩnh Hải;Thuận Bắc;Ninh Hải;Xuân Hải;Ninh Phước;Phước Hậu;Phước Dinh;Phước Hữu;Thuận Nam;Phước Hà;Cà Ná|Trường Sa
+Tỉnh Đắk Lắk|Tuy Hoà;Bình Kiến;Sông Cầu;Xuân Đài;Phú Yên;Đông Hoà;Hoà Hiệp;Tân Lập;Buôn Ma Thuột;Thành Nhất;Tân An;Ea Kao;Buôn Hồ;Cư Bao|Xuân Lộc;Xuân Cảnh;Xuân Thọ;Đồng Xuân;Xuân Lãnh;Phú Mỡ;Xuân Phước;Tuy An Bắc;Tuy An Đông;Tuy An Tây;Ô Loan;Tuy An Nam;Sơn Hoà;Tây Sơn;Vân Hoà;Suối Trai;Sông Hinh;Đức Bình;Ea Bá;Ea Ly;Sơn Thành;Tây Hoà;Hoà Thịnh;Hoà Mỹ;Hoà Xuân;Phú Hoà 2;Phú Hoà 1;Hoà Phú;Ea Drăng;Ea H'Leo;Ea Hiao;Ea Wy;Ea Khăl;Ea Súp;Ia Lốp;Ea Rốk;Ia Rvê;Ea Bung;Buôn Đôn;Ea Wer;Ea Nuôl;Quảng Phú;Ea Kiết;Ea Tul;Cư M'gar;Ea M'Droh;Cuôr Đăng;Krông Búk;Cư Pơng;Pơng Drang;Ea Drông;Krông Năng;Dliê Ya;Tam Giang;Phú Xuân;Ea Kar;Ea Knốp;Ea Păl;Ea Ô;Cư Yang;M'Drắk;Cư Prao;Ea Riêng;Cư M'ta;Krông Á;Ea Trang;Krông Bông;Dang Kang;Hoà Sơn;Cư Pui;Yang Mao;Krông Pắc;Ea Kly;Ea Phê;Ea Knuếc;Tân Tiến;Vụ Bổn;Krông Ana;Ea Ning;Ea Ktur;Ea Na;Dray Bhăng;Dur Kmăl;Liên Sơn Lắk;Đắk Liêng;Đắk Phơi;Krông Nô;Nam Ka|
+Tỉnh Lâm Đồng|Mũi Né;Phú Thuỷ;Hàm Thắng;Phan Thiết;Tiến Thành;Bình Thuận;Phước Hội;La Gi;Bắc Gia Nghĩa;Nam Gia Nghĩa;Đông Gia Nghĩa;Lâm Viên - Đà Lạt;Xuân Hương - Đà Lạt;Cam Ly - Đà Lạt;Xuân Trường - Đà Lạt;2 Bảo Lộc;1 Bảo Lộc;B'Lao;3 Bảo Lộc;Lang Biang - Đà Lạt|Tuyên Quang;Liên Hương;Phan Rí Cửa;Tuy Phong;Vĩnh Hảo;Bắc Bình;Phan Sơn;Hải Ninh;Sông Luỹ;Lương Sơn;Hồng Thái;Hoà Thắng;Hàm Thuận;La Dạ;Đông Giang;Hồng Sơn;Hàm Thuận Bắc;Hàm Liêm;Hàm Thuận Nam;Hàm Thạnh;Hàm Kiệm;Tân Lập;Tân Thành;Tánh Linh;Bắc Ruộng;Nghị Đức;Đồng Kho;Suối Kiết;Đức Linh;Hoài Đức;Nam Thành;Trà Tân;Tân Minh;Hàm Tân;Tân Hải;Sơn Mỹ;Quảng Sơn;Quảng Hoà;Quảng Khê;Tà Đùng;Cư Jút;Đắk Wil;Nam Dong;Đức Lập;Đắk Mil;Đắk Sắk;Thuận An;Krông Nô;Nam Đà;Nâm Nung;Quảng Phú;Đức An;Đắk Song;Thuận Hạnh;Trường Xuân;Kiến Đức;Quảng Trực;Tuy Đức;Quảng Tân;Nhân Cơ;Quảng Tín;Lạc Dương;Đam Rông 4;Nam Ban Lâm Hà;Đinh Văn Lâm Hà;Đam Rông 3;Đam Rông 2;Nam Hà Lâm Hà;Đam Rông 1;Phú Sơn Lâm Hà;Phúc Thọ Lâm Hà;Tân Hà Lâm Hà;Đơn Dương;D'Ran;Ka Đô;Quảng Lập;Đức Trọng;Hiệp Thạnh;Tân Hội;Ninh Gia;Tà Năng;Tà Hine;Di Linh;Đinh Trang Thượng;Gia Hiệp;Bảo Thuận;Hoà Ninh;Hoà Bắc;Sơn Điền;Bảo Lâm 1;Bảo Lâm 5;Bảo Lâm 4;Bảo Lâm 2;Bảo Lâm 3;Đạ Huoai;Đạ Huoai 2;Đạ Huoai 3;Đạ Tẻh;Đạ Tẻh 3;Đạ Tẻh 2;Cát Tiên;Cát Tiên 3;Cát Tiên 2|Phú Quý
+Thành phố Đồng Nai|Bình Phước;Đồng Xoài;Phước Long;Phước Bình;Lộc Ninh;Bình Long;An Lộc;Tân Khai;Đồng Phú;Chơn Thành;Minh Hưng;Trảng Dài;Hố Nai;Tam Hiệp;Long Bình;Trấn Biên;Biên Hoà;Long Khánh;Bình Lộc;Bảo Vinh;Xuân Lập;Hàng Gòn;Tân Phú;Trị An;Tân Triều;Trảng Bom;Dầu Giây;Long Thành;Tam Phước;Phước Tân;Long Hưng;Xuân Lộc;Nhơn Trạch|Bù Gia Mập;Đăk Ơ;Đa Kia;Bình Tân;Phú Riềng;Long Hà;Phú Trung;Phú Nghĩa;Lộc Tấn;Lộc Thạnh;Lộc Quang;Lộc Thành;Lộc Hưng;Thiện Hưng;Hưng Phước;Tân Tiến;Tân Hưng;Minh Đức;Tân Quan;Tân Lợi;Thuận Lợi;Đồng Tâm;Bù Đăng;Đak Nhau;Thọ Sơn;Bom Bo;Nghĩa Trung;Phước Sơn;Nha Bích;Đak Lua;Nam Cát Tiên;Tà Lài;Phú Lâm;Phú Lý;Tân An;Định Quán;Thanh Sơn;Phú Vinh;Phú Hoà;La Ngà;Bàu Hàm;Bình Minh;Hưng Thịnh;An Viễn;Thống Nhất;Gia Kiệm;Xuân Quế;Cẩm Mỹ;Xuân Đường;Xuân Đông;Sông Ray;An Phước;Bình An;Long Phước;Phước Thái;Xuân Bắc;Xuân Thành;Xuân Hoà;Xuân Phú;Xuân Định;Đại Phước;Phước An|
+Thành phố Hồ Chí Minh|Thủ Dầu Một;Phú Lợi;Bình Dương;Phú An;Chánh Hiệp;Bến Cát;Chánh Phú Hoà;Long Nguyên;Tây Nam;Thới Hoà;Hoà Lợi;Tân Uyên;Tân Khánh;Vĩnh Tân;Bình Cơ;Tân Hiệp;Dĩ An;Tân Đông Hiệp;Đông Hoà;Lái Thiêu;Thuận Giao;An Phú;Thuận An;Bình Hoà;Vũng Tàu;Tam Thắng;Rạch Dừa;Phước Thắng;Bà Rịa;Long Hương;Tam Long;Phú Mỹ;Tân Hải;Tân Phước;Tân Thành;Tân Định;Sài Gòn;Bến Thành;Cầu Ông Lãnh;An Phú Đông;Thới An;Tân Thới Hiệp;Trung Mỹ Tây;Đông Hưng Thuận;Linh Xuân;Tam Bình;Hiệp Bình;Thủ Đức;Long Bình;Tăng Nhơn Phú;Phước Long;Long Phước;Long Trường;An Nhơn;An Hội Đông;An Hội Tây;Gò Vấp;Hạnh Thông;Thông Tây Hội;Bình Lợi Trung;Bình Quới;Bình Thạnh;Gia Định;Thạnh Mỹ Tây;Tân Sơn Nhất;Tân Sơn Hoà;Bảy Hiền;Tân Hoà;Tân Bình;Tân Sơn;Tây Thạnh;Tân Sơn Nhì;Phú Thọ Hoà;Phú Thạnh;Tân Phú;Đức Nhuận;Cầu Kiệu;Phú Nhuận;An Khánh;Bình Trưng;Cát Lái;Xuân Hoà;Nhiêu Lộc;Bàn Cờ;Hoà Hưng;Diên Hồng;Vườn Lài;Hoà Bình;Phú Thọ;Bình Thới;Minh Phụng;Xóm Chiếu;Khánh Hội;Vĩnh Hội;Chợ Quán;An Đông;Chợ Lớn;Phú Lâm;Bình Phú;Bình Tây;Bình Tiên;Chánh Hưng;Bình Đông;Phú Định;Bình Hưng Hoà;Bình Tân;Bình Trị Đông;Tân Tạo;An Lạc;Tân Hưng;Tân Thuận;Phú Thuận;Tân Mỹ|Dầu Tiếng;Minh Thạnh;Long Hoà;Thanh An;Trừ Văn Thố;Bàu Bàng;Phú Giáo;Phước Thành;An Long;Phước Hoà;Bắc Tân Uyên;Thường Tân;Long Sơn;Ngãi Giao;Xuân Sơn;Bình Giã;Châu Đức;Kim Long;Nghĩa Thành;Hồ Tràm;Xuyên Mộc;Bàu Lâm;Hoà Hội;Hoà Hiệp;Bình Châu;Long Điền;Long Hải;Đất Đỏ;Phước Hải;Châu Pha;Tân An Hội;An Nhơn Tây;Nhuận Đức;Thái Mỹ;Phú Hoà Đông;Bình Mỹ;Củ Chi;Hóc Môn;Đông Thạnh;Xuân Thới Sơn;Bà Điểm;Tân Nhựt;Vĩnh Lộc;Tân Vĩnh Lộc;Bình Lợi;Bình Hưng;Hưng Long;Bình Chánh;Nhà Bè;Hiệp Phước;Cần Giờ;Bình Khánh;An Thới Đông;Thạnh An|Côn Đảo
+Tỉnh Tây Ninh|Tân Ninh;Bình Minh;Ninh Thạnh;Long Hoa;Thanh Điền;Hoà Thành;Gò Dầu;Gia Lộc;Trảng Bàng;An Tịnh;Long An;Tân An;Khánh Hậu;Kiến Tường|Tân Biên;Tân Lập;Thạnh Bình;Trà Vong;Tân Châu;Tân Đông;Tân Hội;Tân Hoà;Tân Thành;Tân Phú;Dương Minh Châu;Cầu Khởi;Lộc Ninh;Châu Thành;Hảo Đước;Phước Vinh;Hoà Hội;Ninh Điền;Thạnh Đức;Phước Thạnh;Truông Mít;Bến Cầu;Long Chữ;Long Thuận;Hưng Thuận;Phước Chỉ;Tân Hưng;Hưng Điền;Vĩnh Thạnh;Vĩnh Châu;Vĩnh Hưng;Khánh Hưng;Tuyên Bình;Bình Hiệp;Bình Hoà;Tuyên Thạnh;Mộc Hoá;Tân Thạnh;Nhơn Hoà Lập;Hậu Thạnh;Nhơn Ninh;Thạnh Hoá;Bình Thành;Thạnh Phước;Tân Tây;Đông Thành;Mỹ Quý;Đức Huệ;Hậu Nghĩa;Đức Hoà;An Ninh;Hiệp Hoà;Đức Lập;Mỹ Hạnh;Hoà Khánh;Bến Lức;Thạnh Lợi;Lương Hoà;Bình Đức;Mỹ Yên;Thủ Thừa;Mỹ Thạnh;Mỹ An;Tân Long;Tân Trụ;Nhựt Tảo;Vàm Cỏ;Cần Đước;Rạch Kiến;Long Cang;Mỹ Lệ;Tân Lân;Long Hựu;Cần Giuộc;Phước Lý;Mỹ Lộc;Phước Vĩnh Tây;Tân Tập;Tầm Vu;Vĩnh Công;Thuận Mỹ;An Lục Long|
+Tỉnh Đồng Tháp|Đạo Thạnh;Mỹ Tho;Thới Sơn;Mỹ Phong;Trung An;Long Thuận;Gò Công;Bình Xuân;Mỹ Phước Tây;Thanh Hoà;Cai Lậy;Nhị Quý;Sơn Qui;Cao Lãnh;Mỹ Ngãi;Mỹ Trà;Sa Đéc;An Bình;Hồng Ngự;Thường Lạc|Tân Phước 1;Tân Phước 2;Hưng Thạnh;Tân Phước 3;Cái Bè;Hậu Mỹ;Mỹ Thiện;Hội Cư;Mỹ Đức Tây;Mỹ Lợi;Thanh Hưng;An Hữu;Thạnh Phú;Mỹ Thành;Tân Phú;Bình Phú;Hiệp Đức;Long Tiên;Ngũ Hiệp;Châu Thành;Tân Hương;Long Hưng;Long Định;Bình Trưng;Vĩnh Kim;Kim Sơn;Chợ Gạo;Mỹ Tịnh An;Lương Hoà Lạc;Tân Thuận Bình;An Thạnh Thuỷ;Bình Ninh;Vĩnh Bình;Đồng Sơn;Phú Thành;Vĩnh Hựu;Long Bình;Tân Thới;Tân Phú Đông;Tân Hoà;Gia Thuận;Tân Đông;Tân Điền;Gò Công Đông;Tân Hồng;Tân Hộ Cơ;Tân Thành;An Phước;Thường Phước;Long Khánh;Long Phú Thuận;Tràm Chim;Tam Nông;An Hoà;Phú Cường;An Long;Phú Thọ;Tháp Mười;Phương Thịnh;Trường Xuân;Mỹ Quí;Đốc Binh Kiều;Thanh Mỹ;Mỹ Thọ;Ba Sao;Phong Mỹ;Mỹ Hiệp;Bình Hàng Trung;Thanh Bình;Tân Long;Tân Thạnh;Bình Thành;Lấp Vò;Mỹ An Hưng;Tân Khánh Trung;Hoà Long;Tân Dương;Lai Vung;Phong Hoà;Phú Hựu;Tân Nhuận Đông;Tân Phú Trung|
+Tỉnh Vĩnh Long|Phú Khương;An Hội;Sơn Đông;Bến Tre;Phú Tân;Trà Vinh;Nguyệt Hoá;Long Đức;Hoà Thuận;Duyên Hải;Trường Long Hoà;Long Châu;Phước Hậu;Tân Ngãi;Thanh Đức;Tân Hạnh;Cái Vồn;Bình Minh;Đông Thành|Giao Long;Phú Túc;Tân Phú;Tiên Thuỷ;Chợ Lách;Phú Phụng;Vĩnh Thành;Hưng Khánh Trung;Mỏ Cày;Phước Mỹ Trung;Tân Thành Bình;Đồng Khởi;Nhuận Phú Tân;An Định;Thành Thới;Hương Mỹ;Giồng Trôm;Lương Hoà;Lương Phú;Châu Hoà;Phước Long;Tân Hào;Hưng Nhượng;Bình Đại;Phú Thuận;Lộc Thuận;Châu Hưng;Thạnh Trị;Thạnh Phước;Thới Thuận;Ba Tri;Mỹ Chánh Hoà;Bảo Thạnh;Tân Xuân;An Ngãi Trung;An Hiệp;Tân Thuỷ;Thạnh Phú;Quới Điền;Đại Điền;Thạnh Hải;An Qui;Thạnh Phong;Càng Long;An Trường;Tân An;Bình Phú;Nhị Long;Cầu Kè;An Phú Tân;Phong Thạnh;Tam Ngãi;Tiểu Cần;Hùng Hoà;Tập Ngãi;Tân Hoà;Châu Thành;Song Lộc;Hưng Mỹ;Hoà Minh;Long Hoà;Cầu Ngang;Mỹ Long;Vinh Kim;Nhị Trường;Hiệp Mỹ;Trà Cú;Tập Sơn;Lưu Nghiệp Anh;Hàm Giang;Đại An;Đôn Châu;Long Hiệp;Long Thành;Long Hữu;Ngũ Lạc;Long Vĩnh;Đông Hải;An Bình;Long Hồ;Phú Quới;Nhơn Phú;Bình Phước;Cái Nhum;Tân Long Hội;Trung Thành;Quới An;Quới Thiện;Trung Hiệp;Trung Ngãi;Hiếu Phụng;Hiếu Thành;Tam Bình;Cái Ngang;Hoà Hiệp;Song Phú;Ngãi Tứ;Tân Lược;Mỹ Thuận;Tân Quới;Trà Ôn;Hoà Bình;Trà Côn;Vĩnh Xuân;Lục Sĩ Thành|
+Tỉnh An Giang|Bình Đức;Mỹ Thới;Long Xuyên;Châu Đốc;Vĩnh Tế;Tân Châu;Long Phú;Thới Sơn;Chi Lăng;Tịnh Biên;Rạch Giá;Vĩnh Thông;Tô Châu;Hà Tiên|Mỹ Hoà Hưng;An Phú;Khánh Bình;Nhơn Hội;Phú Hữu;Vĩnh Hậu;Vĩnh Xương;Tân An;Châu Phong;Phú Tân;Chợ Vàm;Phú Lâm;Hoà Lạc;Phú An;Bình Thạnh Đông;Châu Phú;Mỹ Đức;Vĩnh Thạnh Trung;Thạnh Mỹ Tây;Bình Mỹ;An Cư;Núi Cấm;Tri Tôn;Ba Chúc;Vĩnh Gia;Ô Lâm;Cô Tô;An Châu;Cần Đăng;Vĩnh An;Bình Hoà;Vĩnh Hanh;Chợ Mới;Long Điền;Cù Lao Giêng;Nhơn Mỹ;Long Kiến;Hội An;Thoại Sơn;Phú Hoà;Óc Eo;Tây Phú;Vĩnh Trạch;Định Mỹ;Tiên Hải;Kiên Lương;Hoà Điền;Vĩnh Điều;Giang Thành;Sơn Hải;Hòn Nghệ;Hòn Đất;Bình Sơn;Bình Giang;Sơn Kiên;Mỹ Thuận;Tân Hiệp;Tân Hội;Thạnh Đông;Châu Thành;Thạnh Lộc;Bình An;Giồng Riềng;Thạnh Hưng;Ngọc Chúc;Hoà Hưng;Long Thạnh;Hoà Thuận;Gò Quao;Định Hoà;Vĩnh Hoà Hưng;Vĩnh Tuy;An Biên;Tây Yên;Đông Thái;Vĩnh Hoà;An Minh;Đông Hoà;U Minh Thượng;Tân Thạnh;Đông Hưng;Vân Khánh;Vĩnh Phong;Vĩnh Bình;Vĩnh Thuận|Phú Quốc;Thổ Châu;Kiên Hải
+Thành phố Cần Thơ|Cái Khế;Ninh Kiều;Tân An;An Bình;Ô Môn;Thới Long;Phước Thới;Bình Thuỷ;Thới An Đông;Long Tuyền;Cái Răng;Hưng Phú;Thốt Nốt;Tân Lộc;Trung Nhứt;Thuận Hưng;Vị Thanh;Vị Tân;Ngã Bảy;Đại Thành;Long Mỹ;Long Bình;Long Phú 1;Sóc Trăng;Phú Lợi;Mỹ Xuyên;Ngã Năm;Mỹ Quới;Vĩnh Châu;Khánh Hoà;Vĩnh Phước|Thạnh An;Vĩnh Thạnh;Vĩnh Trinh;Thạnh Quới;Thạnh Phú;Trung Hưng;Thới Lai;Cờ Đỏ;Thới Hưng;Đông Hiệp;Đông Thuận;Trường Thành;Trường Xuân;Phong Điền;Trường Long;Nhơn Ái;Hoả Lựu;Tân Hoà;Trường Long Tây;Thạnh Xuân;Châu Thành;Đông Phước;Phú Hữu;Hoà An;Hiệp Hưng;Tân Bình;Thạnh Hoà;Phụng Hiệp;Phương Bình;Tân Phước Hưng;Vị Thuỷ;Vĩnh Thuận Đông;Vĩnh Tường;Vị Thanh 1;Vĩnh Viễn;Lương Tâm;Xà Phiên;Kế Sách;An Lạc Thôn;Phong Nẫm;Thới An Hội;Nhơn Mỹ;Đại Hải;Mỹ Tú;Phú Tâm;Hồ Đắc Kiện;Long Hưng;Thuận Hoà;Mỹ Hương;An Ninh;Mỹ Phước;An Thạnh;Cù Lao Dung;Long Phú;Đại Ngãi;Trường Khánh;Tân Thạnh;Trần Đề;Liêu Tú;Lịch Hội Thượng;Tài Văn;Thạnh Thới An;Nhu Gia;Hoà Tú;Ngọc Tố;Gia Hoà;Tân Long;Phú Lộc;Lâm Tân;Vĩnh Lợi;Vĩnh Hải;Lai Hoà|
+Tỉnh Cà Mau|Bạc Liêu;Vĩnh Trạch;Hiệp Thành;Giá Rai;Láng Tròn;An Xuyên;Lý Văn Lâm;Tân Thành;Hoà Thành|Hồng Dân;Ninh Quới;Vĩnh Lộc;Ninh Thạnh Lợi;Phước Long;Vĩnh Phước;Vĩnh Thanh;Phong Hiệp;Hoà Bình;Châu Thới;Vĩnh Lợi;Hưng Hội;Vĩnh Mỹ;Vĩnh Hậu;Phong Thạnh;Gành Hào;Đông Hải;Long Điền;An Trạch;Định Thành;Nguyễn Phích;U Minh;Khánh An;Khánh Lâm;Thới Bình;Biển Bạch;Trí Phải;Tân Lộc;Hồ Thị Kỷ;Trần Văn Thời;Sông Đốc;Đá Bạc;Khánh Bình;Khánh Hưng;Cái Nước;Lương Thế Trân;Tân Hưng;Hưng Mỹ;Đầm Dơi;Tạ An Khương;Trần Phán;Tân Thuận;Quách Phẩm;Thanh Tùng;Tân Tiến;Năm Căn;Đất Mới;Tam Giang;Cái Đôi Vàm;Phú Mỹ;Phú Tân;Nguyễn Việt Khái;Tân Ân;Phan Ngọc Hiển;Đất Mũi|`;
+
+/* =========================================================
+   CHỌN CƠ QUAN (bản 2.14): Tỉnh/Thành phố + Phường/Xã/Đặc khu, tìm không dấu trên cả nước.
+   Ô gốc (input data-k="coQuan"…) vẫn giữ giá trị dạng "Phường A, Tỉnh B" như cũ, chỉ được ẩn đi.
+   Danh mục nằm ở DVHC_RAW (đầu phần này) – địa giới đổi thì sửa ở đó.
+   ========================================================= */
+let DV_CACHE = null;
+const cqBare = t => norm(t).replace(/^(THANH PHO|TINH|TP\.?|PHUONG|XA|DAC KHU)\s+/, '').trim();
+function dvhc(){
+  return DV_CACHE || (DV_CACHE = DVHC_RAW.trim().split('\n').map(l => {
+    const [ten, ...g] = l.split('|'), ws = [];
+    ['Phường', 'Xã', 'Đặc khu'].forEach((k, i) => (g[i] || '').split(';').filter(Boolean).forEach(n => ws.push({ten: `${k} ${n}`, k: norm(`${k} ${n}`), b: norm(n)})));
+    return {ten, ws};
+  }));
+}
+const cqSplit = v => { const a = String(v || '').split(','); return {p: a[0].trim(), t: a.slice(1).join(',').trim()}; };
+const cqTinh = t => dvhc().find(x => x.ten === t) || (t ? dvhc().find(x => cqBare(x.ten) === cqBare(t)) : null) || null;
+const cqSame = (a, b) => norm(a) === norm(b);
+const cqKhac = v => !!String(v || '').trim() && !cqSame(v, cfg.coQuan);
+// tỉnh vừa lên thành phố trong năm 2026: cổng có thể còn ghi tên cũ → gửi tên không kèm "Tỉnh/Thành phố" để nút ⚡ khớp được cả hai
+const CQ_MOI = ['DONG NAI', 'QUANG NINH', 'BAC NINH'];
+const cqTinhPortal = t => CQ_MOI.includes(cqBare(t)) ? String(t).replace(/^(Thành phố|Tỉnh)\s+/i, '') : t;
+function cqFind(q, tinh, max = 40){
+  const n = norm(q).trim(), low = String(q).normalize('NFC').toLocaleLowerCase('vi').trim(); if(!n) return [];
+  const out = [];
+  for(const t of dvhc()) for(const w of t.ws){
+    if(!w.k.includes(n)) continue;
+    const dau = w.ten.toLocaleLowerCase('vi').includes(low) ? 0 : 1;   // gõ đúng dấu thì ưu tiên
+    out.push({p: w.ten, t: t.ten, s: (t.ten === tinh ? 0 : 100) + dau * 10 + (w.b === n || w.k === n ? 0 : w.b.startsWith(n) || w.k.startsWith(n) ? 1 : 2)});
+  }
+  return out.sort((a, b) => a.s - b.s || a.p.localeCompare(b.p, 'vi')).slice(0, max);
+}
+function cqRecent(){
+  const seen = new Set([norm(cfg.coQuan)]), out = [];
+  for(const r of [...db.dvc].reverse().concat([...db.records].reverse())){ const v = String(r.coQuan || '').trim(); if(!v || seen.has(norm(v))) continue; seen.add(norm(v)); out.push(v); if(out.length >= 5) break; }
+  return out;
+}
+function cqMountAll(root){ root.querySelectorAll('input[data-k="coQuan"],#s_coQuan,#cqBulkV').forEach(cqMount); }
+function cqMount(inp){
+  if(inp._cq) return inp._cq();
+  const laCaiDat = inp.id === 's_coQuan', box = document.createElement('div'); box.className = 'cq';
+  box.innerHTML = `<select class="inp cq-t" aria-label="Tỉnh, thành phố"></select><div class="cq-w"><input class="inp cq-p" role="combobox" aria-expanded="false" aria-label="Phường, xã, đặc khu" autocomplete="off" spellcheck="false" placeholder="Gõ tên phường, xã – không cần dấu"><div class="cq-l" role="listbox" hidden></div></div><div class="cq-n note" hidden></div>`;
+  inp.hidden = true; inp.removeAttribute('list'); inp.after(box);
+  const sT = box.querySelector('.cq-t'), iP = box.querySelector('.cq-p'), L = box.querySelector('.cq-l'), N = box.querySelector('.cq-n');
+  let items = [], at = -1, typed = false, choDoi = false;
+  sT.innerHTML = dvhc().map(x => `<option>${esc(x.ten)}</option>`).join('');
+  const sync = () => {
+    const c = cqSplit(inp.value), t = cqTinh(c.t);
+    sT.querySelectorAll('[data-la]').forEach(o => o.remove());
+    if(c.t && !t){ const o = new Option(c.t, c.t); o.dataset.la = '1'; sT.append(o); sT.value = c.t; } else sT.value = (t || cqTinh(cqSplit(cfg.coQuan).t) || dvhc()[0]).ten;
+    iP.value = c.p; typed = choDoi = false;
+    const kh = !laCaiDat && cqKhac(inp.value); box.classList.toggle('khac', kh); N.hidden = !kh;
+    N.textContent = kh ? `⚠ Khác nơi mặc định (${cqSplit(cfg.coQuan).p}). Kiểm tra lại trước khi nộp.` : '';
+  };
+  const close = () => { L.hidden = true; iP.setAttribute('aria-expanded', 'false'); at = -1; };
+  const draw = () => {
+    const it = (p, t, ic, lab) => { items.push({p, t}); return `<button type="button" role="option" tabindex="-1" data-i="${items.length - 1}">${ic}<span>${esc(p)}</span><small>${esc(lab)}</small></button>`; };
+    items = []; let h = '';
+    if(typed && iP.value.trim()){
+      const r = cqFind(iP.value, sT.value); r.forEach(x => h += it(x.p, x.t, '', x.t));
+      if(!r.length) h = '<p>Không thấy tên này trong danh mục. Bạn vẫn có thể gõ đủ tên rồi bấm ra ngoài để dùng.</p>';
+    } else {
+      if(!choDoi && !laCaiDat){
+        const d = cqSplit(cfg.coQuan); if(d.p) h += it(d.p, d.t, '★ ', 'Mặc định');
+        const rc = cqRecent(); if(rc.length) h += '<h5>Dùng gần đây</h5>' + rc.map(v => { const c = cqSplit(v); return it(c.p, c.t, '', c.t); }).join('');
+      }
+      const t = cqTinh(sT.value); if(t) h += `<h5>${esc(t.ten)} · ${t.ws.length} đơn vị</h5>` + t.ws.map(w => it(w.ten, t.ten, '', '')).join('');
+    }
+    L.innerHTML = h; L.hidden = false; L.scrollTop = 0; at = -1; iP.setAttribute('aria-expanded', 'true');
+  };
+  const set = (p, t) => {
+    const cu = inp.value, v = p ? [p, t].filter(Boolean).join(', ') : ''; close(); inp.value = v; sync();
+    if(v !== cu){ inp.dispatchEvent(new Event('input', {bubbles: true})); inp.dispatchEvent(new Event('change', {bubbles: true})); cqAfter(inp, cu, v); }
+  };
+  const mark = i => { const bs = L.querySelectorAll('[data-i]'); if(!bs.length) return; at = (i + bs.length) % bs.length; bs.forEach((b, k) => b.classList.toggle('on', k === at)); bs[at].scrollIntoView({block: 'nearest'}); };
+  iP.addEventListener('focus', () => { iP.select(); if(L.hidden) draw(); });
+  iP.addEventListener('click', () => { if(L.hidden) draw(); });
+  iP.addEventListener('input', () => { typed = true; draw(); if(items.length) mark(0); });
+  iP.addEventListener('keydown', e => {
+    if(e.isComposing) return;
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(L.hidden) draw(); mark(at + (e.key === 'ArrowDown' ? 1 : -1)); }
+    else if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); if(!L.hidden && at >= 0) set(items[at].p, items[at].t); }   // không để Enter lưu luôn form
+    else if(e.key === 'Escape' && !L.hidden){ e.preventDefault(); e.stopPropagation(); sync(); close(); }
+  });
+  sT.addEventListener('change', e => { e.stopPropagation(); choDoi = true; typed = false; iP.value = ''; iP.focus(); draw(); });
+  L.addEventListener('mousedown', e => e.preventDefault());
+  L.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(b){ const x = items[+b.dataset.i]; set(x.p, x.t); } });
+  box.addEventListener('focusout', e => {
+    if(box.contains(e.relatedTarget)) return; close();
+    const v = iP.value.trim();
+    if(choDoi && !v){ sync(); return toast('Chưa chọn phường, xã nên giữ nguyên cơ quan cũ', 4000); }   // tránh để trống rồi app tự lấy nơi mặc định
+    if(!typed || !v){ sync(); return; }
+    const c = cqSplit(v), t = c.t || sT.value, tt = cqTinh(t), w = tt && tt.ws.find(x => cqSame(x.ten, c.p));
+    set(w ? w.ten : c.p, tt ? tt.ten : t);
+  });
+  inp._cq = sync; sync();
+}
+// đổi từ nơi mặc định sang nơi khác: khu vực, khu phố, địa chỉ mặc định của nơi cũ không còn đúng → để trống
+function cqAfter(inp, cu, moi){
+  if(inp.dataset.k !== 'coQuan' || !cqSame(cu, cfg.coQuan) || !cqKhac(moi)) return;
+  if(inp.closest('#dvcBody')){
+    const bo = F.khuVuc || F.khuPho; F.khuVuc = ''; F.khuPho = ''; if(cfg.noiTamTru && F.noiTamTru === cfg.noiTamTru) F.noiTamTru = '';
+    const y = $('dvcBody').scrollTop; renderStep(); $('dvcBody').scrollTop = y; if(bo) toast('Đã để trống khu vực, khu phố vì hồ sơ ở nơi khác');
+  } else if(inp.closest('#soForm') && sf('khuVuc').value){ sf('khuVuc').value = ''; toast('Đã để trống khu vực vì hồ sơ ở nơi khác'); }
+}
+// đổi cơ quan cho nhiều hồ sơ đã chọn
+let cqBulkIds = null;
+function cqBulk(kind){
+  const rs = kind === 'so' ? pickedSo() : db.dvc.filter(r => dvcSel.has(r.id)); if(!rs.length) return;
+  cqBulkIds = {kind, ids: new Set(rs.map(r => r.id))};
+  $('impTitle').textContent = `Đổi cơ quan – ${rs.length} hồ sơ`;
+  $('impBody').innerHTML = `<p class="note" style="margin:0 0 12px">Chọn nơi nhận mới cho ${rs.length} hồ sơ đã chọn. Khu vực và khu phố của từng hồ sơ giữ nguyên.</p><label class="lbl">Cơ quan</label><input class="inp" id="cqBulkV" value="${esc(cfg.coQuan || '')}"><div style="height:230px"></div>`;
+  $('impFoot').innerHTML = `<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn pri" onclick="cqBulkSave()">Đổi cơ quan</button>`;
+  openModal(); cqMountAll($('impBody'));
+}
+function cqBulkSave(){
+  const v = $('cqBulkV').value.trim(), b = cqBulkIds; if(!v || !b) return toast('Hãy chọn cơ quan');
+  let n = 0; (b.kind === 'so' ? db.records : db.dvc).forEach(r => { if(b.ids.has(r.id) && r.coQuan !== v){ r.coQuan = v; n++; } });
+  closeModal(); if(n) saveData(); b.kind === 'so' ? renderSo() : renderDvc(); toast(n ? `Đã đổi cơ quan của ${n} hồ sơ sang ${cqSplit(v).p}` : 'Các hồ sơ đã ở cơ quan này');
+}
+
 // ===================== THANH BÊN (bản 2.13) =====================
 // Số liệu trên thanh bên dùng chung điều kiện VIEC với bảng "Việc hôm nay" nên luôn khớp nhau.
 function renderSide(){
@@ -1156,14 +1345,14 @@ function renderSide(){
   document.querySelectorAll('[data-sv]').forEach(b => {
     const k = b.dataset.sv;
     b.querySelector('em').textContent = n[k];
-    b.setAttribute('aria-pressed', String(page === 'so' && (k === 'noMa' ? !!soSel.noMa : soSel.viec === k)));
+    b.setAttribute('aria-pressed', String(page === 'so' && !$('pg-so').hidden && (k === 'noMa' ? !!soSel.noMa : soSel.viec === k)));
   });
   const d = $('dvcBadge'); d.hidden = !db.dvc.length; d.textContent = db.dvc.length;
 }
 // Bấm nhánh: mở Sổ và lọc; đang lọc đúng mục đó ở trang Sổ thì bấm lại để bỏ lọc
 $('sideViec').addEventListener('click', e => {
   const b = e.target.closest('[data-sv]'); if(!b) return;
-  const k = b.dataset.sv, off = b.getAttribute('aria-pressed') === 'true';
+  const k = b.dataset.sv, off = !$('pg-so').hidden && b.getAttribute('aria-pressed') === 'true';
   soSel.noMa = !off && k === 'noMa'; soSel.viec = !off && k !== 'noMa' ? k : '';
   soPage = 1; showPage('so'); window.scrollTo(0, 0);
 });
@@ -1389,6 +1578,8 @@ function cmdList(){
     {i:'＋', t:'Thêm hồ sơ vào Sổ theo dõi', k:'them moi so', run:() => { goSo(); openSoForm(); }},
     {i:'＋', t:'Thêm hồ sơ dịch vụ công', k:'them moi dvc tam tru thuong tru', run:() => { showPage('dvc'); openDvcForm(); }},
     {i:'＋', t:'Thêm hồ sơ văn bản', k:'them moi van ban bien ban word', run:() => { showPage('vb'); openVbForm(); }},
+    ...[['📨','Văn bản đến, đi','cong van den di so van ban','vb'],['📥','Nạp file (bản quét từ iPhone, PDF, ảnh, Word)','quet scan enc nap ghep iphone','nap']].filter(x => document.querySelector(`[data-a5n="${x[3]}"]`)).map(([i, t, k, v]) => ({i, t, k, run:() => document.querySelector(`[data-a5n="${v}"]`).click()})),
+    {i:'📂', t:'Mở file Word trên máy để tạo trường', k:'mail merge tron thu mau bieu', run:() => { showPage('vb'); teOpenFile(); }},
     {i:'🔖', t:'Nhận mã từ cổng', k:'ma ho so cong dan', run:() => { goSo(); maPortalReceive(); }},
     {i:'✏️', t:'Nhập mã nhanh (hồ sơ chưa có mã)', k:'go ma tay', run:() => { goSo(); quickMa(); }},
     {i:'📥', t:'Lấy kết quả từ cổng', k:'kq lay ket qua cong', run:() => { goSo(); kqPortalCopy(); }},
@@ -1759,7 +1950,7 @@ function openSoForm(id){
   $('soSubmit').textContent = r ? 'Lưu thay đổi' : 'Thêm hồ sơ';
   if(r){ SO_F.forEach(k => sf(k).value = r[k] || ''); sf('thanhToan').checked = !!r.thanhToan; }
   else { sf('ngay').value = todayISO(); sf('tinhTrang').value = 'Mới đăng ký'; sf('coQuan').value = cfg.coQuan || ''; }
-  scrubAutofill(f); soAskedFor = '';
+  scrubAutofill(f); soAskedFor = ''; cqMountAll(f);
   fillLists();
   $('dov').classList.add('show'); $('soDrawer').classList.add('show');
   setTimeout(()=>sf('ma').focus(), 120);
@@ -1775,7 +1966,7 @@ $('soForm').addEventListener('change', e => {
   const info = [old.diaChi, old.khuVuc, old.coQuan].filter(Boolean).join(' · ');
   if(!info) return;
   if(confirm(`Đã có hồ sơ của ${old.ten} (ngày ${fmtDate(old.ngay) || '—'}).\nĐiền lại địa chỉ, cơ quan, khu vực của lần trước?\n\n${info}`)){
-    ['diaChi','coQuan','khuVuc'].forEach(k => { if(old[k]) sf(k).value = old[k]; });
+    ['diaChi','coQuan','khuVuc'].forEach(k => { if(old[k]) sf(k).value = old[k]; }); cqMountAll($('soForm'));
   }
 });
 function saveSoForm(){
@@ -2530,7 +2721,7 @@ function dvcItem(r){
     <div class="who"><b>${esc(r.ten) || '<span class="sub">Chưa có tên</span>'}</b>
       <div class="cprow"><span>CCCD ${esc(r.cccd) || '—'}</span>${copyBtn(r.cccd, 'số CCCD')}</div>
       <div class="cprow"><span>Sinh ${fmtDate(r.ngaySinh) || '—'}</span>${copyBtn(fmtDate(r.ngaySinh), 'ngày sinh')}</div></div>
-    <div><div class="k">Nơi tạm trú</div><div class="v">${esc(r.noiTamTru) || '—'}</div></div>
+    <div><div class="k">Nơi tạm trú</div><div class="v">${esc(r.noiTamTru) || '—'}</div>${cqKhac(r.coQuan) ? `<div class="sub cq-o" title="${esc(r.coQuan)}">📍 ${esc(cqSplit(r.coQuan).p)}</div>` : ''}</div>
     <div class="c-kp"><div class="k">Khu phố · Ngày ĐK</div><div class="v">${kp ? esc(kp.replace('Khu phố','KP')) : '—'} · ${fmtDate(r.ngay).slice(0,5) || '—'}</div>${r.khuVuc?`<div class="sub">${esc(r.khuVuc)}</div>`:''}</div>
     <div class="c-loai"><span class="tag ${loaiInfo(r).cls}">${loaiInfo(r).tag}</span>${inSo(r) ? '<div class="sub" style="margin-top:4px;color:var(--pri)">✓ Đã vào sổ</div>' : ''}${(+r.soNK||1) > 1 ? `<div class="sub" style="margin-top:4px">${+r.soNK} nhân khẩu</div>`:''}</div>
     <div class="docs">${coHD(r) ? `<button class="doc" data-print="hd" data-id="${r.id}">Hợp đồng${printed.hd?' <span class="ok">✓</span>':''}</button>` : ''}<button class="doc" data-print="ct" data-id="${r.id}">CT01${printed.ct?' <span class="ok">✓</span>':''}</button></div>
@@ -2826,7 +3017,7 @@ function renderStep(){
     <div class="grid">
       ${fld('ngay','Ngày đăng ký',{type:'date'})}
       ${fld('loai','Nội dung',{type:'select',options:LOAI})}
-      ${fld('coQuan','Cơ quan',{full:true,list:'dlCQ',ph:'Phường Gò Vấp, Thành phố Hồ Chí Minh'})}
+      ${fld('coQuan','Cơ quan',{full:true})}
       ${fld('khuVuc','Khu vực',{list:'dlKV'})}
       ${fld('khuPho','Khu phố',{ph:'Tự điền theo khu vực'})}
       ${fld('noiTamTru','Nơi đăng ký tạm trú (số nhà, tên đường)',{full:true,list:'dlNTT'})}
@@ -2865,7 +3056,7 @@ function renderStep(){
       ${F.nguoiCungO.slice(0, Math.max(1,+F.soNK||1)-1).map((m,i)=>row(i ? '' : 'Mục 11 (CT01)', `${i+1}. ${memLine(m) || '(chưa nhập)'}`)).join('')}
     </dl>`;
   }
-  $('dvcBody').innerHTML = h; $('dvcBody').scrollTop = 0;
+  $('dvcBody').innerHTML = h; $('dvcBody').scrollTop = 0; cqMountAll($('dvcBody'));
   $('dvcFoot').innerHTML = `<button class="btn left" onclick="closeDrawers()">Huỷ</button>`
     + (fStep > 0 ? `<button class="btn" data-nav="-1">Quay lại</button>` : '')
     + (fStep < 3 ? `<button class="btn pri" data-nav="1">Tiếp tục</button>` : `<button class="btn" onclick="saveDvc(false)">Lưu</button><button class="btn pri" onclick="saveDvc(true)">Lưu và in hồ sơ</button>`);
@@ -3529,7 +3720,7 @@ function renderSettings(){
   lockRenderSet();
   renderFolders();
   $('s_asOn').checked = !!cfg.autoSync.on; renderSyncTimes(cfg.autoSync.times || []);
-  SET_INPUTS.forEach(k => $('s_'+k).value = cfg[k] || '');
+  SET_INPUTS.forEach(k => $('s_'+k).value = cfg[k] || ''); cqMountAll($('pg-set'));
   $('kvRows').innerHTML = cfg.khuVuc.map((k,i) => kvRow(k, i)).join('');
   $('setCnWrap').hidden = cfg.chuNha.length < 2;
   $('setCnQ').value = ''; if($('cnEmpty')) $('cnEmpty').hidden = true;
@@ -3609,7 +3800,7 @@ function portalPayload(r){
   const kp = khuPhoText(r.khuPho), ntt = String(r.noiTamTru || '').trim();
   const diaChi = [ntt, kp && !norm(ntt).includes(norm(kp)) ? kp : ''].filter(Boolean).join(', ');
   const loai = loaiOf(r), chuKhac = chuHoKhac(r);
-  return {v:1, thuTuc: DN_SUPPORTED[loai] || 'KHAC', loai, tinh: cq.slice(1).join(', ') || 'Thành phố Hồ Chí Minh', phuong: cq[0] || '',
+  return {v:1, thuTuc: DN_SUPPORTED[loai] || 'KHAC', loai, tinh: cqTinhPortal(cq.slice(1).join(', ') || cqSplit(cfg.coQuan).t || 'Thành phố Hồ Chí Minh'), phuong: cq[0] || '',
     ten: upper(r.ten), ngaySinh: fmtDate(r.ngaySinh), gioiTinh: r.gioiTinh || gtFromCccd(r.cccd), cccd: digits12(r.cccd), diaChi,
     chuHo: upper(chuKhac ? r.chuHo : r.ten), cccdChuHo: digits12(chuKhac ? r.cccdChuHo : r.cccd), mqh: chuKhac ? mqhPortal(r.mqh) : 'Chủ hộ',
     noiDung: diaChi ? `${loai} tại ${diaChi}` : '', hanDen: plus2y(r.ngay),
@@ -3960,8 +4151,10 @@ function grpKeys(s){ const out = []; for(const f of setFields(s)){ const t = fTy
 const grpCountF = (s, k) => setFields(s).find(f => fType(f) === 'nk' && grpKey(f) === k);
 function grpN(k){ const m = grpMeta(k), L = grpList(VF, k), cf = grpCountF(setById(VF.bo), k), v = cf ? +VF.v[cf] : +((VF._cnt || {})[k]) || 0;
   return v > 0 ? v : (m.main ? 1 + L.filter(x => x && x.ten).length : Math.max(1, L.filter(x => x && x.ten).length)); }
-function fType(f){
-  const n = fKey(f);
+// Loại do người dùng chọn (đang sửa mẫu → bộ đang mở → đã lưu trong db.vbKieu) được ưu tiên hơn loại đoán theo tên
+const fKieu = n => (TE && TE.kieu[n]) || (SD && SD.kieu && SD.kieu[n]) || (db.vbKieu || {})[n];
+function fType(f){ const n = fKey(f), t = fTypeTen(n); return t === 'nk' || t === 'dsnk' ? t : fKieu(n) || t; }
+function fTypeTen(n){ // n: tên trường đã chuẩn hoá (viết hoa, không dấu)
   if(CNT_RE.test(n)) return 'nk';
   if(/^DANH SACH\b/.test(n)) return 'dsnk';
   if(/^DANH XUNG/.test(n)) return 'dx';
@@ -4164,12 +4357,12 @@ function fmtField(val, sw){
   const dm = sw.match(/\\@\s*"?([^"\\]+?)"?\s*(?=\\|$)/);
   if(/^\d{4}-\d{2}-\d{2}/.test(v)){
     const [y, mo, d] = v.slice(0,10).split('-');
-    v = dm ? dm[1].trim().replace(/yyyy|yy|MM|M|dd|d/g, t => ({yyyy:y, yy:y.slice(2), MM:mo, M:String(+mo), dd:d, d:String(+d)}[t])) : `${d}/${mo}/${y}`;
+    v = dm ? dm[1].trim().replace(/'([^']*)'|yyyy|yy|MM|M|dd|d/g, (t, chu) => chu !== undefined ? chu : ({yyyy:y, yy:y.slice(2), MM:mo, M:String(+mo), dd:d, d:String(+d)}[t])) : `${d}/${mo}/${y}`;
   }
   const nm = sw.match(/\\#\s*"?([0#.,]+)"?/);
   if(nm && /^\d+(\.\d+)?$/.test(v.trim())){ const z = (nm[1].split('.')[0].match(/0/g) || []).length; v = String(Math.round(+v)).padStart(z, '0'); }
   const cm = sw.match(/\\\*\s*(Upper|Lower|Caps|FirstCap)/i);
-  if(cm){ const k = cm[1].toLowerCase(); v = k === 'upper' ? upper(v) : k === 'lower' ? v.toLocaleLowerCase('vi') : k === 'caps' ? v.replace(/(^|\s)(\S)/g, (a, s1, c) => s1 + upper(c)) : v.replace(/^\S/, c => upper(c)); }
+  if(cm){ const k = cm[1].toLowerCase(); v = k === 'upper' ? upper(v) : k === 'lower' ? v.toLocaleLowerCase('vi') : k === 'caps' ? (/\s/.test(v) && v === upper(v) ? titleVi(v) : v).replace(/(^|\s)(\S)/g, (a, s1, c) => s1 + upper(c)) : v.replace(/^\S/, c => upper(c)); }
   return v;
 }
 const titleVi = t => String(t || '').toLocaleLowerCase('vi').replace(/(^|[\s\-])(\S)/g, (a, b, c) => b + c.toLocaleUpperCase('vi'));
@@ -4194,6 +4387,7 @@ function vbValueFn(s, r){
     }
     if(ft === 'dx'){
       let d = String(v || dxFromGt(vals[gtF]) || '').trim(); if(!d) return '';
+      if(CASE_SW.test(sw)) return fmtField(titleVi(d), sw);   // người dùng đã chọn kiểu chữ cho vị trí này
       d = low(d); return isStart(prefix()) ? d.replace(/^\S/, c => upper(c)) : d;
     }
     if(v == null || String(v).trim() === ''){
@@ -4201,7 +4395,7 @@ function vbValueFn(s, r){
       if(ft === 'date' || ft === 'num' || /^(NGAY|GIO|PHUT|THANG|NAM)\b/.test(fKey(name))) return '\u00a0'.repeat(5);
       return '';
     }
-    if(name === nmF){ const p = prefix(); v = keepUpper(p) ? upper(v) : titleVi(v); }
+    if(name === nmF && !CASE_SW.test(sw)){ const p = prefix(); v = keepUpper(p) ? upper(v) : titleVi(v); }
     return fmtField(v, sw);
   };
 }
@@ -4369,13 +4563,7 @@ function mergeDocs(list){ // list: mảng các bộ entries docx đã điền
   return new Blob([zipStore(base)], {type:DOCX_MIME});
 }
 async function vbBuild(s, m, r){
-  const sd = await setDir(s, true); let fh;
-  try{ fh = await sd.getFileHandle(m.file); }
-  catch(e){
-    if(!(await rescueTemplate(s, m.file) || await untrash('mau', `${setDirName(s)}__${m.file}`, sd, m.file) || await untrash('mau', m.file, sd))) throw e;
-    fh = await sd.getFileHandle(m.file);
-  }
-  const buf = await (await fh.getFile()).arrayBuffer();
+  const buf = await tplBuf(s, m);
   const ents = await unzipAll(buf), enc = new TextEncoder(), dec = new TextDecoder(), fn = vbValueFn(s, r); let sect = '';
   for(const e of ents){
     if(isDocPart(e.name)){ let x = toA4(fixListEnd(lowerSinhNgay(fillFields(dec.decode(e.data), fn)))); if(e.name === 'word/document.xml') sect = lastSect(x); e.data = enc.encode(x); }
@@ -4462,8 +4650,8 @@ function vbBulkDel(){
 function openSetEditor(id){
   const s = id ? setById(id) : null;
   SD = {id: s ? s.id : uid(), isNew: !s, ten: s ? s.ten : '', order: s && s.order ? s.order.slice() : null, color: s ? s.color : VB_COLORS[vbSets().length % VB_COLORS.length],
-    nameField: s ? s.nameField || '' : '', mau: s ? s.mau.map(m => Object.assign({}, m, {fields:[...m.fields]})) : [], bufs:{}, removed:[]};
-  renderSetEditor(); openModal();
+    nameField: s ? s.nameField || '' : '', mau: s ? s.mau.map(m => Object.assign({}, m, {fields:[...m.fields]})) : [], bufs:{}, removed:[], edited:new Set(), kieu:{}, ren:[]};
+  OT = null; renderSetEditor(); openModal(true);
 }
 function renderSetEditor(){
   const fs = setFields(SD), nf = nameField(SD);
@@ -4476,19 +4664,22 @@ function renderSetEditor(){
         <span class="no">${i + 1}</span>
         <input class="inp" data-mten="${i}" value="${esc(m.ten)}" title="Tên mẫu" style="height:36px">
         <span class="mv"><button type="button" data-mup="${i}" ${i===0?'disabled':''} title="Lên">▲</button><button type="button" data-mdown="${i}" ${i===SD.mau.length-1?'disabled':''} title="Xuống">▼</button></span>
-        <span class="note">${m.fields.length} trường</span>
+        <button class="btn sm" type="button" data-medit="${i}">✎ Tạo trường</button>
         <button class="ib del" type="button" data-mdel="${i}" title="Bỏ mẫu này khỏi bộ">✕</button>
-        <div class="sub">${esc(m.src || m.file)}${SD.bufs[m.id] ? ' · mới tải lên' : ''} · ${esc(m.fields.map(fLabel).join(', ') || 'không có trường trộn thư')}</div></div>`).join('')
-      : '<div class="errbox">Bộ cần ít nhất 1 file Word mẫu. Mẫu dùng các trường trộn thư (Insert Merge Field) như «Họ_và_tên», «CCCD»…</div>'}
+        <div class="sub">${esc(m.src || m.file)}${SD.bufs[m.id] ? ' · mới tải lên' : ''} · ${m.fields.length ? `${m.fields.length} trường` : '<b style="color:var(--red)">chưa có trường – bấm “✎ Tạo trường”</b>'}</div></div>`).join('')
+      : '<div class="errbox">Bộ cần ít nhất 1 file Word mẫu. File Word bình thường cũng được: tải lên rồi bấm “✎ Tạo trường” để chọn vị trí cần điền.</div>'}
     ${fs.length ? `<label class="lbl" style="margin-top:14px">Trường dùng làm họ tên (đặt tên thư mục và file khi xuất)</label>
       <select class="inp" id="sdName">${fs.map(f => `<option value="${esc(f)}" ${f===nf?'selected':''}>${esc(fLabel(f))}</option>`).join('')}</select>` : ''}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap"><span class="note">${SD.order && SD.order.length ? `Ô nhập đang xếp theo thứ tự cột Excel (${SD.order.length} cột).` : 'Ô nhập đang xếp theo nhóm thông tin.'}</span>
-      <span class="row"><button class="btn sm" type="button" onclick="$('vbOrdIn').value='';$('vbOrdIn').click()">↕ Sắp xếp ô nhập theo file Excel</button>${SD.order && SD.order.length ? '<button class="btn sm" type="button" onclick="syncSD();SD.order=null;renderSetEditor()">Bỏ</button>' : ''}</span></div>
+    ${fs.length ? `<div class="ot-h"><div><b>Tổng hợp trường (${fs.length})</b><div class="note">Thứ tự này là thứ tự ô nhập trong form, áp dụng cho mọi hồ sơ của bộ. Không ảnh hưởng vị trí in trong văn bản.</div></div>
+      <span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" onclick="$('vbOrdIn').value='';$('vbOrdIn').click()">Theo file Excel</button><button class="btn sm" type="button" onclick="syncSD();SD.order=otKeys(SD,setFields(SD).filter(f=>fType(f)!=='dsnk'));renderSetEditor()">Theo thứ tự trong Word</button><button class="btn sm" type="button" onclick="syncSD();SD.order=null;renderSetEditor()">Về mặc định</button></span></div><div class="ot-box"></div>` : ''}
     <p class="note" style="margin-top:12px">File mẫu được lưu trong thư mục ${esc(folderName('mau'))}\\${esc(SD.ten ? cleanDirName(SD.ten) : '(tên bộ)')}. Tải lên file trùng tên với mẫu đang có để thay mẫu mới.</p>`;
   $('impFoot').innerHTML = `${SD.isNew ? '' : '<button class="btn" style="margin-right:auto;color:var(--red)" onclick="deleteSet()">Xoá bộ</button>'}<button class="btn" onclick="closeModal()">Huỷ</button><button class="btn pri" onclick="saveSet()">Lưu bộ</button>`;
+  if(fs.length){ const L = formFields(SD).map(x => x.f), giu = OT && OT.s === SD ? [...OT.sel].filter(f => L.includes(f)) : [];
+    OT = {s:SD, L, sel:new Set(giu), full:true, save:l => { SD.order = otKeys(SD, l); }}; otDraw(); } else OT = null;
 }
 function syncSD(){ const t = $('sdTen'); if(t) SD.ten = t.value.trim(); document.querySelectorAll('[data-mten]').forEach(el => SD.mau[+el.dataset.mten].ten = el.value.trim()); const n = $('sdName'); if(n) SD.nameField = n.value; }
 $('impBody').addEventListener('click', e => {
+  const te = e.target.closest('[data-medit]'); if(te && SD) return teFromSet(+te.dataset.medit);
   const mv = e.target.closest('[data-mup],[data-mdown]');
   if(mv && SD){ syncSD(); const i = +(mv.dataset.mup ?? mv.dataset.mdown), j = mv.dataset.mup !== undefined ? i - 1 : i + 1;
     if(j >= 0 && j < SD.mau.length){ [SD.mau[i], SD.mau[j]] = [SD.mau[j], SD.mau[i]]; renderSetEditor(); } return; }
@@ -4507,7 +4698,7 @@ $('vbTplIn').onchange = async e => {
       const old = SD.mau.find(m => norm(m.src || '') === norm(file.name));
       if(old){ old.fields = fields; SD.bufs[old.id] = buf; }
       else { const m = {id:uid(), ten:base, src:file.name, file:'', fields}; SD.mau.push(m); SD.bufs[m.id] = buf; }
-      if(!fields.length) bad.push(`${file.name}: không thấy trường trộn thư nào`);
+      if(!fields.length) bad.push(`${file.name}: chưa có trường nào – bấm “✎ Tạo trường” ở mẫu này để chọn vị trí cần điền`);
     }catch(err){ bad.push(`${file.name}: ${err.message === 'DOC' ? 'file .doc đời cũ – mở bằng Word, Save As → Word Document (.docx)' : 'không đọc được file Word'}`); }
   }
   renderSetEditor();
@@ -4549,7 +4740,8 @@ async function saveSet(){
     SD.mau.forEach(m => { if(m.file && !SD.bufs[m.id]) used.add(norm(m.file)); });
     for(const m of SD.mau){
       if(!SD.bufs[m.id]) continue;
-      if(m.file) await trashFile(sd, m.file, 'mau', `${newDir}__${m.file}`);
+      const cuF = m.file; if(m.file) await trashFile(sd, m.file, 'mau', `${newDir}__${m.file}`);
+      if(cuF && SD.edited.has(m.id)){ m.file = ''; used.add(norm(cuF)); }   // sửa trường → ghi tên file mới, để bấm Hoàn tác lấy lại đúng mẫu cũ từ DaXoa
       if(!m.file || used.has(norm(m.file))){
         const base = safeName(m.src.replace(/\.docx$/i, '')); let name = base + '.docx', i = 2;
         while(used.has(norm(name))){ name = `${base} (${i++}).docx`; }
@@ -4559,6 +4751,7 @@ async function saveSet(){
       await writeFile(sd, m.file, new Blob([SD.bufs[m.id]]));
     }
   }catch(err){ return alert('Không lưu được file mẫu: ' + err.message); }
+  sdCommit();
   if(!(SD.order && SD.order.length)){ const ks = setFields(SD).map(fKey); if(ks.length && ks.filter(k => DS_ORDER.includes(k)).length / ks.length >= 0.6) SD.order = DS_ORDER.slice(); }
   const rec = {id:SD.id, ten:SD.ten, dir:newDir, order:SD.order && SD.order.length ? SD.order : undefined, color:SD.color, nameField:SD.nameField, mau:SD.mau.map(({id, ten, src, file, fields}) => ({id, ten: ten || src.replace(/\.docx$/i,''), src, file, fields}))};
   const i = vbSets().findIndex(s => s.id === SD.id);
@@ -4610,35 +4803,22 @@ function grpBox(k){
 // ---- sắp xếp ô nhập theo ý người dùng (lưu riêng cho từng bộ) ----
 function vbSortOpen(){ vbReadInputs(); VF._sort = formFields(setById(VF.bo)).map(x => x.f); renderVbForm(); }
 function vbSortRender(){
-  const L = VF._sort, s = setById(VF.bo), gk = f => fType(f) === 'nk' ? ' <span class="note">+ bảng nhập người</span>' : '';
-  $('vbBody').innerHTML = `<p class="note" style="margin:0 0 12px">Kéo thả từng dòng (hoặc bấm ▲ ▼) để đổi thứ tự các ô trong form của bộ “${esc(s ? s.ten : '')}”. Áp dụng cho mọi hồ sơ của bộ này.</p>
-    <div class="ord-list" id="vbOrdList">${L.map((f, i) => `<div class="ord-row" draggable="true" data-oi="${i}"><span class="hd">⋮⋮</span><span class="no">${i + 1}</span><span>${esc(pairLabel(s, f))}${gk(f)}</span><span class="mv"><button type="button" data-ou="${i}" ${i ? '' : 'disabled'} title="Lên">▲</button><button type="button" data-od="${i}" ${i < L.length - 1 ? '' : 'disabled'} title="Xuống">▼</button></span></div>`).join('')}</div>
+  const s = setById(VF.bo);
+  $('vbBody').innerHTML = `<p class="note" style="margin:0 0 12px">Thứ tự ô nhập của bộ “${esc(s ? s.ten : '')}”, áp dụng cho mọi hồ sơ của bộ này.</p><div class="ot-box"></div>
     <div class="row" style="margin-top:16px;gap:8px;display:flex;flex-wrap:wrap"><button class="btn pri" type="button" onclick="vbSortSave()">Lưu thứ tự</button><button class="btn" type="button" onclick="vbSortCancel()">Quay lại form</button><button class="btn" type="button" onclick="vbSortDefault()" style="margin-left:auto">Về mặc định</button></div>`;
+  OT = {s, L:VF._sort, sel:new Set(), full:false, save:l => { VF._sort = l; }}; otDraw();
 }
 function pairLabel(s, f){ const p = timePairs(s).find(x => x.h === f); return p ? fLabel(f).replace(/^Giờ/i, 'Giờ:phút') : fLabel(f); }
-function vbSortMove(i, j){ const L = VF._sort; if(j < 0 || j >= L.length || i === j) return; const [x] = L.splice(i, 1); L.splice(j, 0, x); vbSortRender(); }
 function vbSortCancel(){ delete VF._sort; renderVbForm(); }
 function vbSortSave(){
   const s = setById(VF.bo); if(!s) return vbSortCancel();
-  const pairs = timePairs(s), order = [];
-  for(const f of VF._sort){ order.push(fKey(f)); const p = pairs.find(x => x.h === f); if(p) order.push(fKey(p.m)); }
-  for(const f of setFields(s)) if(!order.includes(fKey(f))) order.push(fKey(f));
-  s.order = order; saveData(); delete VF._sort; renderVbForm(); toast('Đã lưu thứ tự ô nhập');
+  s.order = otKeys(s, VF._sort); saveData(); delete VF._sort; renderVbForm(); toast('Đã lưu thứ tự ô nhập');
 }
 function vbSortDefault(){
   const s = setById(VF.bo); if(!s) return;
   if(!confirm('Trả thứ tự ô nhập của bộ này về mặc định (tự động)?')) return;
   s.order = null; saveData(); VF._sort = formFields(s).map(x => x.f); vbSortRender(); toast('Đã về thứ tự mặc định');
 }
-$('vbBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-ou],[data-od]'); if(!b || !VF || !VF._sort) return;
-  const i = +(b.dataset.ou ?? b.dataset.od); vbSortMove(i, b.dataset.ou !== undefined ? i - 1 : i + 1);
-});
-let vbDragI = -1;
-$('vbBody').addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('.ord-row'); if(!r) return; vbDragI = +r.dataset.oi; r.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', ''); }catch(_){} });
-$('vbBody').addEventListener('dragover', e => { const r = e.target.closest && e.target.closest('.ord-row'); if(!r || vbDragI < 0) return; e.preventDefault(); document.querySelectorAll('.ord-row.over').forEach(x => x !== r && x.classList.remove('over')); r.classList.add('over'); });
-$('vbBody').addEventListener('drop', e => { const r = e.target.closest && e.target.closest('.ord-row'); if(!r || vbDragI < 0) return; e.preventDefault(); const j = +r.dataset.oi, i = vbDragI; vbDragI = -1; vbSortMove(i, j); });
-$('vbBody').addEventListener('dragend', () => { vbDragI = -1; document.querySelectorAll('.ord-row').forEach(x => x.classList.remove('drag', 'over')); });
 function renderVbForm(){
   const s = setById(VF.bo), fs = setFields(s), nf = nameField(s), sets = vbSets();
   if(VF._sort){ $('vbTitle').textContent = 'Sắp xếp ô nhập'; $('vbSortBtn').hidden = true; document.querySelectorAll('#vbDrawer .dr-f .btn:not(:first-child)').forEach(b => b.disabled = true); return vbSortRender(); }
@@ -4952,6 +5132,428 @@ function vbDoImport(){
   db.vb = [...rs, ...vbRecs()]; vbImpRows = null; closeModal(); vbFilt = vbImpSet; saveData(); renderVb();
   toast(`Đã nhập ${rs.length} hồ sơ từ Excel`);
 }
+
+/* =========================================================
+   TẠO TRƯỜNG MAIL MERGE NGAY TRONG APP (bản 2.14)
+   - Mở file Word (.docx), bấm chỗ "……" hoặc bôi đen chữ → gán trường. Chỉ thêm/đổi/gỡ trường, không sửa câu chữ hay định dạng.
+   - Trường tạo ra là MERGEFIELD chuẩn của Word. Kiểu in ghi bằng lệnh chuẩn: \* Upper|Lower|Caps|FirstCap, \@ "dd/MM/yyyy", \# "00".
+   - Mọi thứ xử lý trong trình duyệt trên máy, không gửi đi đâu.
+   ========================================================= */
+const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', XML_NS = 'http://www.w3.org/XML/1998/namespace';
+const CASE_SW = /\\\*\s*(Upper|Lower|Caps|FirstCap)/i;
+const TE_CASE = [['\\* Upper','CHỮ HOA'],['\\* Caps','Viết Hoa Đầu Từ'],['\\* FirstCap','Viết hoa chữ đầu câu'],['\\* Lower','chữ thường']];
+const TE_LOAI = {text:'Chữ', date:'Ngày', num:'Số', id:'Số định danh (12 số)', dx:'Danh xưng (Ông/Bà)', gt:'Giới tính'};
+const TE_DATE = [['','25/12/2026'],[`\\@ "'ngày' dd 'tháng' MM 'năm' yyyy"`,'ngày 25 tháng 12 năm 2026'],[`\\@ "'Ngày' dd 'tháng' MM 'năm' yyyy"`,'Ngày 25 tháng 12 năm 2026'],[`\\@ "dd 'tháng' MM 'năm' yyyy"`,'25 tháng 12 năm 2026 (phía trước đã có chữ “ngày”)'],['\\@ "dd"','Chỉ ngày: 25'],['\\@ "MM"','Chỉ tháng: 12'],['\\@ "yyyy"','Chỉ năm: 2026']];
+let TE = null;
+const isW = (e, n) => e.namespaceURI === W_NS && e.localName === n;
+const wEl = (doc, n, at) => { const e = doc.createElementNS(W_NS, 'w:' + n); for(const k in at || {}) e.setAttributeNS(W_NS, 'w:' + k, at[k]); return e; };
+const wText = (doc, s, tag = 't') => { const e = wEl(doc, tag); e.setAttributeNS(XML_NS, 'xml:space', 'preserve'); e.textContent = s; return e; };
+const pOf = e => { while(e && !isW(e, 'p')) e = e.parentElement; return e; };
+const inFallback = e => { for(; e; e = e.parentElement) if(e.localName === 'Fallback') return true; return false; };
+// "Họ và tên" → Họ_và_tên; đã có trường cùng tên (khác dấu gạch, hoa thường) thì dùng lại đúng tên cũ
+function fName(label, fs){
+  const t = String(label || '').normalize('NFC').replace(/[«»"\\<>&{}]/g, '').replace(/[\s_]+/g, ' ').trim().slice(0, 40).trim(); if(!t) return '';
+  return (fs || []).find(f => fKey(f) === norm(t)) || t.replace(/ /g, '_');
+}
+const swNorm = s => String(s || '').replace(/\\\*\s*(MERGEFORMAT|CHARFORMAT)/ig, '').replace(/\s+/g, ' ').trim();
+
+/* ---------- đọc cấu trúc đoạn văn ---------- */
+async function teParse(buf){
+  const ents = await unzipAll(buf), dec = new TextDecoder(), parts = [];
+  if(!ents.some(e => e.name === 'word/document.xml')) throw new Error('NOTDOCX');
+  for(const e of ents) if(isDocPart(e.name)){
+    const x = dec.decode(e.data).replace(/^\uFEFF/, ''), doc = new DOMParser().parseFromString(x, 'application/xml');
+    if(doc.getElementsByTagName('parsererror').length) throw new Error('BADXML');
+    parts.push({e, doc, decl: (x.match(/^<\?xml[^>]*\?>\s*/) || [''])[0], dirty: false});
+  }
+  const rank = n => /header/.test(n) ? 0 : /document/.test(n) ? 1 : /footer/.test(n) ? 2 : 3;
+  parts.sort((a, b) => rank(a.e.name) - rank(b.e.name) || a.e.name.localeCompare(b.e.name));
+  return {ents, parts};
+}
+function teScan(T){ T.P = []; for(const part of T.parts) for(const el of part.doc.getElementsByTagNameNS(W_NS, 'p')) if(!inFallback(el)) T.P.push({el, part}); }
+// các "mẩu" trong một đoạn: t = chữ, x = tab/xuống dòng, f = trường trộn thư, g = trường khác (số trang…)
+function teAtoms(p){
+  const out = []; let f = null, depth = 0;
+  const run = r => { for(const c of r.children){
+    if(isW(c, 'fldChar')){ const k = c.getAttributeNS(W_NS, 'fldCharType');
+      if(k === 'begin'){ if(++depth === 1) f = {type:'f', els:[], begin:c, instr:'', res:'', sep:false}; }
+      else if(k === 'separate'){ if(f && depth === 1) f.sep = true; }
+      else if(k === 'end' && depth){ if(--depth === 0 && f){ if(!f.els.includes(r)) f.els.push(r); out.push(f); f = null; continue; } } }
+    if(f){ if(!f.els.includes(r)) f.els.push(r); if(isW(c, 'instrText') && depth === 1 && !f.sep) f.instr += c.textContent; else if(isW(c, 't') && f.sep) f.res += c.textContent; continue; }
+    if(isW(c, 't')) out.push({type:'t', el:c, run:r, s:c.textContent});
+    else if(isW(c, 'tab')) out.push({type:'x', el:c, run:r, s:'\t'});
+    else if(isW(c, 'br') && !/page|column/.test(c.getAttributeNS(W_NS, 'type') || '')) out.push({type:'x', el:c, run:r, s:'\n'});
+    else if(isW(c, 'noBreakHyphen')) out.push({type:'x', el:c, run:r, s:'-'});
+  } };
+  const walk = n => { for(const c of n.children){
+    if(isW(c, 'r')) run(c);
+    else if(isW(c, 'fldSimple')){ out.push({type:'f', els:[c], begin:c, simple:true, instr:c.getAttributeNS(W_NS, 'instr') || '', res:[...c.getElementsByTagNameNS(W_NS, 't')].map(t => t.textContent).join('')}); }
+    else if(!isW(c, 'pPr') && !isW(c, 'p') && !isW(c, 'del') && !isW(c, 'moveFrom')) walk(c);
+  } };
+  walk(p);
+  for(const a of out) if(a.type === 'f'){
+    a.s = '\uFFFC'; const m = a.instr.match(/^\s*MERGEFIELD\s+(?:"([^"]+)"|(\S+))([\s\S]*)$/i);
+    if(m){ a.name = (m[1] || m[2]).trim(); a.sw = swNorm(m[3]); } else a.type = 'g';
+  }
+  return out;
+}
+const teText = p => teAtoms(p).map(a => a.s).join('');
+// mỗi run chỉ giữ 1 mẩu, để cắt ghép không ảnh hưởng phần bên cạnh
+function teExplode(p){
+  for(const r of [...p.getElementsByTagNameNS(W_NS, 'r')]){
+    if(pOf(r) !== p) continue;
+    const c = [...r.children].filter(x => !isW(x, 'rPr')); if(c.length < 2) continue;
+    const rpr = [...r.children].find(x => isW(x, 'rPr'));
+    for(const x of c.slice(1).reverse()){ const n = r.cloneNode(false); if(rpr) n.append(rpr.cloneNode(true)); n.append(x); r.after(n); }
+  }
+}
+function teCut(p, pos){
+  let c = 0;
+  for(const a of teAtoms(p)){ const n = a.s.length; if(pos <= c) return; if(pos < c + n){ if(a.type === 't'){ const r2 = a.run.cloneNode(true), k = pos - c; const t2 = [...r2.children].find(x => isW(x, 't')); a.el.textContent = a.s.slice(0, k); t2.textContent = a.s.slice(k); for(const t of [a.el, t2]) t.setAttributeNS(XML_NS, 'xml:space', 'preserve'); a.run.after(r2); } return; } c += n; }
+}
+const teRpr = r => { const x = r && [...r.children].find(c => isW(c, 'rPr')); return x ? x.cloneNode(true) : null; };
+function teFieldRuns(doc, rpr, name, sw, orig){
+  const mk = c => { const r = wEl(doc, 'r'); if(rpr) r.append(rpr.cloneNode(true)); r.append(c); return r; };
+  const b = wEl(doc, 'fldChar', {fldCharType:'begin'}); if(orig != null) b.setAttribute('a5orig', orig);   // chữ cũ, chỉ dùng lúc đang sửa, bỏ đi khi lưu
+  return [mk(b), mk(wText(doc, ` MERGEFIELD ${name}${sw ? ' ' + sw : ''} `, 'instrText')), mk(wEl(doc, 'fldChar', {fldCharType:'separate'})), mk(wText(doc, `«${name}»`)), mk(wEl(doc, 'fldChar', {fldCharType:'end'}))];
+}
+function tePut(P, s, e, name, sw){
+  const p = P.el, doc = P.part.doc, all = teText(p); P.part.dirty = true;
+  teExplode(p); teCut(p, s); teCut(p, e);
+  let c = 0, prev = null, next = null; const sel = [];
+  for(const a of teAtoms(p)){ const b = c + a.s.length; if(e > s && c >= s && b <= e) sel.push(a); else if(b <= s) prev = a; else if(!next && c >= e) next = a; c = b; }
+  const near = sel.find(a => a.type === 't') || sel[0] || prev || next, rn = near && (near.run || near.els[near.els.length - 1]);
+  let rpr = rn && isW(rn, 'r') ? teRpr(rn) : null;
+  if(!rn){ const pp = [...p.children].find(x => isW(x, 'pPr')), m = pp && [...pp.children].find(x => isW(x, 'rPr')); if(m){ rpr = m.cloneNode(true); [...rpr.children].forEach(x => { if(['ins','del','moveFrom','moveTo','rPrChange'].includes(x.localName)) x.remove(); }); } }
+  const runs = teFieldRuns(doc, rpr, name, sw, all.slice(s, e));
+  if(sel.length){ sel[0].run.before(...runs); sel.forEach(a => a.run.remove()); }
+  else if(prev) (prev.run || prev.els[prev.els.length - 1]).after(...runs);
+  else if(next) (next.run || next.els[0]).before(...runs);
+  else p.append(...runs);
+}
+function teSwap(P, ai, name, sw){ // name = null: gỡ trường, trả lại chữ cũ
+  const p = P.el, doc = P.part.doc; P.part.dirty = true; teExplode(p);
+  const a = teAtoms(p)[ai]; if(!a || a.type !== 'f') return;
+  const src = a.simple ? a.els[0].getElementsByTagNameNS(W_NS, 'r')[0] : a.els.find(r => [...r.children].some(c => isW(c, 't'))) || a.els[0], rpr = teRpr(src), orig = a.begin.getAttribute('a5orig');
+  let nw; if(name == null){ const t = orig != null ? orig : '……………'; nw = t.split(/([\t\n])/).filter(Boolean).map(x => { const r = wEl(doc, 'r'); if(rpr) r.append(rpr.cloneNode(true)); r.append(x === '\t' ? wEl(doc, 'tab') : x === '\n' ? wEl(doc, 'br') : wText(doc, x)); return r; }); }
+  else nw = teFieldRuns(doc, rpr, name, sw, orig);
+  a.els[0].before(...nw); a.els.forEach(x => x.remove());
+}
+// chỗ chừa trống quanh vị trí bấm: ……, ....., _____, ……/……/……
+const DOTS = /(?:…|_|\.{2,})[.…_]*(?:\s?\/\s?(?:…|_|\.{2,})[.…_]*)*|(?:\.\s){3,}\.?/g;
+function teDots(t, pos){ for(const m of t.matchAll(DOTS)) if(pos >= m.index && pos <= m.index + m[0].length) return [m.index, m.index + m[0].length]; return null; }
+const isDots = t => !/[^\s.…_\/]/.test(t);
+function teFindAll(T, txt, skip){ // chữ giống nhau ở chỗ khác (không phân biệt hoa thường), đúng ranh giới từ
+  const q = txt.normalize('NFC').toLocaleLowerCase('vi'), out = []; if(q.trim().length < 3 || isDots(q)) return out;
+  T.P.forEach((P, pi) => { const t = teText(P.el), low = t.toLocaleLowerCase('vi'); if(low.length !== t.length) return;
+    for(let i = low.indexOf(q); i >= 0; i = low.indexOf(q, i + q.length)){ const e = i + q.length;
+      if(/[\p{L}\p{N}]/u.test(t[i-1] || '') || /[\p{L}\p{N}]/u.test(t[e] || '') || (skip && skip.pi === pi && i < skip.e && e > skip.s)) continue; out.push({pi, s:i, e, txt:t.slice(i, e)}); } });
+  return out;
+}
+// đoán kiểu chữ từ chữ đang có ở chỗ đó
+function teGuessSw(txt, loai){
+  const t = String(txt || '').trim();
+  if(loai === 'date') return /^ngày\s/.test(t) ? TE_DATE[1][0] : /^Ngày\s/.test(t) ? TE_DATE[2][0] : '';
+  if(loai === 'num' || loai === 'id' || isDots(t) || !/\p{L}/u.test(t)) return '';
+  if(t === upper(t) && t.length > 1) return '\\* Upper';
+  if(loai === 'dx' || loai === 'gt') return t === t.toLocaleLowerCase('vi') ? '\\* Lower' : '\\* FirstCap';
+  if(/\s/.test(t) && t.split(/\s+/).every(w => /^\p{Lu}/u.test(w)) && !/\d|,/.test(t)) return '\\* Caps';
+  return '';
+}
+const teLoaiKhoa = f => /^(nk|dsnk)$/.test(fType(f));   // số/danh sách nhân khẩu: app tự lập, không đổi loại
+function teStyles(loai, f, cu){
+  const L = loai === 'date' ? TE_DATE.slice() : loai === 'num' ? [['','Giữ nguyên'],['\\# "0"','Không có số 0 ở đầu: 5'],['\\# "00"','Đủ 2 chữ số: 05']] : loai === 'id' ? [['','Giữ nguyên']]
+    : [['', loai === 'dx' ? 'Tự động (đầu câu viết hoa, giữa câu viết thường)' : TE && f && f === teNameField() ? 'Tự động theo vị trí' : 'Giữ nguyên như khi nhập'], ...TE_CASE];
+  if(cu && !L.some(x => x[0] === cu)) L.push([cu, 'Giữ kiểu đang có trong file Word']);
+  return L;
+}
+const teNameField = () => nameField(TE.set && TE.set.mau.length ? TE.set : {mau:[{fields:TE.fields}]});
+function teSample(f, loai){ const n = fKey(f); return loai === 'date' ? '2026-12-25' : loai === 'num' ? '5' : loai === 'id' ? '0010xxxxxxxx' : loai === 'dx' ? 'Ông' : loai === 'gt' ? 'Nam' : /\b(TEN|CHU HO|NGUOI|CAN BO)\b/.test(n) ? 'Nguyễn Văn A' : isLong(f) ? 'số 12 Đường số 3, Khu phố 5' : 'nội dung nhập'; }
+function tePreview(f, loai, sw, pre){
+  if(teLoaiKhoa(f)) return fType(f) === 'nk' ? '03' : 'ông Nguyễn Văn A, bà Trần Thị B';
+  const k = fKey(f), cu = TE.kieu[k]; TE.kieu[k] = loai;
+  try{ return vbValueFn({mau:[{fields:[f]}], nameField: f === teNameField() ? f : '-'}, {v:{[f]:teSample(f, loai)}})(f, sw ? ' ' + sw : '', () => pre); }
+  finally{ if(cu === undefined) delete TE.kieu[k]; else TE.kieu[k] = cu; }
+}
+
+/* ---------- màn hình sửa ---------- */
+document.body.insertAdjacentHTML('beforeend', `<div id="te" role="dialog" aria-modal="true" aria-label="Tạo trường trong file Word" hidden>
+  <header><button class="btn sm" type="button" id="teX">✕ Đóng</button><div class="tt"><b id="teT"></b><span class="note" id="teS"></span></div><button class="btn sm" type="button" id="teU" disabled>↶ Hoàn tác</button><button class="btn pri" type="button" id="teOk">Lưu</button></header>
+  <div class="te-m"><div class="te-doc" id="teDoc"></div><aside id="teSide"></aside></div></div><input type="file" id="teIn" accept=".docx" hidden>`);
+async function teOpen(o){ // {title, sub, buf, set, okText, onSave(buf, fields)}
+  let T; try{ T = await teParse(o.buf); }catch(e){ return alert(teErr(e, o.title)); }
+  TE = Object.assign(T, o, {hist:[], kieu:Object.assign({}, o.set && o.set.kieu), ren:[], cur:null, changed:false}); teScan(TE);
+  $('teT').textContent = o.title; $('teS').textContent = o.sub || ''; $('teOk').textContent = o.okText || 'Lưu';
+  $('te').hidden = false; teDraw(); teIdle(); $('teDoc').scrollTop = 0;
+}
+const teErr = (e, ten) => `Không mở được “${ten}”.\n` + ({DOC:'Đây là Word đời cũ (.doc). Mở bằng Word → Lưu thành → Word Document (.docx).', NOTDOCX:'File rỗng, bị hỏng hoặc không phải Word .docx. Mở bằng Word rồi Lưu thành .docx mới.', BADXML:'Nội dung file bị hỏng. Mở bằng Word rồi Lưu thành file mới.'}[e.message] || 'Lỗi: ' + e.message);
+const teVal = (el, n) => { const x = el && [...el.children].find(c => isW(c, n)); return x ? x.getAttributeNS(W_NS, 'val') || 'on' : ''; };
+function teDrawP(P, i){
+  const pp = [...P.el.children].find(c => isW(c, 'pPr')), al = {center:'center', right:'right', end:'right', both:'justify'}[teVal(pp, 'jc')] || '';
+  let k = -1; const h = teAtoms(P.el).map(a => { k++;
+    if(a.type === 'f') return `<button type="button" class="te-f" data-f="${i}:${k}">«${esc(fLabel(a.name))}»</button>`;
+    if(a.type === 'g') return `<button type="button" class="te-g" tabindex="-1" disabled>${esc(a.res || '#')}</button>`;
+    const r = [...a.run.children].find(c => isW(c, 'rPr')), on = n => { const v = teVal(r, n); return v && !/^(0|false|none)$/.test(v); };
+    const st = (on('b') ? 'font-weight:700;' : '') + (on('i') ? 'font-style:italic;' : '') + (on('u') ? 'text-decoration:underline;' : '') + (on('caps') ? 'text-transform:uppercase;' : '');
+    return `<span${st ? ` style="${st}"` : ''}>${esc(a.s)}</span>`; }).join('');
+  let kh = `<div class="te-p" data-p="${i}"${al ? ` style="text-align:${al}"` : ''}>${h || '<br>'}</div>`;
+  const box = [...P.el.getElementsByTagNameNS(W_NS, 'txbxContent')].filter(b => !inFallback(b) && pOf(b) === P.el);
+  return kh + box.map(b => `<div class="te-box">${teDrawB(b)}</div>`).join('');
+}
+function teDrawB(node){
+  let h = '';
+  for(const c of node.children){
+    if(isW(c, 'p')){ const i = TE.idx.get(c); if(i !== undefined) h += teDrawP(TE.P[i], i); }
+    else if(isW(c, 'tbl')) h += `<table class="te-t">${[...c.children].filter(r => isW(r, 'tr')).map(r => `<tr>${[...r.children].filter(d => isW(d, 'tc')).map(d => { const pr = [...d.children].find(x => isW(x, 'tcPr')), sp = +teVal(pr, 'gridSpan') || 1; return `<td${sp > 1 ? ` colspan="${sp}"` : ''}>${teDrawB(d)}</td>`; }).join('')}</tr>`).join('')}</table>`;
+    else if(!/Pr$/.test(c.localName)) h += teDrawB(c);
+  }
+  return h;
+}
+function teDraw(){
+  TE.idx = new Map(TE.P.map((p, i) => [p.el, i])); TE.fields = teFields(TE);
+  const y = $('teDoc').scrollTop;
+  $('teDoc').innerHTML = TE.parts.map(pt => { const h = teDrawB(pt.doc.documentElement); return h ? `<div class="te-pg">${/document/.test(pt.e.name) ? '' : `<div class="te-k">${/header/.test(pt.e.name) ? 'Đầu trang' : /footer/.test(pt.e.name) ? 'Cuối trang' : 'Chú thích'}</div>`}${h}</div>` : ''; }).join('');
+  $('teDoc').scrollTop = y; $('teU').disabled = !TE.hist.length;
+}
+const teFields = T => { const out = []; T.P.forEach(P => teAtoms(P.el).forEach(a => { if(a.type === 'f' && !out.includes(a.name)) out.push(a.name); })); return out; };
+const teKnown = () => [...new Set([...(TE.set ? setFields(TE.set) : []), ...TE.fields])];
+function teSnap(pis){ TE.hist.push([...new Set(pis)].map(pi => ({pi, c:TE.P[pi].el.cloneNode(true)}))); if(TE.hist.length > 60) TE.hist.shift(); TE.changed = true; }
+function teUndo(){ const h = TE.hist.pop(); if(!h) return; h.forEach(x => TE.P[x.pi].el.replaceWith(x.c)); teScan(TE); teDraw(); teIdle(); }
+function teIdle(){
+  TE.cur = null; teMark();
+  const n = {}; TE.P.forEach(P => teAtoms(P.el).forEach(a => { if(a.type === 'f') n[a.name] = (n[a.name] || 0) + 1; }));
+  const L = Object.keys(n);
+  $('teSide').innerHTML = `<h3>Chọn vị trí cần điền</h3><p class="note">Bấm vào chỗ “……”, hoặc bôi đen đoạn chữ cần thay. Bấm vào ô trống hoặc giữa câu để chèn thêm trường. Bấm trường đang tô màu để sửa hoặc gỡ.</p>
+    <h3>Trường trong file (${L.length})</h3>${L.map(f => `<button type="button" class="te-i" data-go="${esc(f)}"><span>${esc(fLabel(f))}</span><small>${esc(teLoaiKhoa(f) ? 'Tự lập' : TE_LOAI[fType(f)] || '')} · ${n[f]} chỗ</small></button>`).join('') || '<p class="note">Chưa có trường nào.</p>'}`;
+}
+function teMark(){ $('teDoc').querySelectorAll('.te-on').forEach(x => x.classList.remove('te-on')); try{ CSS.highlights.delete('te-sel'); }catch(e){} }
+// vị trí trong đoạn văn (tính theo số ký tự, mỗi trường tính 1 ký tự)
+function tePoint(node, off){
+  const el = (node.nodeType === 1 ? node : node.parentElement).closest('.te-p'); if(!el) return null;
+  const r = document.createRange(); r.selectNodeContents(el); r.setEnd(node, off); const f = r.cloneContents(); f.querySelectorAll('button').forEach(b => b.replaceWith('\uFFFC'));
+  return {pi:+el.dataset.p, el, pos:f.textContent.length};
+}
+function teRange(el, s, e){
+  const r = document.createRange(); let c = 0, on = false;
+  for(const n of el.childNodes){ const len = n.tagName === 'BUTTON' ? 1 : n.textContent.length, t = n.tagName === 'SPAN' ? n.firstChild : null;
+    if(!on && t && s >= c && s <= c + len){ r.setStart(t, s - c); on = true; } if(on && t && e <= c + len){ r.setEnd(t, e - c); return r; } c += len; }
+  return null;
+}
+function tePick(){
+  const g = getSelection(); if(!g.rangeCount || !TE) return;
+  const R = g.getRangeAt(0); if(!$('teDoc').contains(R.commonAncestorContainer)) return;
+  const a = tePoint(R.startContainer, R.startOffset); let b = tePoint(R.endContainer, R.endOffset); if(!a) return;
+  if(!b || a.pi !== b.pi){ if(b && b.pi === a.pi + 1 && b.pos === 0) b = {...a, pos:teText(TE.P[a.pi].el).length}; else return toast('Hãy bôi đen trong một đoạn, không kéo qua nhiều đoạn', 3500); }
+  const t = teText(TE.P[a.pi].el); let s = Math.min(a.pos, b.pos), e = Math.max(a.pos, b.pos);
+  if(s === e){ const d = teDots(t, s); if(d) [s, e] = d; }
+  else { while(s < e && /\s/.test(t[s])) s++; while(e > s && /\s/.test(t[e-1])) e--; }
+  if(t.slice(s, e).includes('\uFFFC')) return toast('Đoạn chọn đang có sẵn trường. Gỡ trường đó trước, hoặc chọn hẹp lại.', 4000);
+  g.removeAllRanges(); teForm({pi:a.pi, s, e});
+}
+function teForm(c){ // c: {pi,s,e} = gán mới · {pi,ai} = sửa trường đang có
+  teMark(); const P = TE.P[c.pi], at = teAtoms(P.el), t = at.map(a => a.s).join(''), el = $('teDoc').querySelector(`[data-p="${c.pi}"]`), sua = c.ai !== undefined;
+  if(sua){ const a = at[c.ai]; c.name = a.name; c.sw = a.sw; c.s = at.slice(0, c.ai).reduce((n, x) => n + x.s.length, 0); c.e = c.s + 1; c.orig = a.begin.getAttribute('a5orig'); $('teDoc').querySelector(`[data-f="${c.pi}:${c.ai}"]`).classList.add('te-on'); }
+  else { c.txt = t.slice(c.s, c.e); c.same = teFindAll(TE, c.txt, c); el.classList.add('te-on'); const r = teRange(el, c.s, c.e); if(r) try{ CSS.highlights.set('te-sel', new Highlight(r)); }catch(e){} }
+  TE.cur = c; c.pre = t.slice(0, c.s).replace(/\uFFFC/g, 'x'); c.post = t.slice(c.e).replace(/\uFFFC/g, '…');
+  const capsRun = (() => { let n = 0; for(const a of at){ const b = n + a.s.length; if(b > c.s && (a.run || a.els[0])){ const r = teRpr(a.run || a.els[a.els.length - 1]); return !!(r && /^(on|1|true)$/.test(teVal(r, 'caps'))); } n = b; } return false; })();
+  const known = teKnown(), goiY = ['Họ và tên','Ngày sinh','CCCD','Giới tính','Danh xưng','Nơi thường trú','Nơi ở hiện tại','Địa chỉ','Ngày lập','Số nhân khẩu','Danh sách nhân khẩu'].filter(x => !known.some(f => fKey(f) === norm(x)));
+  const khac = sua && known.includes(c.name) && ((TE.set ? TE.set.mau : []).filter(m => m !== TE.mau && m.fields.includes(c.name)).length + TE.P.reduce((n, p) => n + teAtoms(p.el).filter(a => a.name === c.name).length, 0)) > 1;
+  $('teSide').innerHTML = `<h3>${sua ? 'Sửa trường' : c.s === c.e ? 'Chèn trường vào đây' : 'Gán trường cho đoạn này'}</h3>
+    ${sua ? '' : c.s === c.e ? '' : `<p class="te-q">${esc(c.txt.length > 90 ? c.txt.slice(0, 90) + '…' : c.txt)}</p>`}
+    <label class="lbl" for="teN">Tên trường</label><input class="inp" id="teN" list="teL" autocomplete="off" maxlength="40" placeholder="VD: Họ và tên" value="${esc(sua ? fLabel(c.name) : '')}"><datalist id="teL">${known.map(f => `<option value="${esc(fLabel(f))}">Đang dùng</option>`).join('')}${goiY.map(x => `<option value="${x}">`).join('')}</datalist>
+    ${khac ? `<label class="te-c"><input type="checkbox" class="chk" id="teAll" checked> Đổi tên ở mọi chỗ trong bộ (dữ liệu đã nhập được giữ)</label>` : ''}
+    <label class="lbl" for="teK">Loại dữ liệu <span class="note">· dùng chung cho mọi chỗ của trường này</span></label><select class="inp" id="teK"></select>
+    <label class="lbl" for="teW">Cách in ra <span class="note">· riêng cho vị trí này</span></label><select class="inp" id="teW"></select>
+    ${capsRun ? '<p class="note">Chỗ này trong Word đang đặt “All caps” nên luôn in hoa.</p>' : ''}
+    <div class="te-v"><small>Xem thử</small><div id="teV"></div></div>
+    ${!sua && c.same.length ? `<label class="te-c"><input type="checkbox" class="chk" id="teSame"> Gán luôn ${c.same.length} chỗ khác có cùng chữ này (mỗi chỗ tự giữ kiểu hoa, thường đang có)</label>` : ''}
+    <div class="row" style="gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn pri" type="button" id="teGo">${sua ? 'Cập nhật' : 'Gán trường'}</button><button class="btn" type="button" id="teNo">Bỏ qua</button>${sua ? '<button class="btn danger" type="button" id="teDel" style="margin-left:auto">Gỡ trường</button>' : ''}</div>`;
+  c.loaiTay = c.swTay = false; teSync(true); $('teN').focus(); if(sua) $('teN').select();
+}
+function teSync(first){
+  const c = TE.cur, f = fName($('teN').value, teKnown()), khoa = f && teLoaiKhoa(f), K = $('teK'), Wd = $('teW');
+  if(khoa) K.innerHTML = `<option value="">App tự lập từ danh sách người</option>`;
+  else { const l = c.loaiTay && K.value ? K.value : f ? fType(f) : 'text'; K.innerHTML = Object.entries(TE_LOAI).map(([k, v]) => `<option value="${k}" ${k === l ? 'selected' : ''}>${v}</option>`).join(''); }
+  K.disabled = !!khoa; const loai = K.value || 'text';
+  const ngay2 = sw => loai === 'date' && /ngày\s*$/i.test(c.pre) && (sw === TE_DATE[1][0] || sw === TE_DATE[2][0]) ? TE_DATE[3][0] : sw;   // tránh “ngày ngày 25…”
+  const muon = c.swTay ? Wd.value : first && c.sw !== undefined ? c.sw : c.ai !== undefined ? (Wd.options.length ? Wd.value : c.sw) : ngay2(teGuessSw(c.txt, loai)), L = khoa ? [['','Tự động']] : teStyles(loai, f, c.sw);
+  Wd.innerHTML = L.map(([v, t]) => `<option value="${esc(v)}" ${v === muon ? 'selected' : ''}>${esc(t)}</option>`).join(''); Wd.disabled = L.length < 2;
+  $('teGo').disabled = !f;
+  const lap = f && loai === 'date' && /ngày\s*$/i.test(c.pre) && /'ngày'/i.test(Wd.value);
+  $('teV').innerHTML = f ? `${esc(c.pre.slice(-45))}<b>${esc(String(tePreview(f, loai, Wd.value, c.pre)).replace(/\u2063/g, ''))}</b>${esc(c.post.slice(0, 30))}${lap ? '<br><small style="color:var(--red)">Bị lặp chữ “ngày”. Hãy chọn kiểu “25 tháng 12 năm 2026”.</small>' : ''}` : '<span class="note">Nhập tên trường để xem.</span>';
+}
+function teGo(){
+  const c = TE.cur, name = fName($('teN').value, teKnown()); if(!c || !name) return $('teN').focus();
+  const sw = $('teW').value, loai = $('teK').value; if(loai) TE.kieu[fKey(name)] = loai;
+  if(c.ai !== undefined){
+    const all = $('teAll') && $('teAll').checked && name !== c.name;
+    if(all && teLoaiKhoa(c.name) !== teLoaiKhoa(name)) return alert('Không đổi hàng loạt giữa trường thường và trường nhân khẩu được. Hãy bỏ tích “Đổi tên ở mọi chỗ”.');
+    const hit = []; if(all) TE.P.forEach((P, pi) => teAtoms(P.el).forEach((a, ai) => { if(a.name === c.name && !(pi === c.pi && ai === c.ai)) hit.push({pi, ai, sw:a.sw}); }));
+    teSnap([c.pi, ...hit.map(h => h.pi)]); teSwap(TE.P[c.pi], c.ai, name, sw); hit.forEach(h => teSwap(TE.P[h.pi], h.ai, name, h.sw));
+    if(all) TE.ren.push([c.name, name]);
+  } else {
+    const L = [{...c, sw}]; if($('teSame') && $('teSame').checked) c.same.forEach(x => L.push({...x, sw:teGuessSw(x.txt, loai) || (/\\@|\\#/.test(sw) ? sw : '')}));
+    teSnap(L.map(x => x.pi)); L.sort((a, b) => a.pi - b.pi || b.s - a.s).forEach(x => tePut(TE.P[x.pi], x.s, x.e, name, x.sw));
+    toast(L.length > 1 ? `Đã gán ${L.length} chỗ` : `Đã gán «${fLabel(name)}»`);
+  }
+  teScan(TE); teDraw(); teIdle();
+}
+// chỗ có thể còn thông tin thật khi làm mẫu từ văn bản cũ
+function teSoat(){
+  const out = []; TE.P.forEach((P, pi) => { const t = teText(P.el); for(const m of t.matchAll(/(?<!\d)(\d{12}|\d{9,10}|\d{1,2}\/\d{1,2}\/\d{4})(?!\d)/g)) out.push({pi, x:m[0]}); });
+  const cu = new Set(); TE.P.forEach(P => teAtoms(P.el).forEach(a => { const o = a.begin && a.begin.getAttribute('a5orig'); if(o && o.trim().length >= 5 && !isDots(o) && /\p{L}/u.test(o)) cu.add(o.trim()); }));
+  cu.forEach(o => teFindAll(TE, o).forEach(h => out.push({pi:h.pi, x:h.txt}))); return out;
+}
+async function teBuf(T){
+  const enc = new TextEncoder(), S = new XMLSerializer();
+  for(const pt of T.parts){ if(!pt.dirty) continue;
+    // khung chữ có bản dự phòng (Fallback) giữ nội dung cũ → bỏ, để không sót chữ cũ trong file
+    const doc = pt.doc.cloneNode(true);
+    for(const b of [...doc.getElementsByTagNameNS(W_NS, 'fldChar')]) if(b.hasAttribute('a5orig')){ for(let e = b; e; e = e.parentElement) if(e.localName === 'AlternateContent') [...e.children].forEach(x => { if(x.localName === 'Fallback') x.remove(); }); b.removeAttribute('a5orig'); }
+    pt.e.data = enc.encode((pt.decl || '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n') + S.serializeToString(doc.documentElement)); }
+  return zipStore(T.ents).arrayBuffer();
+}
+async function teSave(){
+  const so = teSoat();
+  if(so.length && !confirm(`Còn ${so.length} chỗ giống thông tin thật (số định danh, ngày tháng, tên cũ):\n${[...new Set(so.map(x => '• ' + x.x))].slice(0, 8).join('\n')}\n\nNếu là thông tin của người dân thì nên gán trường hoặc xoá trước khi dùng làm mẫu. Vẫn lưu?`)){ const e = $('teDoc').querySelector(`[data-p="${so[0].pi}"]`); if(e){ teMark(); e.classList.add('te-on'); e.scrollIntoView({block:'center'}); } return; }
+  const T = TE; $('teOk').disabled = true;
+  try{ const buf = await teBuf(T), ok = await T.onSave(buf, teFields(T), T); if(ok !== false) teClose(true); }
+  catch(e){ alert(e.name === 'NoModificationAllowedError' || e.name === 'InvalidStateError' ? 'File đang mở trong Word. Hãy đóng file trong Word rồi bấm Lưu lại.' : 'Chưa lưu được: ' + e.message); }
+  finally{ $('teOk').disabled = false; }
+}
+function teClose(force){ if(!TE) return; if(!force && TE.changed && TE.hist.length && !confirm('Đóng mà không lưu các trường vừa sửa?')) return; TE = null; $('te').hidden = true; $('teDoc').innerHTML = ''; teMark(); }
+$('teX').onclick = () => teClose(); $('teU').onclick = teUndo; $('teOk').onclick = teSave;
+$('teDoc').addEventListener('mouseup', e => { if(!e.target.closest('.te-f')) setTimeout(tePick); });
+$('teDoc').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if(b){ const [pi, ai] = b.dataset.f.split(':').map(Number); teForm({pi, ai}); } });
+$('teSide').addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if(g){ teMark(); let first = null; TE.P.forEach((P, pi) => teAtoms(P.el).forEach((a, ai) => { if(a.name === g.dataset.go){ const b = $('teDoc').querySelector(`[data-f="${pi}:${ai}"]`); if(b){ b.classList.add('te-on'); first = first || b; } } })); if(first) first.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+  if(e.target.id === 'teGo') teGo(); else if(e.target.id === 'teNo') teIdle();
+  else if(e.target.id === 'teDel'){ const c = TE.cur; teSnap([c.pi]); teSwap(TE.P[c.pi], c.ai, null); teScan(TE); teDraw(); teIdle(); toast('Đã gỡ trường'); }
+});
+$('teSide').addEventListener('input', e => { if(e.target.id === 'teN') teSync(); });
+$('teSide').addEventListener('change', e => { if(e.target.id === 'teK'){ TE.cur.loaiTay = true; TE.cur.swTay = false; TE.cur.sw = TE.cur.ai !== undefined ? '' : undefined; $('teW').innerHTML = ''; teSync(); } else if(e.target.id === 'teW'){ TE.cur.swTay = true; teSync(); } });
+window.addEventListener('keydown', e => { // phím tắt của app không chạy khi đang sửa mẫu
+  if(!TE || !$('lockScr').hidden) return; const k = e.key.toLowerCase(), o = e.target.matches && e.target.matches('input,select,textarea');
+  if((e.ctrlKey || e.metaKey) && k === 'z' && !o){ e.preventDefault(); e.stopImmediatePropagation(); return teUndo(); }
+  if((e.ctrlKey || e.metaKey) && ['k','y','n','m'].includes(k)){ e.preventDefault(); return e.stopImmediatePropagation(); }
+  if(e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); return TE.cur ? teIdle() : teClose(); }
+  if(e.key === 'Enter' && e.target.id === 'teN' && !e.isComposing){ e.preventDefault(); teGo(); }
+}, true);
+
+/* ---------- mẫu nằm trong bộ văn bản ---------- */
+async function tplBuf(s, m){ // đọc file mẫu; bị lạc hoặc vừa hoàn tác thì tự tìm lại
+  const sd = await setDir(s, true); let fh;
+  try{ fh = await sd.getFileHandle(m.file); }
+  catch(e){ if(!(await rescueTemplate(s, m.file) || await untrash('mau', `${setDirName(s)}__${m.file}`, sd, m.file) || await untrash('mau', m.file, sd))) throw e; fh = await sd.getFileHandle(m.file); }
+  return (await fh.getFile()).arrayBuffer();
+}
+const sdBuf = async m => SD.bufs[m.id] || tplBuf(setById(SD.id), m);
+async function teFromSet(i){
+  syncSD(); const m = SD.mau[i]; let buf; try{ buf = await sdBuf(m); }catch(e){ return alert(`Không đọc được file mẫu “${m.ten}”. Hãy tải lại file này.`); }
+  teOpen({title:m.ten || m.src, sub:`Bộ “${SD.ten || 'mới'}”`, buf, set:SD, mau:m, okText:'Xong', onSave:async (b, fields, T) => {
+    if(!SD) return; SD.bufs[m.id] = b; m.fields = fields; SD.edited.add(m.id); Object.assign(SD.kieu, T.kieu);
+    for(const [a, z] of T.ren) await sdRename(a, z, true);
+    renderSetEditor(); toast('Đã sửa mẫu. Bấm “Lưu bộ” để ghi vào thư mục.', 5000); }});
+}
+// đổi tên trường ở mọi mẫu trong bộ; dữ liệu các hồ sơ đã nhập chuyển sang tên mới khi bấm Lưu bộ
+async function sdRename(cu, moi, im){
+  if(!moi || cu === moi) return;
+  const loai = fType(cu), kc = fKey(cu), km = fKey(moi);
+  for(const m of SD.mau) if(m.fields.includes(cu)){
+    const T = await teParse(await sdBuf(m)); teScan(T);
+    T.P.forEach(P => { const n = teAtoms(P.el).length; for(let ai = 0; ai < n; ai++){ const a = teAtoms(P.el)[ai]; if(a && a.type === 'f' && a.name === cu) teSwap(P, ai, moi, a.sw); } });
+    SD.bufs[m.id] = await teBuf(T); SD.edited.add(m.id); m.fields = teFields(T);
+  }
+  SD.ren.push([cu, moi]); if(SD.nameField === cu) SD.nameField = moi;
+  if(!SD.kieu[km]) SD.kieu[km] = loai;
+  if(SD.order) SD.order = SD.order.map(k => k === kc ? km : k).filter((k, i, a) => a.indexOf(k) === i);
+  if(!im){ renderSetEditor(); toast(`Đã đổi tên thành “${fLabel(moi)}”. Bấm “Lưu bộ” để ghi.`, 4500); }
+}
+function sdCommit(){ // gọi trong saveSet, trước khi ghi dữ liệu
+  for(const [cu, moi] of SD.ren) for(const r of vbRecs()) if(r.bo === SD.id && r.v && cu in r.v){ if(!String(r.v[moi] || '').trim()) r.v[moi] = r.v[cu]; delete r.v[cu]; }
+  const k = Object.assign({}, db.vbKieu, SD.kieu); for(const n in k) if(!TE_LOAI[k[n]] || k[n] === fTypeTen(n)) delete k[n]; db.vbKieu = k;
+}
+
+/* ---------- file Word bất kỳ trên máy ---------- */
+async function teOpenFile(){
+  let h; try{ [h] = await showOpenFilePicker({types:[{description:'File Word', accept:{'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx']}}]}); }catch(e){ if(e.name === 'AbortError') return; return $('teIn').click(); }
+  return teEditFile(await h.getFile(), h);
+}
+$('teIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) teEditFile(f, null); };
+async function teEditFile(file, h){
+  if(/\.doc$/i.test(file.name)) return alert(teErr({message:'DOC'}, file.name));
+  const goc = await file.arrayBuffer();
+  teOpen({title:file.name, sub:'File trên máy', buf:goc.slice(0), set:null, okText:'Lưu…', onSave:(b, fields, T) => new Promise(done => {
+    const S = vbSets(), d = document.createElement('dialog'); d.className = 'te-d';
+    d.innerHTML = `<h3>Lưu “${esc(file.name)}”</h3>
+      ${h ? `<button type="button" class="btn pri" data-a="de">Lưu đè vào chính file này</button><p class="note">Bản cũ được chép vào thư mục ${esc(folderName('trash'))} trước khi ghi, giữ 30 ngày.</p>` : ''}
+      <button type="button" class="btn ${h ? '' : 'pri'}" data-a="bo">Đưa vào bộ văn bản</button><select class="inp">${S.map(s => `<option value="${s.id}">${esc(s.ten)}</option>`).join('')}<option value="">＋ Tạo bộ mới</option></select><p class="note">File gốc trên máy giữ nguyên.</p>
+      <button type="button" class="btn" data-a="">Quay lại sửa tiếp</button>`;
+    document.body.append(d); d.onclose = () => { d.remove(); done(false); };
+    d.addEventListener('click', async e => { const x = e.target.closest('[data-a]'); if(!x) return; const a = x.dataset.a; if(!a) return d.close();
+      if(a === 'de'){
+        try{ if(h.requestPermission && await h.requestPermission({mode:'readwrite'}) !== 'granted') return toast('Chưa được phép ghi vào file này', 4000);
+          const t = await getDir('trash'), key = `word__${todayISO()}_${Date.now().toString(36)}_${safeName(file.name)}`; await writeFile(t, key, new Blob([goc])); const log = await trashLog(t); log[key] = Date.now(); await writeFile(t, TRASH_LOG, JSON.stringify(log));
+          const w = await h.createWritable(); await w.write(new Blob([b])); await w.close();
+        }catch(err){ return alert(/NoModificationAllowed|InvalidState/.test(err.name) ? 'File đang mở trong Word. Hãy đóng file trong Word rồi bấm lại.' : 'Chưa lưu được: ' + err.message); }
+        const k = Object.assign({}, db.vbKieu, T.kieu); for(const n in k) if(!TE_LOAI[k[n]] || k[n] === fTypeTen(n)) delete k[n];
+        if(JSON.stringify(k) !== JSON.stringify(db.vbKieu || {})){ db.vbKieu = k; saveData(); }
+        d.onclose = () => d.remove(); d.close(); done(true); toast(`Đã lưu đè ${file.name}`, 4500);
+      } else {
+        const id = d.querySelector('select').value; d.onclose = () => d.remove(); d.close(); done(true);
+        setTimeout(() => { openSetEditor(id || undefined); const base = file.name.replace(/\.docx$/i, ''), old = SD.mau.find(m => norm(m.src || '') === norm(file.name));
+          if(old && confirm(`Bộ này đã có mẫu “${old.ten}” từ file cùng tên. Thay mẫu đó?`)){ old.fields = fields; SD.bufs[old.id] = b; SD.edited.add(old.id); }
+          else { const m = {id:uid(), ten:base, src:file.name, file:'', fields}; SD.mau.push(m); SD.bufs[m.id] = b; }
+          Object.assign(SD.kieu, T.kieu); renderSetEditor(); toast('Kiểm tra rồi bấm “Lưu bộ”', 4000); });
+      } });
+    d.showModal(); })});
+}
+
+/* ---------- bảng tổng hợp thứ tự trường (dùng chung: sửa bộ + form nhập) ---------- */
+let OT = null; // {s, L: danh sách trường theo thứ tự, sel: Set, full, save(L)}
+const otKeys = (s, L) => { const pairs = timePairs(s), out = []; for(const f of L){ out.push(fKey(f)); const p = pairs.find(x => x.h === f); if(p) out.push(fKey(p.m)); } for(const f of setFields(s)) if(!out.includes(fKey(f))) out.push(fKey(f)); return out; };
+function otHTML(){
+  const {s, L, sel, full} = OT, pairs = timePairs(s), ds = full ? setFields(s).filter(f => fType(f) === 'dsnk') : [];
+  const mau = f => { const p = pairs.find(x => x.h === f); return s.mau.map((m, i) => m.fields.includes(f) || (p && m.fields.includes(p.m)) ? (full ? `<button type="button" class="te-m1" data-oedit="${i}" title="Mở mẫu này để sửa trường">${esc(m.ten || m.src)}</button>` : `<span class="te-m1">${esc(m.ten || m.src)}</span>`) : '').join(''); };
+  const row = (f, i) => { const p = pairs.some(x => x.h === f), kh = teLoaiKhoa(f), t = fType(f);
+    return `<tr class="ord-row2 ${sel.has(f) ? 'on' : ''}" draggable="true" data-oi="${i}"><td class="h">⋮⋮</td><td><input type="checkbox" class="chk" data-osel="${i}" ${sel.has(f) ? 'checked' : ''} aria-label="Chọn ${esc(fLabel(f))}"></td>
+      <td><input class="inp n" data-ono="${i}" inputmode="numeric" value="${i + 1}" aria-label="Vị trí của ${esc(fLabel(f))}"></td>
+      <td>${full && !p && !kh ? `<input class="inp" data-oten="${i}" value="${esc(fLabel(f))}" maxlength="40" aria-label="Tên trường">` : `<b>${esc(pairLabel(s, f))}</b>${kh ? '<div class="note">kèm bảng nhập người</div>' : ''}`}</td>
+      <td>${full && !p && !kh ? `<select class="inp" data-olo="${i}" aria-label="Loại dữ liệu">${Object.entries(TE_LOAI).map(([k, v]) => `<option value="${k}" ${k === t ? 'selected' : ''}>${v}</option>`).join('')}</select>` : `<span class="note">${p ? 'Giờ:phút' : kh ? 'Số người' : TE_LOAI[t] || ''}</span>`}</td><td>${mau(f)}</td></tr>`; };
+  return `<div class="ot-b">${sel.size ? `<b>Đã chọn ${sel.size}</b><button class="btn sm" type="button" data-omv="top">⤒ Lên đầu</button><button class="btn sm" type="button" data-omv="end">⤓ Xuống cuối</button><label>Tới dòng <input class="inp n" id="otTo" inputmode="numeric"></label><button class="btn sm" type="button" data-omv="to">Chuyển</button><button class="btn sm" type="button" data-omv="no">Bỏ chọn</button>`
+      : `<span class="note">Gõ số rồi Enter để nhảy tới dòng đó, kéo ⋮⋮, hoặc tích nhiều trường để chuyển cùng lúc.</span>`}</div>
+    <div class="ot-w"><table class="ot"><thead><tr><th></th><th></th><th>STT</th><th>Trường</th><th>Loại</th><th>Có trong mẫu</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>
+    ${ds.length ? `<p class="note" style="margin:8px 0 0">${ds.map(f => `“${esc(fLabel(f))}”`).join(', ')}: app tự lập từ bảng nhập người, không có ô riêng.</p>` : ''}`;
+}
+function otDraw(){ const b = document.querySelector('.ot-box'); if(!b || !OT) return; const w = b.querySelector('.ot-w'), y = w ? w.scrollTop : 0; b.innerHTML = otHTML(); b.querySelector('.ot-w').scrollTop = y; }
+function otSet(L){ OT.L = L; OT.save(L); otDraw(); }
+function otMove(fs, to){ // đưa nhóm trường tới vị trí `to` (tính từ 0), giữ thứ tự bên trong nhóm
+  const g = OT.L.filter(f => fs.includes(f)), rest = OT.L.filter(f => !fs.includes(f)), i = Math.max(0, Math.min(rest.length, to)); otSet([...rest.slice(0, i), ...g, ...rest.slice(i)]);
+}
+document.addEventListener('click', e => {
+  if(!OT || !e.target.closest('.ot-box')) return;
+  const ed = e.target.closest('[data-oedit]'); if(ed) return teFromSet(+ed.dataset.oedit);
+  const m = e.target.closest('[data-omv]'); if(!m) return; const k = m.dataset.omv, fs = [...OT.sel];
+  if(k === 'no'){ OT.sel.clear(); return otDraw(); }
+  if(k === 'to'){ const n = parseInt($('otTo').value, 10); if(!(n > 0)) return $('otTo').focus(); return otMove(fs, n - 1); }
+  otMove(fs, k === 'top' ? 0 : OT.L.length);
+});
+document.addEventListener('change', async e => {
+  const t = e.target; if(!OT || !t.closest || !t.closest('.ot-box')) return; const d = t.dataset;
+  if(d.osel !== undefined){ const f = OT.L[+d.osel]; t.checked ? OT.sel.add(f) : OT.sel.delete(f); return otDraw(); }
+  if(d.ono !== undefined){ const n = parseInt(t.value, 10); return n > 0 ? otMove([OT.L[+d.ono]], n - 1) : otDraw(); }
+  if(d.olo !== undefined && SD){ SD.kieu[fKey(OT.L[+d.olo])] = t.value; syncSD(); return renderSetEditor(); }
+  if(d.oten !== undefined && SD){ const cu = OT.L[+d.oten], moi = fName(t.value, setFields(SD).filter(f => f !== cu)); if(!moi || moi === cu) return otDraw();
+    if(teLoaiKhoa(moi)){ alert('Tên này dành cho bảng nhân khẩu. Hãy dùng “✎ Tạo trường” để đặt ở đúng vị trí.'); return otDraw(); }
+    if(setFields(SD).includes(moi) && !confirm(`Bộ đã có trường “${fLabel(moi)}”. Gộp “${fLabel(cu)}” vào trường đó?`)) return otDraw();
+    syncSD(); try{ await sdRename(cu, moi); }catch(err){ alert('Chưa đổi tên được: ' + err.message); renderSetEditor(); } }
+});
+document.addEventListener('keydown', e => { const t = e.target; if(e.key !== 'Enter' || !t.closest || !t.closest('.ot-box')) return; if(t.id === 'otTo'){ e.preventDefault(); document.querySelector('[data-omv=to]').click(); } else if(t.tagName === 'INPUT'){ e.preventDefault(); t.blur(); } }, true);
+let otDrag = -1;
+document.addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('.ord-row2'); if(!r || !OT) return; otDrag = +r.dataset.oi; r.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', ''); }catch(_){} });
+document.addEventListener('dragover', e => { if(otDrag < 0) return; const r = e.target.closest && e.target.closest('.ord-row2'); if(!r) return; e.preventDefault(); document.querySelectorAll('.ord-row2.over').forEach(x => x !== r && x.classList.remove('over')); r.classList.add('over'); });
+document.addEventListener('drop', e => { if(otDrag < 0) return; const r = e.target.closest && e.target.closest('.ord-row2'), i = otDrag; otDrag = -1; if(!r) return; e.preventDefault(); const f = OT.L[i]; otMove(OT.sel.has(f) ? [...OT.sel] : [f], +r.dataset.oi); });
+document.addEventListener('dragend', () => { otDrag = -1; document.querySelectorAll('.ord-row2').forEach(x => x.classList.remove('drag', 'over')); });
 
 initStart();
 try{ localStorage.removeItem('qlhs-mode'); }catch(e){}

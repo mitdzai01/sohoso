@@ -1,6 +1,6 @@
 /* =====================================================================
    VĂN BẢN ĐẾN, ĐI + QUÉT + NẠP FILE – phần xây thêm cho Sổ hồ sơ A5
-   Cập nhật : 24/12/2026, bản thử 1
+   Cập nhật : 26/12/2026, ghép vào bản 2.14 (thêm sao lưu hằng ngày, chế độ tối, lệnh nhanh)
    Cách gắn : thêm MỘT dòng trước </body> của may-tinh.html và dien-thoai.html:
                 <script src="van-ban.js"></script>
               Bỏ dòng đó đi là Sổ hồ sơ trở về đúng như cũ.
@@ -602,6 +602,7 @@ body.a5on>.top,body.a5on>.chips,body.a5on>.meta,body.a5on>.list,body.a5on>#pendB
 #a5fab{position:fixed;z-index:18;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);min-height:56px;border-radius:28px;padding:0 22px;box-shadow:0 8px 24px rgba(30,40,30,.25)}
 @media (min-width:900px){.a5p.pcp{left:auto;width:min(720px,94vw);z-index:39;box-shadow:-12px 0 50px rgba(20,30,30,.3)}.pc5 .a5c{border-radius:14px}}
 @media (max-width:520px){.a5two.n1{grid-template-columns:minmax(0,1fr)}}
+html.dark .a5b.p,html.dark .a5seg [aria-pressed=true],html.dark .a5ch [aria-pressed=true]{background:#2f7a74;border-color:#2f7a74;color:#fff}
 @media (prefers-reduced-motion:reduce){.a5p,#a5rail,#a5cam-thumb img{animation:none;transition:none}}
 </style>`);
 
@@ -659,7 +660,9 @@ const pcStore = (() => {
   return {
     ready: () => !!H(),
     async load(force) { if (at === H() && !force) return; const d = await read(FILE_DATA); V = merge(null, d); at = H(); },
-    save() { return chain = chain.catch(() => {}).then(async () => { V = merge(await read(FILE_DATA), V); await writeFile(H(), FILE_DATA, JSON.stringify({ version: 1, ...V }, null, 1)); }); },
+    save() { return chain = chain.catch(() => {}).then(async () => { V = merge(await read(FILE_DATA), V); const json = JSON.stringify({ version: 1, ...V }, null, 1); await writeFile(H(), FILE_DATA, json);
+      // bản sao lưu mỗi ngày 1 file trong SaoLuu, cùng quy tắc tự dọn với Sổ hồ sơ (hàm bakPrune)
+      try { const bd = await getDir('bak'); await writeFile(bd, `van-ban-${isoDay()}.json`, json); bakPrune(bd); } catch { /* sổ chính đã ghi xong, lỗi sao lưu không chặn việc lưu */ } }); },
     async keys() { let k = await read(FILE_KEYS); if (!k) { k = await KhoGui.newKeys(); await writeFile(H(), FILE_KEYS, JSON.stringify(k)); } return k; },
     async putFile(doc, blob, ext) { const y = isoDay().slice(0, 4), [d] = await place(y + '/x', true), base = fileSafe(doc.name); let name = base + ext, i = 2; for (;;) { try { await d.getFileHandle(name); name = `${base} (${i++})${ext}`; } catch (e) { if (e.name !== 'NotFoundError') throw e; break; } } await writeFile(d, name, blob); doc.file = y + '/' + name; },
     async file(doc) { const [d, n] = await place(doc.file, false); return (await d.getFileHandle(n)).getFile(); },
@@ -1041,7 +1044,7 @@ function buildPC() {
 
 /* ===================== CHUYỂN TRANG ===================== */
 async function go(v) {
-  if (PC) { if (!st.ready()) return note('Mở thư mục dữ liệu trước đã.'); try { await st.load(); } catch (e) { return fail(e); } ['so', 'dvc', 'vb', 'set'].forEach(k => document.getElementById('pg-' + k).hidden = true); $$('.nav').forEach(b => b.classList.toggle('on', b.dataset.a5n === v)); }
+  if (PC) { if (!st.ready()) return note('Mở thư mục dữ liệu trước đã.'); try { await st.load(); } catch (e) { return fail(e); } ['so', 'dvc', 'vb', 'set'].forEach(k => document.getElementById('pg-' + k).hidden = true); $$('.nav').forEach(b => b.classList.toggle('on', b.dataset.a5n === v)); renderSide(); scrollTo(0, 0); }
   else { rail?.querySelectorAll('[data-go]').forEach(b => b.dataset.go === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); document.body.classList.toggle('a5on', v !== 'so'); }
   if (v !== view) q = ''; view = v; root.hidden = v === 'so'; if (v === 'so') { root.innerHTML = ''; return; } root.innerHTML = '';
   ({ vb: drawVb, tl: drawTl, gui: drawGui, nap: drawNap })[v](); badge(); if (PHONE) scrollTo(0, 0);
